@@ -892,4 +892,112 @@ FROM (VALUES
 JOIN public.employees e ON e.employee_id = v.employee_id
 ON CONFLICT (id) DO NOTHING;
 
+-- --------------------------------------------------
+-- Performance review cycles
+-- --------------------------------------------------
+-- Demo performance reviews: one released cycle and one open cycle. Re-runnable.
+DELETE FROM public.review_cycles WHERE id IN (md5('hris-demo:review:past')::uuid, md5('hris-demo:review:open')::uuid);
+
+INSERT INTO public.review_cycles (id, name, period_start, period_end, due_date, questions, min_responses, status,
+  created_by, created_at, opened_at, closed_at, released_at)
+SELECT md5('hris-demo:review:' || v.k)::uuid, v.name, v.ps, v.pe, v.due,
+  '[{"key":"q1","text":"Delivers quality work on time"},
+    {"key":"q2","text":"Takes ownership and follows through"},
+    {"key":"q3","text":"Communicates clearly and openly"},
+    {"key":"q4","text":"Collaborates and supports teammates"},
+    {"key":"q5","text":"Solves problems and adapts to change"},
+    {"key":"q6","text":"Grows their skills and helps others grow"}]'::jsonb,
+  3, v.status, 'EMP-0003', v.opened - interval '2 days', v.opened, v.closed, v.released
+FROM (VALUES
+  ('past', 'Mid-Year Review (demo)',
+   (date_trunc('month', CURRENT_DATE) - interval '6 months')::date, (date_trunc('month', CURRENT_DATE) - interval '1 month' - interval '1 day')::date,
+   CURRENT_DATE - 20, 'released', now() - interval '40 days', now() - interval '18 days', now() - interval '12 days'),
+  ('open', 'Quarterly 360 Review (demo)',
+   (date_trunc('month', CURRENT_DATE) - interval '3 months')::date, CURRENT_DATE,
+   CURRENT_DATE + 10, 'open', now() - interval '4 days', NULL::timestamptz, NULL::timestamptz)
+) AS v(k, name, ps, pe, due, status, opened, closed, released);
+
+INSERT INTO public.review_participants (id, cycle_id, employee_id, final_rating, final_summary, released_at, acknowledged_at)
+SELECT md5('hris-demo:review:p:' || v.k || ':' || v.emp)::uuid, md5('hris-demo:review:' || v.k)::uuid, v.emp,
+  v.rating, v.summary,
+  CASE WHEN v.k = 'past' THEN now() - interval '12 days' END,
+  CASE WHEN v.ack THEN now() - interval '9 days' END
+FROM (VALUES
+  ('past', 'EMP-0004', 4, 'Strong year leading the team. Delegate more of the release work next period.', TRUE),
+  ('past', 'EMP-0006', 4, 'Solid delivery on the design system. Next step: own a feature end to end.', FALSE),
+  ('past', 'EMP-0007', 5, 'Consistently excellent backend work and mentoring.', TRUE),
+  ('past', 'EMP-0008', 3, 'Meets expectations. Focus on keeping the pipeline up to date.', TRUE),
+  ('past', 'EMP-0010', 4, 'Reliable quality gate for every release.', FALSE),
+  ('past', 'EMP-0014', 5, 'Exceeded targets and helped onboard new account executives.', TRUE),
+  ('open', 'EMP-0004', NULL, NULL, FALSE),
+  ('open', 'EMP-0006', NULL, NULL, FALSE),
+  ('open', 'EMP-0007', NULL, NULL, FALSE),
+  ('open', 'EMP-0010', NULL, NULL, FALSE),
+  ('open', 'EMP-0011', NULL, NULL, FALSE),
+  ('open', 'EMP-0012', NULL, NULL, FALSE)
+) AS v(k, emp, rating, summary, ack);
+
+INSERT INTO public.review_assignments (id, participant_id, reviewer_employee_id, relationship, status, submitted_at)
+SELECT md5('hris-demo:review:a:' || v.k || ':' || v.emp || ':' || v.reviewer)::uuid,
+  md5('hris-demo:review:p:' || v.k || ':' || v.emp)::uuid, v.reviewer, v.rel, v.status,
+  CASE WHEN v.status = 'submitted' THEN CASE WHEN v.k = 'past' THEN now() - interval '22 days' ELSE now() - interval '1 day' END END
+FROM (
+  -- Past cycle: self and manager for everyone, all submitted.
+  SELECT 'past' AS k, p.emp, p.emp AS reviewer, 'self' AS rel, 'submitted' AS status
+  FROM (VALUES ('EMP-0004'), ('EMP-0006'), ('EMP-0007'), ('EMP-0008'), ('EMP-0010'), ('EMP-0014')) p(emp)
+  UNION ALL
+  SELECT 'past', e.employee_id, e.manager_id, 'manager', 'submitted' FROM public.employees e
+  WHERE e.employee_id IN ('EMP-0004', 'EMP-0006', 'EMP-0007', 'EMP-0008', 'EMP-0010', 'EMP-0014')
+  UNION ALL
+  SELECT 'past', v.emp, v.reviewer, v.rel, 'submitted' FROM (VALUES
+    ('EMP-0004', 'EMP-0006', 'report'), ('EMP-0004', 'EMP-0007', 'report'),
+    ('EMP-0004', 'EMP-0010', 'report'), ('EMP-0004', 'EMP-0011', 'report'),
+    ('EMP-0006', 'EMP-0007', 'peer'), ('EMP-0006', 'EMP-0010', 'peer'), ('EMP-0006', 'EMP-0011', 'peer'),
+    ('EMP-0007', 'EMP-0006', 'peer'), ('EMP-0007', 'EMP-0010', 'peer'), ('EMP-0007', 'EMP-0013', 'peer'),
+    ('EMP-0014', 'EMP-0015', 'peer'), ('EMP-0014', 'EMP-0016', 'peer')
+  ) v(emp, reviewer, rel)
+  UNION ALL
+  -- Open cycle: mixed progress; Raka and the engineering manager still have work.
+  SELECT 'open', v.emp, v.reviewer, v.rel, v.status FROM (VALUES
+    ('EMP-0004', 'EMP-0004', 'self', 'pending'), ('EMP-0004', 'EMP-0002', 'manager', 'pending'),
+    ('EMP-0004', 'EMP-0006', 'report', 'pending'), ('EMP-0004', 'EMP-0007', 'report', 'submitted'),
+    ('EMP-0004', 'EMP-0010', 'report', 'submitted'),
+    ('EMP-0006', 'EMP-0006', 'self', 'draft'), ('EMP-0006', 'EMP-0004', 'manager', 'pending'),
+    ('EMP-0006', 'EMP-0007', 'peer', 'submitted'), ('EMP-0006', 'EMP-0010', 'peer', 'submitted'),
+    ('EMP-0006', 'EMP-0011', 'peer', 'pending'),
+    ('EMP-0007', 'EMP-0007', 'self', 'submitted'), ('EMP-0007', 'EMP-0004', 'manager', 'draft'),
+    ('EMP-0007', 'EMP-0006', 'peer', 'pending'), ('EMP-0007', 'EMP-0010', 'peer', 'submitted'),
+    ('EMP-0010', 'EMP-0010', 'self', 'submitted'), ('EMP-0010', 'EMP-0004', 'manager', 'submitted'),
+    ('EMP-0010', 'EMP-0006', 'peer', 'pending'),
+    ('EMP-0011', 'EMP-0011', 'self', 'pending'), ('EMP-0011', 'EMP-0004', 'manager', 'pending'),
+    ('EMP-0012', 'EMP-0012', 'self', 'submitted'), ('EMP-0012', 'EMP-0004', 'manager', 'pending')
+  ) v(emp, reviewer, rel, status)
+) v
+WHERE v.reviewer IS NOT NULL;
+
+INSERT INTO public.review_answers (assignment_id, question_key, rating, comment)
+SELECT a.id, q ->> 'key',
+  3 + (('x' || substr(md5(a.id::text || (q ->> 'key')), 1, 4))::bit(16)::int % 3),
+  CASE q ->> 'key'
+    WHEN 'q1' THEN (ARRAY['Work is dependable and well tested.', 'Delivers on time, even under pressure.', 'Good output; estimates could be tighter.'])
+      [1 + ('x' || substr(md5(a.id::text), 1, 4))::bit(16)::int % 3]
+    WHEN 'q3' THEN (ARRAY['Explains trade-offs clearly.', 'Would like earlier updates when blocked.', 'Open to feedback and easy to work with.'])
+      [1 + ('x' || substr(md5(a.id::text), 5, 4))::bit(16)::int % 3]
+    ELSE '' END
+FROM public.review_assignments a
+JOIN public.review_participants p ON p.id = a.participant_id
+JOIN public.review_cycles c ON c.id = p.cycle_id
+CROSS JOIN LATERAL jsonb_array_elements(c.questions) q
+WHERE c.id IN (md5('hris-demo:review:past')::uuid, md5('hris-demo:review:open')::uuid)
+  AND a.status IN ('submitted', 'draft');
+
+SELECT public.notify_employee(r.reviewer_employee_id, 'review_assigned', 'Performance reviews to complete',
+  'You have reviews in "Quarterly 360 Review (demo)".', 'records-reviews',
+  md5('hris-demo:review:open'), 'review_open:' || md5('hris-demo:review:open')::uuid)
+FROM (
+  SELECT DISTINCT a.reviewer_employee_id FROM public.review_assignments a
+  JOIN public.review_participants p ON p.id = a.participant_id
+  WHERE p.cycle_id = md5('hris-demo:review:open')::uuid AND a.status IN ('pending', 'draft')
+) r;
+
 COMMIT;

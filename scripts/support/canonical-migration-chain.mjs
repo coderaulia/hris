@@ -28,6 +28,7 @@ export const CANONICAL_MIGRATION_CHAIN = Object.freeze([
     'migrations/20261228_approval_notifications.sql',
     'migrations/20261228_overtime_shifts.sql',
     'migrations/20261228_protect_own_reviews.sql',
+    'migrations/20261228_review_cycles.sql',
 ]);
 
 function assertFilesExist(repoRoot, relativePaths) {
