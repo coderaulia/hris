@@ -857,6 +857,15 @@ export const laravelAdapter = {
         applyBalanceDelta: async () => {
             return { data: null, error: new Error('Leave Management is not available in Laravel mode yet') };
         },
+        listHolidays: async () => {
+            return { data: [], error: null };
+        },
+        addHoliday: async () => {
+            return { data: null, error: new Error('Leave Management is not available in Laravel mode yet') };
+        },
+        deleteHoliday: async () => {
+            return { data: null, error: new Error('Leave Management is not available in Laravel mode yet') };
+        },
         getLeaveAttachmentUrl: async () => {
             return { data: null, error: new Error('Leave Management is not available in Laravel mode yet') };
         },

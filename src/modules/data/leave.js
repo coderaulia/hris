@@ -21,20 +21,81 @@ function currentYear() {
     return new Date().getFullYear();
 }
 
-// Count Mon–Fri working days between two date strings (inclusive).
-// Public holidays are not subtracted (follow-up scope).
-function countWorkingDays(startDate, endDate) {
+function localIsoDate(date) {
+    const pad = value => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// Count Mon–Fri days between two date strings (inclusive), skipping public holidays.
+function countWorkingDays(startDate, endDate, holidays = state.publicHolidays) {
     const s = new Date(`${startDate}T00:00:00`);
     const e = new Date(`${endDate}T00:00:00`);
     if (isNaN(s) || isNaN(e) || s > e) return 0;
+    const off = new Set(asArray(holidays).map(h => String(h.holiday_date).slice(0, 10)));
     let count = 0;
     const cur = new Date(s);
     while (cur <= e) {
         const day = cur.getDay();
-        if (day !== 0 && day !== 6) count++;
+        if (day !== 0 && day !== 6 && !off.has(localIsoDate(cur))) count++;
         cur.setDate(cur.getDate() + 1);
     }
     return count;
+}
+
+// Days charged for a request: 0 when nothing is chargeable, 0.5 for a half day.
+function leaveDays(startDate, endDate, halfDay, holidays = state.publicHolidays) {
+    const days = countWorkingDays(startDate, endDate, holidays);
+    if (!halfDay) return days;
+    return startDate === endDate && days === 1 ? 0.5 : 0;
+}
+
+async function fetchHolidays() {
+    try {
+        const { data, error } = await backend.leave.listHolidays();
+        if (error) throw error;
+        state.publicHolidays = asArray(data);
+    } catch (error) {
+        if (!isMissingRelationError(error)) debugError('[leave] fetchHolidays:', error);
+        state.publicHolidays = [];
+    }
+    emit('data:publicHolidays', state.publicHolidays);
+    return state.publicHolidays;
+}
+
+async function addHoliday({ date, name, isJointLeave = false } = {}) {
+    const holidayDate = String(date || '').trim();
+    const label = String(name || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(holidayDate)) throw new Error('Holiday date is required');
+    if (!label || label.length > 120) throw new Error('Holiday name is required (max 120 characters)');
+    if ((state.publicHolidays || []).some(h => h.holiday_date === holidayDate)) {
+        throw new Error('A holiday already exists on that date');
+    }
+    const { error } = await backend.leave.addHoliday({
+        holiday_date: holidayDate,
+        name: label,
+        is_joint_leave: Boolean(isJointLeave),
+    });
+    if (error) throw error;
+    await logActivity({
+        action: 'add_public_holiday',
+        entityType: 'public_holiday',
+        entityId: holidayDate,
+        details: { name: label, is_joint_leave: Boolean(isJointLeave) },
+    });
+    await fetchHolidays();
+}
+
+async function deleteHoliday(date) {
+    const holidayDate = String(date || '').trim();
+    if (!holidayDate) throw new Error('Holiday date is required');
+    const { error } = await backend.leave.deleteHoliday(holidayDate);
+    if (error) throw error;
+    await logActivity({
+        action: 'delete_public_holiday',
+        entityType: 'public_holiday',
+        entityId: holidayDate,
+    });
+    await fetchHolidays();
 }
 
 async function fetchLeaveTypes() {
@@ -130,18 +191,19 @@ async function submitLeaveRequest({ leaveTypeId, startDate, endDate, halfDay = f
     if (!leaveTypeId) throw new Error('Leave type is required');
     if (!startDate || !endDate) throw new Error('Start and end dates are required');
 
-    const days = halfDay ? 0.5 : countWorkingDays(startDate, endDate);
+    if (halfDay && startDate !== endDate) throw new Error('Half day leave must start and end on the same date');
+    const days = leaveDays(startDate, endDate, halfDay, await fetchHolidays());
     if (days <= 0) throw new Error('No working days in the selected date range');
 
     // Quota check for types with a limit
     const types = state.leaveTypes?.length ? state.leaveTypes : await fetchLeaveTypes();
     const leaveType = types.find(t => t.id === leaveTypeId);
     if (leaveType?.default_quota_days) {
-        const balances = state.myLeaveBalances?.length
-            ? state.myLeaveBalances
-            : await fetchMyBalances(new Date(startDate).getFullYear());
-        const balance = balances.find(b => b.leave_type_id === leaveTypeId && b.year === new Date(startDate).getFullYear());
-        const remaining = balance ? balance.remaining_days : toNumber(leaveType.default_quota_days, 0);
+        const year = Number(startDate.slice(0, 4));
+        const { data: balances, error: balanceError } = await backend.leave.listMyBalances(employeeId, year);
+        if (balanceError) throw balanceError;
+        const balance = asArray(balances).find(b => b.leave_type_id === leaveTypeId);
+        const remaining = toNumber(balance ? balance.remaining_days : leaveType.default_quota_days, 0);
         if (days > remaining) {
             throw new Error(`Insufficient ${leaveType.name_id} balance. Remaining: ${remaining} day(s), requested: ${days}`);
         }
@@ -154,7 +216,7 @@ async function submitLeaveRequest({ leaveTypeId, startDate, endDate, halfDay = f
         leave_type_id: leaveTypeId,
         start_date: startDate,
         end_date: endDate,
-        days_count: Math.ceil(days),
+        days_count: days,
         half_day: Boolean(halfDay),
         reason: String(reason || '').trim() || null,
         status: 'pending',
@@ -219,8 +281,8 @@ async function decideLeaveRequest(id, { status, decisionNote = '' } = {}) {
         const hasQuota = Boolean(leaveType?.default_quota_days);
         if (hasQuota) {
             let delta = 0;
-            if (status === 'approved') delta = current.days_count;
-            else if (status === 'rejected' && current.status === 'approved') delta = -current.days_count;
+            if (status === 'approved') delta = toNumber(current.days_count, 0);
+            else if (status === 'rejected' && current.status === 'approved') delta = -toNumber(current.days_count, 0);
             if (delta !== 0) {
                 const { error: balErr } = await backend.leave.applyBalanceDelta(
                     current.employee_id, current.leave_type_id, year, delta
@@ -269,6 +331,10 @@ async function getLeaveAttachmentUrl(record) {
 
 export {
     countWorkingDays,
+    leaveDays,
+    fetchHolidays,
+    addHoliday,
+    deleteHoliday,
     fetchLeaveTypes,
     fetchMyLeave,
     fetchLeaveRequests,

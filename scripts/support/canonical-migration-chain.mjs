@@ -21,6 +21,9 @@ export const CANONICAL_MIGRATION_CHAIN = Object.freeze([
     'migrations/20261226_hr_read_employees.sql',
     'migrations/20261227_notifications_core.sql',
     'migrations/20261228_employment_contracts.sql',
+    'migrations/20261228_dashboard_open_hires.sql',
+    'migrations/20261228_hr_read_performance_data.sql',
+    'migrations/20261228_leave_half_day_holidays.sql',
 ]);
 
 function assertFilesExist(repoRoot, relativePaths) {

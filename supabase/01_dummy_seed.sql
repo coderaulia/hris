@@ -54,10 +54,28 @@ $$;
 
 -- Monday-Friday days in an inclusive range (matches countWorkingDays in the app).
 CREATE OR REPLACE FUNCTION pg_temp.demo_workdays(s DATE, e DATE) RETURNS INT
-LANGUAGE sql IMMUTABLE AS $$
-  SELECT count(*)::int FROM generate_series(s::timestamp, e::timestamp, interval '1 day') d
+LANGUAGE sql STABLE AS $$
+  SELECT greatest(1, count(*))::int
+  FROM generate_series(s::timestamp, e::timestamp, interval '1 day') d
   WHERE extract(isodow FROM d) < 6
+    AND NOT EXISTS (SELECT 1 FROM public.public_holidays h WHERE h.holiday_date = d::date)
 $$;
+
+-- --------------------------------------------------
+-- Public holidays (before leave, so day counts skip them)
+-- --------------------------------------------------
+-- Fixed-date Indonesian national holidays, current and next year.
+INSERT INTO public.public_holidays (holiday_date, name)
+SELECT make_date(y.year, h.month, h.day), h.name
+FROM (SELECT extract(year FROM CURRENT_DATE)::int + o AS year FROM (VALUES (0), (1)) v(o)) y
+CROSS JOIN (VALUES
+  (1, 1,  'Tahun Baru Masehi'),
+  (5, 1,  'Hari Buruh Internasional'),
+  (6, 1,  'Hari Lahir Pancasila'),
+  (8, 17, 'Hari Kemerdekaan Republik Indonesia'),
+  (12, 25, 'Hari Raya Natal')
+) AS h(month, day, name)
+ON CONFLICT (holiday_date) DO NOTHING;
 
 -- --------------------------------------------------
 -- Reset previous demo rows

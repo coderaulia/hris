@@ -535,6 +535,23 @@ export const supabaseAdapter = {
                 p_delta:         delta,
             });
         },
+        listHolidays: async () => {
+            return await supabase
+                .from('public_holidays')
+                .select('holiday_date, name, is_joint_leave')
+                .order('holiday_date', { ascending: true });
+        },
+        addHoliday: async (row) => {
+            return await supabase.from('public_holidays').insert(row).select().single();
+        },
+        deleteHoliday: async (holidayDate) => {
+            return await supabase
+                .from('public_holidays')
+                .delete()
+                .eq('holiday_date', holidayDate)
+                .select()
+                .single();
+        },
         getLeaveAttachmentUrl: async (storagePath) => {
             return await supabase.storage
                 .from('leave-attachments')

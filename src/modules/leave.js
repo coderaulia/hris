@@ -7,6 +7,8 @@
 import { state } from '../lib/store.js';
 import { escapeHTML } from '../lib/utils.js';
 import * as notify from '../lib/notify.js';
+import { getSwal } from '../lib/swal.js';
+import { debugError } from './data/runtime.js';
 import { exportToExcel } from '../lib/exportUtils.js';
 import {
     fetchLeaveTypes,
@@ -18,7 +20,10 @@ import {
     decideLeaveRequest,
     cancelLeaveRequest,
     getLeaveAttachmentUrl,
-    countWorkingDays,
+    leaveDays,
+    fetchHolidays,
+    addHoliday,
+    deleteHoliday,
 } from './data/leave.js';
 
 const CONTAINER_ID = 'records-leave';
@@ -43,6 +48,12 @@ function fmtDate(val) {
     if (!val) return '-';
     const d = new Date(val);
     return isNaN(d) ? String(val).slice(0, 10) : d.toISOString().slice(0, 10);
+}
+
+// Day counts can be fractional (half days); "1.0" from the database shows as 1.
+function fmtDays(val) {
+    const n = Number(val);
+    return val === null || val === undefined || val === '' || !Number.isFinite(n) ? String(val ?? '-') : String(n);
 }
 
 // --- Status badge helpers ---
@@ -73,8 +84,8 @@ function balanceCardsHtml(balances, leaveTypes) {
                     <div class="card-body py-2 px-3">
                         <div class="small fw-bold text-truncate mb-1">${escapeHTML(lt.name_id)}</div>
                         <div class="d-flex justify-content-between align-items-baseline">
-                            <span class="fs-5 fw-bold">${remaining}</span>
-                            <span class="text-muted small">/ ${total}</span>
+                            <span class="fs-5 fw-bold">${escapeHTML(fmtDays(remaining))}</span>
+                            <span class="text-muted small">/ ${escapeHTML(fmtDays(total))}</span>
                         </div>
                         <div class="text-muted small mb-1">remaining</div>
                         ${lt.default_quota_days ? `<div class="progress" style="height:4px"><div class="progress-bar bg-primary" style="width:${pct}%"></div></div>` : ''}
@@ -236,6 +247,54 @@ function fullLogHtml() {
     </div>`;
 }
 
+// --- Public holidays (HR) ---
+
+let holidayYear = new Date().getFullYear();
+
+function holidaysCardHtml() {
+    return `
+    <div class="card shadow-sm border-0 mt-3" id="leave-holidays-card">
+        <div class="card-header bg-white border-bottom py-2 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 fw-bold"><i class="bi bi-calendar-event me-1"></i>Public Holidays</h6>
+            <select id="leave-holiday-year" class="form-select form-select-sm w-auto" aria-label="Holiday year"></select>
+        </div>
+        <div class="card-body">
+            <form id="leave-holiday-form" class="row g-2 align-items-center mb-2" novalidate>
+                <div class="col-12 col-sm-3"><input type="date" class="form-control form-control-sm" id="leave-holiday-date" aria-label="Holiday date" required></div>
+                <div class="col-12 col-sm-5"><input type="text" class="form-control form-control-sm" id="leave-holiday-name" maxlength="120" placeholder="Holiday name" aria-label="Holiday name" required></div>
+                <div class="col-7 col-sm-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="leave-holiday-joint">
+                        <label class="form-check-label small" for="leave-holiday-joint">Cuti bersama</label>
+                    </div>
+                </div>
+                <div class="col-5 col-sm-2 text-end"><button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Add</button></div>
+            </form>
+            <ul class="list-group list-group-flush" id="leave-holiday-list"></ul>
+        </div>
+    </div>`;
+}
+
+function renderHolidays() {
+    const select = document.getElementById('leave-holiday-year');
+    const list = document.getElementById('leave-holiday-list');
+    if (!select || !list) return;
+    const all = Array.isArray(state.publicHolidays) ? state.publicHolidays : [];
+    const thisYear = new Date().getFullYear();
+    const years = [...new Set([thisYear, thisYear + 1, holidayYear, ...all.map(h => Number(String(h.holiday_date).slice(0, 4)))])].sort();
+    select.innerHTML = years.map(y => `<option value="${y}"${y === holidayYear ? ' selected' : ''}>${y}</option>`).join('');
+    const rows = all.filter(h => String(h.holiday_date).startsWith(`${holidayYear}-`));
+    list.innerHTML = rows.length === 0
+        ? `<li class="list-group-item px-0 text-muted small">No holidays recorded for ${holidayYear}.</li>`
+        : rows.map(h => `<li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2 small">
+            <span><span class="fw-semibold me-2">${escapeHTML(h.holiday_date)}</span>${escapeHTML(h.name)}
+                ${h.is_joint_leave ? '<span class="badge bg-info text-dark ms-1">Cuti bersama</span>' : ''}</span>
+            <button type="button" class="btn btn-sm btn-outline-danger leave-holiday-delete" data-date="${escapeHTML(h.holiday_date)}" aria-label="Delete holiday ${escapeHTML(h.holiday_date)}">
+                <i class="bi bi-trash"></i>
+            </button>
+        </li>`).join('');
+}
+
 // --- Render helpers ---
 
 function renderMyTable() {
@@ -254,7 +313,7 @@ function renderMyTable() {
             <td>${escapeHTML(typeName)}</td>
             <td>${escapeHTML(fmtDate(r.start_date))}</td>
             <td>${escapeHTML(fmtDate(r.end_date))}</td>
-            <td class="text-center">${escapeHTML(String(r.days_count ?? '-'))}</td>
+            <td class="text-center">${escapeHTML(fmtDays(r.days_count))}</td>
             <td class="text-center">${statusBadge(r.status)}</td>
             <td class="small text-truncate" style="max-width:180px;" title="${escapeHTML(r.reason || '')}">${escapeHTML(r.reason || '-')}</td>
             <td class="text-end d-flex gap-1 justify-content-end">
@@ -284,7 +343,7 @@ function renderPendingTable() {
             <td>${escapeHTML(typeName)}</td>
             <td>${escapeHTML(fmtDate(r.start_date))}</td>
             <td>${escapeHTML(fmtDate(r.end_date))}</td>
-            <td class="text-center">${escapeHTML(String(r.days_count ?? '-'))}</td>
+            <td class="text-center">${escapeHTML(fmtDays(r.days_count))}</td>
             <td class="small text-truncate" style="max-width:140px;" title="${escapeHTML(r.reason || '')}">${escapeHTML(r.reason || '-')}</td>
             <td class="text-end d-flex gap-1 justify-content-end">
                 <button class="btn btn-sm btn-success leave-approve-btn" data-id="${escapeHTML(r.id)}" title="Approve">
@@ -314,7 +373,7 @@ function renderLogTable() {
             <td>${escapeHTML(typeName)}</td>
             <td>${escapeHTML(fmtDate(r.start_date))}</td>
             <td>${escapeHTML(fmtDate(r.end_date))}</td>
-            <td class="text-center">${escapeHTML(String(r.days_count ?? '-'))}</td>
+            <td class="text-center">${escapeHTML(fmtDays(r.days_count))}</td>
             <td class="text-center">${statusBadge(r.status)}</td>
             <td class="small">${escapeHTML(r.approver_id ? employeeName(r.approver_id) : '-')}</td>
             <td class="small">${escapeHTML(fmtDate(r.decided_at))}</td>
@@ -331,6 +390,7 @@ export async function renderLeaveView() {
 
     const [types] = await Promise.all([
         fetchLeaveTypes(),
+        fetchHolidays(),
     ]);
 
     const year = new Date().getFullYear();
@@ -356,12 +416,16 @@ export async function renderLeaveView() {
     if (isHrView()) {
         await fetchLeaveRequests();
         html += fullLogHtml();
+        html += holidaysCardHtml();
     }
 
     container.innerHTML = html;
     renderMyTable();
     if (isManagerView()) renderPendingTable();
-    if (isHrView()) renderLogTable();
+    if (isHrView()) {
+        renderLogTable();
+        renderHolidays();
+    }
 
     bindHandlers(container);
     updateDaysPreview();
@@ -372,30 +436,34 @@ export async function renderLeaveView() {
 function updateDaysPreview() {
     const start = document.getElementById('leave-start-date')?.value;
     const end   = document.getElementById('leave-end-date')?.value;
-    const half  = document.getElementById('leave-half-day')?.checked;
+    const halfBox = document.getElementById('leave-half-day');
+    if (halfBox) {
+        halfBox.disabled = Boolean(start && end && start !== end);
+        if (halfBox.disabled) halfBox.checked = false;
+    }
+    const half  = halfBox?.checked;
     const preview = document.getElementById('leave-days-preview');
     if (!preview) return;
     if (!start || !end) { preview.textContent = '— days'; return; }
-    const days = half ? 0.5 : countWorkingDays(start, end);
+    const days = leaveDays(start, end, half);
     preview.textContent = days > 0 ? `${days} working day${days !== 1 ? 's' : ''}` : 'No working days';
 }
 
 async function doDecide(id, status) {
-    const decisionNote = status === 'rejected'
-        ? await (async () => {
-            const { value } = await Swal.fire({
-                title: 'Reject reason',
-                input: 'textarea',
-                inputPlaceholder: 'Reason for rejection…',
-                showCancelButton: true,
-                confirmButtonText: 'Reject',
-                confirmButtonColor: '#dc3545',
-            });
-            return value || '';
-        })()
-        : '';
-
-    if (status === 'rejected' && decisionNote === undefined) return; // cancelled
+    let decisionNote = '';
+    if (status === 'rejected') {
+        const Swal = await getSwal();
+        const { isConfirmed, value } = await Swal.fire({
+            title: 'Reject reason',
+            input: 'textarea',
+            inputPlaceholder: 'Reason for rejection…',
+            showCancelButton: true,
+            confirmButtonText: 'Reject',
+            confirmButtonColor: '#dc3545',
+        });
+        if (!isConfirmed) return;
+        decisionNote = value || '';
+    }
 
     try {
         await notify.withLoading(
@@ -407,7 +475,8 @@ async function doDecide(id, status) {
         if (isHrView()) renderLogTable();
         await notify.success(status === 'approved' ? 'Leave approved.' : 'Leave rejected.');
     } catch (err) {
-        await notify.error(`Could not ${status}: ${err?.message || String(err)}`);
+        debugError('[leave] decide failed:', err);
+        await notify.error(`Could not ${status === 'approved' ? 'approve' : 'reject'} this request. Refresh and check that you are allowed to decide it.`);
     }
 }
 
@@ -417,6 +486,11 @@ function bindHandlers(container) {
 
     // Days preview update
     container.addEventListener('change', event => {
+        if (event.target.closest('#leave-holiday-year')) {
+            holidayYear = Number(event.target.value) || holidayYear;
+            renderHolidays();
+            return;
+        }
         if (
             event.target.closest('#leave-start-date') ||
             event.target.closest('#leave-end-date') ||
@@ -467,7 +541,8 @@ function bindHandlers(container) {
                 renderMyTable();
                 await notify.success('Leave request cancelled.');
             } catch (err) {
-                await notify.error(`Could not cancel: ${err?.message || String(err)}`);
+                debugError('[leave] cancel failed:', err);
+                await notify.error('Could not cancel this request. Refresh and try again.');
             }
             return;
         }
@@ -481,6 +556,21 @@ function bindHandlers(container) {
                 else await notify.warn('Attachment not available.');
             } catch (err) {
                 await notify.error(`Could not open attachment: ${err?.message || String(err)}`);
+            }
+            return;
+        }
+
+        const holidayDelete = event.target.closest('.leave-holiday-delete');
+        if (holidayDelete) {
+            const date = holidayDelete.dataset.date;
+            if (!await notify.confirm(`Delete the holiday on ${date}?`)) return;
+            try {
+                await deleteHoliday(date);
+                renderHolidays();
+                updateDaysPreview();
+            } catch (err) {
+                debugError('[leave] delete holiday failed:', err);
+                await notify.error('Could not delete the holiday.');
             }
             return;
         }
@@ -515,6 +605,28 @@ function bindHandlers(container) {
 
     // Form submit
     container.addEventListener('submit', async event => {
+        if (event.target.closest('#leave-holiday-form')) {
+            event.preventDefault();
+            const holidayForm = event.target;
+            const date = document.getElementById('leave-holiday-date')?.value || '';
+            try {
+                await addHoliday({
+                    date,
+                    name: document.getElementById('leave-holiday-name')?.value,
+                    isJointLeave: document.getElementById('leave-holiday-joint')?.checked,
+                });
+                holidayYear = Number(date.slice(0, 4));
+                holidayForm.reset();
+                renderHolidays();
+                updateDaysPreview();
+            } catch (err) {
+                debugError('[leave] add holiday failed:', err);
+                // Validation messages are ours; database errors carry a code.
+                await notify.error(err?.code ? 'Could not add the holiday.' : err.message);
+            }
+            return;
+        }
+
         const form = event.target.closest('#leave-request-form');
         if (!form) return;
         event.preventDefault();
@@ -542,14 +654,14 @@ function bindHandlers(container) {
             updateDaysPreview();
             const year = new Date().getFullYear();
             await fetchMyBalances(year);
-            const container2 = document.getElementById(CONTAINER_ID);
             const leaveTypes = state.leaveTypes || [];
-            const balCards = document.querySelector('.row.g-2.mb-3');
+            const balCards = container.querySelector('.row.g-2.mb-3');
             if (balCards) balCards.outerHTML = balanceCardsHtml(state.myLeaveBalances, leaveTypes);
             renderMyTable();
             await notify.success('Leave request submitted.');
         } catch (err) {
-            await notify.error(err?.message || 'Could not submit leave request.');
+            debugError('[leave] submit failed:', err);
+            await notify.error(err?.code ? 'Could not submit leave request.' : (err?.message || 'Could not submit leave request.'));
         }
     });
 }
@@ -566,7 +678,7 @@ async function exportLeaveLog() {
         leave_type:    r.leave_types?.name_id || r.leave_type_id,
         start_date:    fmtDate(r.start_date),
         end_date:      fmtDate(r.end_date),
-        days_count:    r.days_count ?? '',
+        days_count:    r.days_count === null || r.days_count === undefined ? '' : Number(r.days_count),
         half_day:      r.half_day ? 'Yes' : 'No',
         status:        r.status || '',
         reason:        r.reason || '',
