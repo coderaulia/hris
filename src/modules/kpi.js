@@ -883,7 +883,9 @@ export async function renderKpiHistory() {
         else if (achievement >= 50) achBadge = 'bg-warning text-dark';
         else achBadge = 'bg-danger';
 
-        const canEditRecord = currentUser.role !== 'employee' && canManageKpiRecordForEmployee(recordEmployeeId);
+        const canEditRecord = currentUser.role !== 'employee'
+            && (currentUser.role === 'superadmin' || recordEmployeeId !== currentUser.id)
+            && canManageKpiRecordForEmployee(recordEmployeeId);
 
         tbody.innerHTML += `
             <tr>

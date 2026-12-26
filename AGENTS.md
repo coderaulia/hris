@@ -41,3 +41,6 @@ Scope: Migrations `20261226` to `20261228`, five new modules, leave, manpower, h
 Outcome: See `docs/commit-logs.md` and the People Operations section of `docs/db-schema.md`.
 Verification: Build, hardening, and new specs passed locally; no real Supabase or Cloudflare run.
 Open notes: See Open Gaps in `docs/project-status.md`.
+
+Follow-up: `20261229_protect_own_performance.sql` blocks self-edits of KPI, score, assessment,
+training, and related profile data. Pass `sync` to `saveEmployee()` so a user writes only what changed.

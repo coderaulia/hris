@@ -44,7 +44,8 @@ Run these SQL files in Supabase SQL Editor in this exact order:
 26. [20261228_overtime_shifts.sql](../migrations/20261228_overtime_shifts.sql)
 27. [20261228_protect_own_reviews.sql](../migrations/20261228_protect_own_reviews.sql)
 28. [20261228_review_cycles.sql](../migrations/20261228_review_cycles.sql)
-29. [01_dummy_seed.sql](../supabase/01_dummy_seed.sql)
+29. [20261229_protect_own_performance.sql](../migrations/20261229_protect_own_performance.sql)
+30. [01_dummy_seed.sql](../supabase/01_dummy_seed.sql)
 
 ## Migration Notes
 
@@ -68,6 +69,9 @@ Run these SQL files in Supabase SQL Editor in this exact order:
 - `20261228_overtime_shifts.sql` adds shifts, shift assignments, and overtime requests.
 - `20261228_protect_own_reviews.sql` stops employees from editing their own probation and PIP records through the API.
 - `20261228_review_cycles.sql` adds review cycles with anonymous peer and direct-report feedback.
+- `20261229_protect_own_performance.sql` stops employees from editing their own KPI results, scores, manager
+  assessment, training status, and the profile fields that feed them. Deploy the matching app build
+  with it.
 - Local bootstrap and QA audit scripts now use this same canonical chain directly, so the documented order and automation are locked together.
 
 ## What The Seed Includes

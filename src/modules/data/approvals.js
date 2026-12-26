@@ -172,7 +172,8 @@ const approvalSources = [
         fetchPending: async () => {
             if (!isHrRole()) return [];
             await fetchKpiDefinitions();
-            return (await fetchEmployeeKpiTargetVersions()).filter(r => isPending(r) && notMine(r.requested_by));
+            return (await fetchEmployeeKpiTargetVersions()).filter(r => isPending(r) && notMine(r.requested_by)
+                && (state.currentUser?.role === 'superadmin' || notMine(r.employee_id)));
         },
         fetchMine: async () => (await fetchEmployeeKpiTargetVersions())
             .filter(r => isPending(r) && r.requested_by === userId()),

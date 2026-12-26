@@ -260,7 +260,10 @@ async function replaceAssessmentHistoryRows(rec) {
     if (rows.length > 0) {
         await execSupabase(
             `Insert assessment history rows for ${rec.id}`,
-            () => supabase.from('employee_assessment_history').insert(rows),
+            () => supabase.from('employee_assessment_history').upsert(rows, {
+                onConflict: 'employee_id,assessment_type,assessed_on,percentage,seniority,position',
+                ignoreDuplicates: true,
+            }),
             { interactiveRetry: true, retries: 1 }
         );
     }
@@ -275,11 +278,6 @@ async function replaceTrainingRows(rec) {
         String(row?.id || '').trim()
     );
 
-    for (const row of existingRows) {
-        const response = await backend.training.delete(row.id);
-        if (response.error) throw response.error;
-    }
-
     const rows = asArray(getTrainingRecords(rec))
         .map(item => ({
             employee_id: rec.id,
@@ -293,28 +291,41 @@ async function replaceTrainingRows(rec) {
         .filter(item => item.course)
         .map(item => ({
             ...item,
-            status: ['planned', 'ongoing', 'completed', 'approved'].includes(item.status) ? item.status : 'ongoing',
+            status: ['pending', 'planned', 'ongoing', 'completed', 'approved'].includes(item.status) ? item.status : 'ongoing',
         }));
 
-    for (const row of rows) {
+    // Only touch what changed: rows an employee may not rewrite stay untouched.
+    const keyOf = row => JSON.stringify([row.course, row.start_date || '', row.end_date || '', row.provider || '', row.status]);
+    const unmatched = new Map();
+    existingRows.forEach(row => unmatched.set(keyOf(row), row));
+    const added = rows.filter(row => !unmatched.delete(keyOf(row)));
+
+    for (const row of unmatched.values()) {
+        const response = await backend.training.delete(row.id);
+        if (response.error) throw response.error;
+    }
+
+    for (const row of added) {
         const response = await backend.training.create(row);
         if (response.error) throw response.error;
     }
 }
 
-async function syncEmployeeNormalizedRecords(rec) {
+async function syncEmployeeNormalizedRecords(rec, sync) {
     try {
-        await upsertAssessmentSnapshot(rec, 'manager');
-        await upsertAssessmentSnapshot(rec, 'self');
-        await replaceAssessmentHistoryRows(rec);
-        await replaceTrainingRows(rec);
+        if (sync.includes('manager')) await upsertAssessmentSnapshot(rec, 'manager');
+        if (sync.includes('self')) await upsertAssessmentSnapshot(rec, 'self');
+        if (sync.includes('history')) await replaceAssessmentHistoryRows(rec);
+        if (sync.includes('training')) await replaceTrainingRows(rec);
     } catch (error) {
         if (isMissingRelationError(error)) return;
         throw error;
     }
 }
 
-async function saveEmployee(rec) {
+// `profile: false` leaves the employees row alone and `sync` limits which related
+// records are written, so a user only writes what they actually changed.
+async function saveEmployee(rec, { profile = true, sync = ['manager', 'self', 'history', 'training'] } = {}) {
     const hydrated = hydrateEmployeeRecord(rec);
     const basePayload = {
         employee_id: hydrated.id,
@@ -327,7 +338,6 @@ async function saveEmployee(rec) {
         auth_email: hydrated.auth_email || null,
         auth_id: hydrated.auth_id || null,
         role: hydrated.role || 'employee',
-        tenure_display: hydrated.tenure_display || '',
         kpi_targets: hydrated.kpi_targets || {},
         must_change_password: Boolean(hydrated.must_change_password),
     };
@@ -345,34 +355,36 @@ async function saveEmployee(rec) {
         active_sp_reason: hydrated.active_sp_reason || null,
     };
 
-    try {
-        const isEdit = Boolean(state.db[hydrated.id]);
-        let response;
-        if (isEdit) {
-            response = await backend.employees.update(hydrated.id, payload);
-        } else {
-            response = await backend.employees.create(payload);
-        }
+    if (profile) {
+        try {
+            const isEdit = Boolean(state.db[hydrated.id]);
+            let response;
+            if (isEdit) {
+                response = await backend.employees.update(hydrated.id, payload);
+            } else {
+                response = await backend.employees.create(payload);
+            }
         
-        if (response.error) {
-             throw response.error;
-        }
-    } catch (error) {
-        if (!isMissingColumnError(error)) throw error;
+            if (response.error) {
+                 throw response.error;
+            }
+        } catch (error) {
+            if (!isMissingColumnError(error)) throw error;
 
-        // Fallback for missing columns
-        const isEdit = Boolean(state.db[hydrated.id]);
-        let response;
-        if (isEdit) {
-            response = await backend.employees.update(hydrated.id, basePayload);
-        } else {
-            response = await backend.employees.create(basePayload);
-        }
+            // Fallback for missing columns
+            const isEdit = Boolean(state.db[hydrated.id]);
+            let response;
+            if (isEdit) {
+                response = await backend.employees.update(hydrated.id, basePayload);
+            } else {
+                response = await backend.employees.create(basePayload);
+            }
         
-        if (response.error) throw response.error;
+            if (response.error) throw response.error;
+        }
     }
 
-    await syncEmployeeNormalizedRecords(hydrated);
+    await syncEmployeeNormalizedRecords(hydrated, sync);
 
     state.db[hydrated.id] = hydrated;
     emit('data:employees', state.db);

@@ -2803,7 +2803,7 @@ function bindSetupHandlers() {
 						active_sp_until: spUntil || null,
 						active_sp_reason: String(context.values.offense_details || "").trim() || null,
 					};
-					await saveEmployee(nextRecord);
+					await saveEmployee(nextRecord, { sync: [] });
 				}
 
 				await logActivity({

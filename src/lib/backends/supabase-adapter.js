@@ -56,7 +56,22 @@ export const supabaseAdapter = {
             return await supabase.from('employee_assessment_history').select(columns);
         },
         save: async (payload) => {
-             return await supabase.from('employee_assessments').upsert(payload);
+            // Scores live in their own table, one row per competency.
+            const { scores = [], ...snapshot } = payload;
+            const saved = await supabase
+                .from('employee_assessments')
+                .upsert(snapshot, { onConflict: 'employee_id,assessment_type' })
+                .select('id')
+                .single();
+            if (saved.error) return saved;
+
+            const removed = await supabase.from('employee_assessment_scores').delete().eq('assessment_id', saved.data.id);
+            if (removed.error) return removed;
+            if (scores.length === 0) return saved;
+
+            const rows = new Map(scores.map(row => [row.competency_name, { ...row, assessment_id: saved.data.id }]));
+            const added = await supabase.from('employee_assessment_scores').insert([...rows.values()]);
+            return added.error ? added : saved;
         }
     },
     training: {
@@ -179,7 +194,11 @@ export const supabaseAdapter = {
             return await supabase.from('employee_performance_scores').select(columns);
         },
         save: async (payload) => {
-            return await supabase.from('employee_performance_scores').upsert(payload);
+            return await supabase
+                .from('employee_performance_scores')
+                .upsert(payload, { onConflict: 'employee_id,period,score_type' })
+                .select()
+                .single();
         }
     },
     config: {

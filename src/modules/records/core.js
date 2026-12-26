@@ -375,7 +375,7 @@ function renderTrainingHistory() {
         const endDate = item.end ? escapeHTML(item.end) : '<span class="badge bg-warning text-dark" style="font-size: 0.6em;">Ongoing</span>';
 
         let controls = '';
-        if (!isEmployee()) {
+        if (!isEmployee() && !isOwnTrainingLog()) {
             controls = `
         ${actionBtn}
         <button class="btn btn-sm btn-link text-primary p-0 me-1" onclick="window.__app.editTrainingItem(${index})"><i class="bi bi-pencil"></i></button>
@@ -394,6 +394,11 @@ function renderTrainingHistory() {
     });
 }
 
+// Your own training needs someone else's approval (superadmin aside).
+function isOwnTrainingLog() {
+    return !isAdmin() && currentTrainingId === state.currentUser?.id;
+}
+
 export async function saveTrainingLog() {
     let rec = state.db[currentTrainingId];
     if (!rec) return;
@@ -407,7 +412,7 @@ export async function saveTrainingLog() {
     if (isOngoing) end = '';
     const trainingHistory = [...getTrainingRecords(rec)];
 
-    let status = isEmployee() ? 'pending' : 'approved';
+    let status = isEmployee() || isOwnTrainingLog() ? 'pending' : 'approved';
     const newItem = { course, start, end, provider: 'External', status };
 
     if (editingTrainingIndex === -1) {
@@ -419,12 +424,12 @@ export async function saveTrainingLog() {
     rec = setTrainingRecords(rec, trainingHistory);
 
     await notify.withLoading(async () => {
-        await saveEmployee(rec);
+        await saveEmployee(rec, { profile: false, sync: ['training'] });
     }, 'Saving Training Log', 'Updating training history...');
     renderTrainingHistory();
     resetTrainingForm();
 
-    if (isEmployee() && editingTrainingIndex === -1) {
+    if ((isEmployee() || isOwnTrainingLog()) && editingTrainingIndex === -1) {
         await notify.success('Training Request submitted to Manager.');
     }
 }
@@ -435,7 +440,7 @@ export async function approveTraining(index) {
     trainingHistory[index].status = 'approved';
     rec = setTrainingRecords(rec, trainingHistory);
     await notify.withLoading(async () => {
-        await saveEmployee(rec);
+        await saveEmployee(rec, { profile: false, sync: ['training'] });
     }, 'Approving Training', 'Updating training status...');
     renderTrainingHistory();
 }
@@ -463,7 +468,7 @@ export async function deleteTrainingItem(index) {
     trainingHistory.splice(index, 1);
     rec = setTrainingRecords(rec, trainingHistory);
     await notify.withLoading(async () => {
-        await saveEmployee(rec);
+        await saveEmployee(rec, { profile: false, sync: ['training'] });
     }, 'Removing Training Item', 'Updating training history...');
     renderTrainingHistory();
 }
@@ -529,7 +534,7 @@ export async function deleteRecordSafe(id) {
         nextRec.date_created = '-'; nextRec.date_updated = '-'; nextRec.date_next = '-';
         state.db[id] = nextRec;
         await notify.withLoading(async () => {
-            await saveEmployee(nextRec);
+            await saveEmployee(nextRec, { profile: false, sync: ['manager', 'history', 'self'] });
         }, 'Deleting Assessment', 'Removing assessment record...');
         await logActivity({
             action: 'assessment.delete',

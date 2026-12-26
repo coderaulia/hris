@@ -140,7 +140,7 @@ function buildOptionsHtml(options, selectedValue, placeholder) {
 
 async function persistEmployeeRecord(rec, isEdit, oldSnapshot) {
     await notify.withLoading(async () => {
-        await saveEmployee(rec);
+        await saveEmployee(rec, { sync: [] });
     }, isEdit ? 'Updating Employee' : 'Adding Employee', 'Saving employee data...');
 
     await logActivity({
@@ -2138,7 +2138,7 @@ export async function importEmployeeCSV(input) {
             await notify.withLoading(async () => {
                 for (const op of ops) {
                     state.db[op.id] = op.rec;
-                    await saveEmployee(op.rec);
+                    await saveEmployee(op.rec, { sync: [] });
                 }
             }, 'Importing Employees', 'Applying validated rows...');
 

@@ -351,7 +351,9 @@ async function submitEmployeeKpiTargetVersions({ employee_id, effective_period, 
     if (!employeeId) throw new Error('Employee id is required.');
 
     const period = normalizePeriod(effective_period);
-    const requiresApproval = needsHrApprovalForManagerAction();
+    // Your own targets always need someone else's approval (superadmin aside).
+    const isOwn = employeeId === String(state.currentUser?.id || '') && state.currentUser?.role !== 'superadmin';
+    const requiresApproval = isOwn || needsHrApprovalForManagerAction();
     const status = requiresApproval ? 'pending' : 'approved';
     const now = nowIso();
 
@@ -600,6 +602,12 @@ function calculateEmployeeWeightedKpiScore(employeeId, records = state.kpiRecord
 
 async function upsertEmployeePerformanceScore(employeeId, period) {
     if (!employeeId || !period) return null;
+
+    // Nobody writes their own score (superadmin aside); the database computes it.
+    if (String(employeeId) === String(state.currentUser?.id || '') && state.currentUser?.role !== 'superadmin') {
+        await fetchEmployeePerformanceScores();
+        return null;
+    }
 
     const periodRecords = state.kpiRecords.filter(r => String(r.employee_id || '') === String(employeeId || '') && String(r.period || '') === String(period || ''));
     const summary = calculateEmployeeWeightedKpiScore(employeeId, periodRecords);

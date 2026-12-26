@@ -17,6 +17,10 @@ Verification: `npm run build` and `npm run qa:hardening` passed. All new specs p
 Postgres with stubbed Supabase services. Five older specs fail the same way before and after this
 work. Not tested on a real Supabase or Cloudflare project.
 
+Follow-up: nobody except a superadmin can change their own KPI results, scores, manager assessment,
+training status, or related profile fields. Fixed employee saves failing on the nonexistent
+`tenure_display` and `employee_assessments.scores` columns. Role checks and browser flows passed.
+
 ## 2026-05-21
 
 Reconciled the documentation surface against the current project state. Added `docs/README.md` as

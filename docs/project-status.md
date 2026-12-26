@@ -92,10 +92,10 @@ Most recent recorded checks:
 
 ## Open Gaps
 
-- Migrations `20261226` to `20261228` have only run on a local Postgres. Apply them to a staging
+- Migrations `20261226` to `20261229` have only run on a local Postgres. Apply them to a staging
   Supabase project first.
-- Employees can still change their own KPI results, performance scores, assessments, and training
-  status through the API, because the app saves those rows from the employee's own session.
+- HR cannot edit other employees' profile rows; only superadmins and managers have a database
+  policy for it.
 - HR can approve their own KPI and headcount requests through the API; the approvals inbox hides them.
 - Managers change leave balances through `apply_leave_balance_delta()`; the amount is not tied to a
   specific leave request.

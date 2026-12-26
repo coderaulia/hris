@@ -383,6 +383,11 @@ export async function finalSubmit() {
         await notify.error('Error: No scores found.'); return;
     }
 
+    if (!isEmployee() && currentUser?.role !== 'superadmin' && currentSession.id === currentUser?.id) {
+        await notify.error('You cannot submit a manager assessment for yourself.');
+        return;
+    }
+
     const maxScale = parseInt(state.appSettings?.assessment_scale_max || '10');
     let total = 0;
     let maxPoints = currentSession.scores.length * maxScale || 1;
@@ -428,7 +433,7 @@ export async function finalSubmit() {
 
     db[rec.id] = rec;
     await notify.withLoading(async () => {
-        await saveEmployee(rec);
+        await saveEmployee(rec, { profile: false, sync: isEmployee() ? ['self'] : ['manager', 'history'] });
     }, 'Saving Assessment', 'Writing assessment changes to database...');
 
     await logActivity({

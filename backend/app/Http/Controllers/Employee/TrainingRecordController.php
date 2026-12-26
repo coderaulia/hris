@@ -25,7 +25,7 @@ class TrainingRecordController extends Controller
             'start_date' => 'nullable|string',
             'end_date' => 'nullable|string',
             'provider' => 'nullable|string',
-            'status' => 'required|in:planned,ongoing,completed,approved',
+            'status' => 'required|in:pending,planned,ongoing,completed,approved',
             'notes' => 'nullable|string',
         ]);
 
@@ -50,7 +50,7 @@ class TrainingRecordController extends Controller
             'start_date' => 'nullable|string',
             'end_date' => 'nullable|string',
             'provider' => 'nullable|string',
-            'status' => 'sometimes|required|in:planned,ongoing,completed,approved',
+            'status' => 'sometimes|required|in:pending,planned,ongoing,completed,approved',
             'notes' => 'nullable|string',
         ]);
 

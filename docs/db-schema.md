@@ -25,7 +25,7 @@ Every released schema change must have a numbered migration under `migrations/`.
 | `employee_assessments` | Assessment snapshots | employee scope |
 | `employee_assessment_scores` | Assessment score rows | assessment scope |
 | `employee_assessment_history` | Assessment history events | employee scope |
-| `employee_training_records` | Training log records | employee scope |
+| `employee_training_records` | Training log records (`pending` until approved) | employee scope |
 | `kpi_definitions` | KPI definition catalog | governed by category scope |
 | `kpi_definition_versions` | KPI definition version history | authenticated |
 | `employee_kpi_target_versions` | Employee target version history | authenticated |
