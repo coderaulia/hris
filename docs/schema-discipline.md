@@ -63,6 +63,11 @@ That creates drift between environments and makes deployments non-deterministic.
    - `migrations/20260417_hr_documents_foundation.sql`
    - `migrations/20260429_hr_payroll_records.sql`
    - `migrations/20260507_hr_document_archive.sql`
+   - `migrations/20260614_document_signatures.sql`
+   - `migrations/20260615_live_attendance.sql`
+   - `migrations/20260615_attendance_geofence_trigger.sql`
+   - `migrations/20260615_leave_management.sql`
+   - `migrations/20261226_hr_read_employees.sql`
 
 This is the only supported database bootstrap path.
 
