@@ -22,6 +22,7 @@ This docs tree is organized around current operating references. Historical note
   setup and checks.
 - [Environment guide](env-guide.md): frontend, Supabase Function, QA, and Laravel variables.
 - [Supabase Functions deploy](supabase-functions-deploy.md): Edge Function secrets and deployment.
+- [Cloudflare deployment](cloudflare-deployment.md): static frontend on Workers or Pages.
 - [Hostinger Git deployment](hostinger-github-autodeploy.md): static frontend deployment.
 - [Cloud / VPS deployment](cloud-vps-deployment.md): Laravel API plus Vite frontend on a VPS.
 

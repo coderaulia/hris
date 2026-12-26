@@ -64,6 +64,7 @@ import {
 } from "./config/module-navigation.js";
 import * as notify from "./lib/notify.js";
 import { initMonitoring } from "./lib/monitoring.js";
+import { initPwa } from "./lib/pwa.js";
 
 const SESSION_IDLE_MINUTES = Number(
 	import.meta.env.VITE_SESSION_TIMEOUT_MINUTES || 30,
@@ -1426,6 +1427,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 	}
 
 	initMonitoring();
+	initPwa();
 
 	// Restore Theme
 	const savedTheme = localStorage.getItem("appTheme") || "light";

@@ -1,0 +1,10 @@
+// Cloudflare Workers static hosting. Build first with `npm run build`.
+// Cloudflare Pages does not need this file: use build output directory `dist`.
+{
+  "name": "hris-app",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

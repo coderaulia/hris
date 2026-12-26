@@ -6,6 +6,11 @@ function isLikelyJwt(value) {
     return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value);
 }
 
+// Supabase projects issue either a legacy anon JWT or a newer publishable key.
+function isPublicSupabaseKey(value) {
+    return isLikelyJwt(value) || /^sb_publishable_[A-Za-z0-9_-]+$/.test(value);
+}
+
 function isValidHttpUrl(value) {
     try {
         const parsed = new URL(value);
@@ -28,8 +33,8 @@ export function validateSupabaseEnv(env = import.meta.env) {
 
     if (!isNonEmptyString(anonKey)) {
         issues.push('`VITE_SUPABASE_ANON_KEY` is missing.');
-    } else if (!isLikelyJwt(anonKey.trim())) {
-        issues.push('`VITE_SUPABASE_ANON_KEY` must look like a valid JWT.');
+    } else if (!isPublicSupabaseKey(anonKey.trim())) {
+        issues.push('`VITE_SUPABASE_ANON_KEY` must be the public anon key (JWT) or an `sb_publishable_` key.');
     }
 
     return {
