@@ -235,8 +235,9 @@ test.describe('Employee UI Workflows', () => {
     test('manager role cannot reach staff directory or add employee surfaces', async ({ page }) => {
         await loginWithMockedLaravel(page, 'manager');
 
-        const employeeGroup = page.locator('.sidebar-group').filter({ hasText: 'Employees' });
-        await expect(employeeGroup).toHaveCount(0);
+        // The Employees group holds hiring pages for managers, but not the staff directory.
+        const staffLinks = page.locator('.sidebar-link').filter({ hasText: /Staff Directory|Add New Employee/i });
+        await expect(staffLinks).toHaveCount(0);
 
         await page.evaluate(async () => {
             await window.__app.switchTab('tab-employees', { employeesView: 'employees-add' });

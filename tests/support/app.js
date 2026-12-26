@@ -60,7 +60,9 @@ export async function expectSuccessToast(page, messagePattern) {
     const popup = page.locator('.swal2-popup').last();
     await expect(popup).toBeVisible();
     await expect(popup).toContainText(messagePattern);
-    await page.locator('.swal2-confirm').click();
+    // Most success messages are toasts, which close themselves and have no button.
+    const confirm = popup.locator('.swal2-confirm');
+    if (await confirm.isVisible()) await confirm.click();
 }
 
 export async function ensureSwalClosed(page) {

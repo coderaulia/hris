@@ -35,7 +35,7 @@ async function retry(action, attempts = 3, waitMs = 700) {
 }
 
 async function openDocumentsWorkspace(page) {
-	await openSidebarLink(page, "HR Tools", "HR Documents");
+	await openSidebarLink(page, "Documents", "HR Documents");
 	await page.evaluate(async () => {
 		if (!document.getElementById("tab-documents")?.classList.contains("active")) {
 			await window.__app.switchTab("tab-documents");
@@ -144,11 +144,11 @@ test("hr can generate payslip with payroll breakdown, watermark preview, and act
 	await page.locator('[data-doc-payroll-amount="deductions:0"]').fill("500000");
 
 	await expect(page.locator("#doc-validation-feedback")).toContainText("Ready to export PDF");
-	await expect(page.locator("#doc-preview")).toContainText("Payslip");
+	await expect(page.locator("#doc-preview")).toContainText("Slip Gaji");
 	await expect(page.locator("#doc-preview")).toContainText(selectedEmployee.name);
-	await expect(page.locator("#doc-preview")).toContainText("Confidential Document");
+	await expect(page.locator("#doc-preview")).toContainText("CONFIDENTIAL");
 	await expect(page.locator("#doc-preview")).toContainText("Transport Allowance");
-	await expect(page.locator("#doc-preview")).toContainText("Net Pay");
+	await expect(page.locator("#doc-preview")).toContainText("Take Home Pay Salary");
 
 	const superadminToken = await retry(() => signInAs("superadmin"));
 	const hrProfile = await retry(() => fetchEmployeeByEmail(credentials.hr.email));
@@ -359,7 +359,7 @@ test("non-HR role cannot operate documents workspace even with direct tab switch
 	await loginAs(page, "manager");
 
 	await expect(
-		page.locator(".sidebar-group").filter({ hasText: "HR Tools" }),
+		page.locator(".sidebar-link").filter({ hasText: "HR Documents" }),
 	).toHaveCount(0);
 
 	await page.evaluate(async () => {

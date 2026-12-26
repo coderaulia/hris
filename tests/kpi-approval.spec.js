@@ -54,7 +54,7 @@ test("manager KPI definition moves from submitted to approved through governance
 	await managerPage
 		.locator("#kpi-def-request-note")
 		.fill("Regression coverage for manager approval queue.");
-	await managerPage.getByRole("button", { name: /^Save$/i }).click();
+	await managerPage.locator('button[onclick="window.__app.saveKpiDef()"]').click();
 
 	await expectSuccessToast(managerPage, /submitted for HR approval/i);
 	await expect(managerPage.locator("#kpi-pending-approvals")).toContainText(

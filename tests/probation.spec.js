@@ -7,7 +7,11 @@ test("probation and PIP flow covers create, extend, and close states", async ({
 	await loginAs(page, "manager");
 	await openSidebarLink(page, "Records", "Probation & PIP");
 
-	await page.locator("#probation-period-filter").fill("2026-03");
+	// Demo data is relative to today, so use last month: it always has KPI records.
+	const lastMonth = new Date();
+	lastMonth.setDate(0);
+	const period = `${lastMonth.getFullYear()}-${String(lastMonth.getMonth() + 1).padStart(2, "0")}`;
+	await page.locator("#probation-period-filter").fill(period);
 
 	await page
 		.getByRole("button", { name: /Generate Probation Drafts/i })
@@ -41,6 +45,8 @@ test("probation and PIP flow covers create, extend, and close states", async ({
 		/extend/i,
 	);
 
+	// A high threshold makes sure at least one report gets a plan.
+	await page.locator("#pip-threshold-input").fill("200");
 	await page.getByRole("button", { name: /Generate PIP/i }).click();
 	await expectSuccessToast(page, /PIP generation complete/i);
 
