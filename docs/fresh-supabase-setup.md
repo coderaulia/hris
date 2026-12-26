@@ -87,6 +87,8 @@ employee whose `auth_email` is not `@demo.local`. Never run it against a real da
 - three probation cases, one active PIP, and one completed PIP
 - manpower plans, headcount requests, and recruitment cards
 - leave requests and balances, two work sites, and 3 weeks of attendance (no selfie photos)
+- contracts with expiry reminders, shifts and overtime, onboarding and offboarding checklists, one
+  released and one open review cycle, public holidays, and notifications
 - a few activity-log entries
 
 Generated-document archive and e-signature rows are not seeded because they need real PDF files in
