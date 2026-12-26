@@ -16,6 +16,17 @@ const READ_ONLY_FRONTEND_RELATIONS = new Set([
     'manpower_plan_overview',
     'headcount_request_overview',
     'recruitment_pipeline_overview',
+    'expiring_employment_items',
+]);
+// Tables whose other writes go through checked database functions. Granting
+// more than this fails the audit.
+const RESTRICTED_FRONTEND_TABLES = new Map([
+    ['employment_contracts', ['SELECT', 'INSERT', 'UPDATE']],
+    ['lifecycle_process_private', ['SELECT', 'INSERT', 'UPDATE']],
+    ['lifecycle_processes', ['SELECT', 'UPDATE']],
+    ['lifecycle_tasks', ['SELECT', 'INSERT', 'UPDATE']],
+    ['notifications', ['SELECT', 'UPDATE', 'DELETE']],
+    ['overtime_requests', ['SELECT', 'INSERT', 'UPDATE']],
 ]);
 
 function readSqlFilesInOrder() {
@@ -67,7 +78,7 @@ function collectGrantState(sqlFiles) {
     const schemaUsage = new Map();
     const sequenceUsage = new Map();
 
-    const tableRegex = /^(grant|revoke)\s+(.+?)\s+on\s+(?:table\s+)?(?:public\.)?([a-z0-9_]+)\s+to\s+(.+)$/i;
+    const tableRegex = /^(grant|revoke)\s+(.+?)\s+on\s+(?:table\s+)?((?:public\.)?[a-z0-9_]+(?:\s*,\s*(?:public\.)?[a-z0-9_]+)*)\s+to\s+(.+)$/i;
     const schemaRegex = /^(grant|revoke)\s+(.+?)\s+on\s+schema\s+public\s+to\s+(.+)$/i;
     const sequenceRegex = /^(grant|revoke)\s+(.+?)\s+on\s+all\s+sequences\s+in\s+schema\s+public\s+to\s+(.+)$/i;
 
@@ -111,18 +122,19 @@ function collectGrantState(sqlFiles) {
             const tableMatch = statement.match(tableRegex);
             if (!tableMatch) continue;
 
-            const [, action, privilegeText, tableNameRaw, roleText] = tableMatch;
-            const tableName = tableNameRaw.toLowerCase();
-            const privileges = privilegeText.split(',').map(item => item.trim().toUpperCase()).filter(Boolean);
+            const [, action, privilegeText, tableNamesRaw, roleText] = tableMatch;
+            const tableNames = tableNamesRaw.split(',').map(item => item.trim().toLowerCase().replace(/^public\./, ''));
+            // Column lists, as in UPDATE (status, note), still count as that privilege.
+            const privileges = privilegeText.replace(/\([^)]*\)/g, '').split(',').map(item => item.trim().toUpperCase()).filter(Boolean);
             const roles = roleText.split(',').map(item => item.trim().toLowerCase()).filter(Boolean);
 
-            roles.forEach(role => {
+            roles.forEach(role => tableNames.forEach(tableName => {
                 const privilegeSet = ensureTableState(tablePrivileges, role, tableName);
                 privileges.forEach(privilege => {
                     if (action.toLowerCase() === 'grant') privilegeSet.add(privilege);
                     else privilegeSet.delete(privilege);
                 });
-            });
+            }));
         }
     }
 
@@ -191,10 +203,18 @@ function runAudit() {
     for (const table of tables) {
         const requiredOps = READ_ONLY_FRONTEND_RELATIONS.has(table)
             ? new Set(['SELECT'])
-            : new Set(['SELECT', 'INSERT', 'UPDATE', 'DELETE']);
+            : new Set(RESTRICTED_FRONTEND_TABLES.get(table) || ['SELECT', 'INSERT', 'UPDATE', 'DELETE']);
         for (const privilege of requiredOps) {
             if (!hasPrivilege(tablePrivileges, 'authenticated', table, privilege)) {
                 failures.push(`Missing authenticated ${privilege} grant on public.${table}`);
+            }
+        }
+    }
+
+    for (const [table, allowed] of RESTRICTED_FRONTEND_TABLES) {
+        for (const privilege of tablePrivileges.get('authenticated')?.get(table) || []) {
+            if (!allowed.includes(privilege)) {
+                failures.push(`Unexpected authenticated ${privilege} grant on public.${table}`);
             }
         }
     }
