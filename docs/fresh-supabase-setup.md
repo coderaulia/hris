@@ -45,7 +45,8 @@ Run these SQL files in Supabase SQL Editor in this exact order:
 27. [20261228_protect_own_reviews.sql](../migrations/20261228_protect_own_reviews.sql)
 28. [20261228_review_cycles.sql](../migrations/20261228_review_cycles.sql)
 29. [20261229_protect_own_performance.sql](../migrations/20261229_protect_own_performance.sql)
-30. [01_dummy_seed.sql](../supabase/01_dummy_seed.sql)
+30. [20261230_hr_edit_and_approval_rules.sql](../migrations/20261230_hr_edit_and_approval_rules.sql)
+31. [01_dummy_seed.sql](../supabase/01_dummy_seed.sql)
 
 ## Migration Notes
 
@@ -72,6 +73,9 @@ Run these SQL files in Supabase SQL Editor in this exact order:
 - `20261229_protect_own_performance.sql` stops employees from editing their own KPI results, scores, manager
   assessment, training status, and the profile fields that feed them. Deploy the matching app build
   with it.
+- `20261230_hr_edit_and_approval_rules.sql` lets HR edit employee rows (not superadmins), blocks
+  approving your own KPI or headcount request, and moves leave balance updates into the database.
+  Deploy the matching app build with it.
 - Local bootstrap and QA audit scripts now use this same canonical chain directly, so the documented order and automation are locked together.
 
 ## What The Seed Includes

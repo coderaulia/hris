@@ -92,15 +92,10 @@ Most recent recorded checks:
 
 ## Open Gaps
 
-- Migrations `20261226` to `20261229` have only run on a local Postgres. Apply them to a staging
+- Migrations `20261226` to `20261230` have only run on a local Postgres. Apply them to a staging
   Supabase project first.
-- HR cannot edit other employees' profile rows; only superadmins and managers have a database
-  policy for it.
-- HR can approve their own KPI and headcount requests through the API; the approvals inbox hides them.
-- Managers change leave balances through `apply_leave_balance_delta()`; the amount is not tied to a
-  specific leave request.
-- Older specs that fail against the demo seed: `assessment`, `probation`, `kpi-approval`,
-  `employee-ui` (manager navigation), and `hr-documents` (payslip).
+- With HR approval required, a manager can still write an already approved KPI target or
+  definition straight through the API.
 - Backend feature-test breadth is still thin for manpower workflows, KPI approval state machines,
   KPI weight saves, PIP action transitions, validation failures, delete/orphan edge cases, and
   settings bulk update atomicity.

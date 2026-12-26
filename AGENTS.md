@@ -44,3 +44,6 @@ Open notes: See Open Gaps in `docs/project-status.md`.
 
 Follow-up: `20261229_protect_own_performance.sql` blocks self-edits of KPI, score, assessment,
 training, and related profile data. Pass `sync` to `saveEmployee()` so a user writes only what changed.
+
+Second follow-up: `20261230_hr_edit_and_approval_rules.sql`. Leave balances are maintained by a
+trigger on `leave_requests`; do not update them from the client on a decision.

@@ -79,6 +79,7 @@ That creates drift between environments and makes deployments non-deterministic.
    - `migrations/20261228_protect_own_reviews.sql`
    - `migrations/20261228_review_cycles.sql`
    - `migrations/20261229_protect_own_performance.sql`
+   - `migrations/20261230_hr_edit_and_approval_rules.sql`
 
 This is the only supported database bootstrap path.
 

@@ -14,12 +14,16 @@ leave, public holidays, silent manpower save failures, leave self-approval, and 
 to edit their own probation and PIP records.
 
 Verification: `npm run build` and `npm run qa:hardening` passed. All new specs passed against a local
-Postgres with stubbed Supabase services. Five older specs fail the same way before and after this
-work. Not tested on a real Supabase or Cloudflare project.
+Postgres with stubbed Supabase services. Older specs failed at this point; see the second follow-up. Not tested on a real Supabase or Cloudflare project.
 
 Follow-up: nobody except a superadmin can change their own KPI results, scores, manager assessment,
 training status, or related profile fields. Fixed employee saves failing on the nonexistent
 `tenure_display` and `employee_assessments.scores` columns. Role checks and browser flows passed.
+
+Second follow-up: HR can edit employee rows, self-approval of KPI and headcount requests is blocked,
+and leave balances now change only with the leave decision. Fixed failing probation, PIP, and KPI
+definition saves, the success message shown before an assessment was saved, and the superadmin
+listed in a manager's assessment queue. Updated stale specs; 50 specs pass on the local stack.
 
 ## 2026-05-21
 
