@@ -25,6 +25,8 @@ export const CANONICAL_MIGRATION_CHAIN = Object.freeze([
     'migrations/20261228_hr_read_performance_data.sql',
     'migrations/20261228_leave_half_day_holidays.sql',
     'migrations/20261228_lifecycle_checklists.sql',
+    'migrations/20261228_approval_notifications.sql',
+    'migrations/20261228_overtime_shifts.sql',
     'migrations/20261228_protect_own_reviews.sql',
 ]);
 

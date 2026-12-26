@@ -806,4 +806,90 @@ BEGIN
   END IF;
 END $$;
 
+-- --------------------------------------------------
+-- Demo notifications
+-- --------------------------------------------------
+-- Demo notifications (approvals). Triggers skip the seed because it has no signed-in user.
+-- Keys match the trigger keys where possible, so re-running never duplicates.
+
+-- HR: everything currently waiting.
+SELECT public.notify_employee('EMP-0003', 'leave', 'Leave request to review',
+  e.name || ' requested leave from ' || to_char(r.start_date, 'DD Mon YYYY') || ' to ' || to_char(r.end_date, 'DD Mon YYYY') || '.',
+  'records-approvals', r.id::text, 'leave:' || r.id || ':pending')
+FROM public.leave_requests r JOIN public.employees e ON e.employee_id = r.employee_id
+WHERE r.status = 'pending' ORDER BY r.created_at DESC LIMIT 2;
+
+SELECT public.notify_employee('EMP-0003', 'headcount', 'Headcount request to review',
+  e.name || ' requested ' || h.requested_count || ' x ' || h.position || ' (' || h.department || ').',
+  'records-approvals', h.id::text, 'headcount:' || h.id || ':pending')
+FROM public.headcount_requests h JOIN public.employees e ON e.employee_id = h.requested_by
+WHERE h.approval_status = 'pending' AND h.request_code LIKE 'HCR-DEMO-%';
+
+-- Managers: pending leave of their direct reports.
+SELECT public.notify_employee(e.manager_id, 'leave', 'Leave request to review',
+  e.name || ' requested leave from ' || to_char(r.start_date, 'DD Mon YYYY') || ' to ' || to_char(r.end_date, 'DD Mon YYYY') || '.',
+  'records-approvals', r.id::text, 'leave:' || r.id || ':pending')
+FROM public.leave_requests r JOIN public.employees e ON e.employee_id = r.employee_id
+WHERE r.status = 'pending' AND e.manager_id IN ('EMP-0004', 'EMP-0005');
+
+-- Employee: one unread decision and one older read item.
+SELECT public.notify_employee('EMP-0006', 'leave', 'Leave request approved',
+  'Your leave from ' || to_char(CURRENT_DATE - 14, 'DD Mon YYYY') || ' to ' || to_char(CURRENT_DATE - 13, 'DD Mon YYYY') || ' was approved.',
+  'records-leave', NULL, 'demo:raka:leave');
+SELECT public.notify_employee('EMP-0006', 'signature', 'Document to sign',
+  'A document is waiting for your signature.', 'records-signatures', NULL, 'demo:raka:signature');
+UPDATE public.notifications
+SET read_at = NOW() - INTERVAL '2 days', created_at = NOW() - INTERVAL '3 days'
+WHERE dedupe_key = 'demo:raka:signature';
+
+-- --------------------------------------------------
+-- Shifts and overtime
+-- --------------------------------------------------
+-- Demo shifts, assignments and overtime. Dates are relative to CURRENT_DATE.
+INSERT INTO public.work_shifts (id, name, start_time, end_time, break_minutes, grace_minutes)
+VALUES
+  (md5('demo:shift:regular')::uuid, 'Regular', '08:00', '17:00', 60, 15),
+  (md5('demo:shift:early')::uuid,   'Early',   '07:00', '16:00', 60, 10),
+  (md5('demo:shift:late')::uuid,    'Late',    '13:00', '22:00', 60, 10)
+ON CONFLICT (id) DO NOTHING;
+
+-- Operations team, last week to next week. Past days stay on Regular so they
+-- match the seeded attendance punches.
+INSERT INTO public.shift_assignments (employee_id, shift_id, work_date, created_by)
+SELECT e.employee_id,
+       md5('demo:shift:' || CASE
+             WHEN d::date <= CURRENT_DATE THEN 'regular'
+             WHEN e.employee_id IN ('EMP-0021') THEN 'early'
+             WHEN e.employee_id IN ('EMP-0022') THEN 'late'
+             ELSE 'regular' END)::uuid,
+       d::date, 'EMP-0003'
+FROM public.employees e
+CROSS JOIN generate_series(
+  (date_trunc('week', CURRENT_DATE) - interval '7 days'),
+  (date_trunc('week', CURRENT_DATE) + interval '13 days'),
+  interval '1 day') d
+WHERE e.employee_id IN ('EMP-0009', 'EMP-0021', 'EMP-0022', 'EMP-0023')
+  AND extract(isodow FROM d) < 6
+ON CONFLICT (employee_id, work_date) DO UPDATE SET shift_id = EXCLUDED.shift_id;
+
+INSERT INTO public.overtime_requests
+  (id, employee_id, work_date, start_time, end_time, reason, status, approver_id, decided_at, decision_note)
+SELECT md5('demo:overtime:' || v.no)::uuid, v.employee_id, CURRENT_DATE + v.day_offset,
+       v.start_time::time, v.end_time::time, v.reason, v.status, v.approver_id,
+       CASE WHEN v.approver_id IS NULL THEN NULL ELSE now() - interval '1 day' END, v.note
+FROM (VALUES
+  ( 1, 'EMP-0006', -12, '18:00', '21:00', 'Release hardening',            'approved', 'EMP-0004', NULL),
+  ( 2, 'EMP-0007',  -9, '22:00', '01:00', 'Database cutover after hours', 'approved', 'EMP-0004', NULL),
+  ( 3, 'EMP-0008',  -6, '17:30', '19:30', 'Quarter-end proposals',        'approved', 'EMP-0005', NULL),
+  ( 4, 'EMP-0009',  -4, '17:00', '20:00', 'Month-end stock report',       'approved', 'EMP-0002', NULL),
+  ( 5, 'EMP-0021',  -3, '17:00', '19:00', 'Order backlog',                'rejected', 'EMP-0002', 'Move to tomorrow morning'),
+  ( 6, 'EMP-0014',  -2, '18:00', '20:00', 'Client presentation',          'approved', 'EMP-0005', NULL),
+  ( 7, 'EMP-0006',   1, '17:30', '20:30', 'Payment integration testing',  'pending',  NULL,       NULL),
+  ( 8, 'EMP-0022',   2, '22:00', '00:30', 'Warehouse stock take',         'pending',  NULL,       NULL),
+  ( 9, 'EMP-0015',   2, '17:00', '19:00', 'Trade show preparation',       'pending',  NULL,       NULL),
+  (10, 'EMP-0029',   3, '17:00', '21:00', 'Regression run',               'pending',  NULL,       NULL)
+) AS v(no, employee_id, day_offset, start_time, end_time, reason, status, approver_id, note)
+JOIN public.employees e ON e.employee_id = v.employee_id
+ON CONFLICT (id) DO NOTHING;
+
 COMMIT;
