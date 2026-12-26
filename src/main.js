@@ -85,6 +85,11 @@ const FEATURE_LOADERS = {
 	settings: () => import("./modules/settings.js"),
 	attendance: () => import("./modules/attendance.js"),
 	leave: () => import("./modules/leave.js"),
+	approvals: () => import("./modules/approvals.js"),
+	contracts: () => import("./modules/contracts.js"),
+	overtime: () => import("./modules/overtime.js"),
+	reviews: () => import("./modules/reviews.js"),
+	lifecycle: () => import("./modules/lifecycle.js"),
 };
 
 const _featureModuleCache = {};
@@ -416,6 +421,47 @@ const { renderAttendanceView } = createFeatureActions("attendance", [
 const { renderLeaveView } = createFeatureActions("leave", [
 	"renderLeaveView",
 ]);
+
+const { renderApprovalsView, initNotificationBell } = createFeatureActions("approvals", [
+	"renderApprovalsView",
+	"initNotificationBell",
+]);
+
+const { renderContractsView } = createFeatureActions("contracts", [
+	"renderContractsView",
+]);
+
+const { renderOvertimeView } = createFeatureActions("overtime", [
+	"renderOvertimeView",
+]);
+
+const { renderReviewsView } = createFeatureActions("reviews", [
+	"renderReviewsView",
+]);
+
+const { renderLifecycleView } = createFeatureActions("lifecycle", [
+	"renderLifecycleView",
+]);
+
+// Records sub-views that own their whole container.
+const RECORDS_FEATURE_VIEWS = Object.freeze({
+	"records-approvals": renderApprovalsView,
+	"records-contracts": renderContractsView,
+	"records-overtime": renderOvertimeView,
+	"records-reviews": renderReviewsView,
+	"records-lifecycle": renderLifecycleView,
+});
+
+const RECORDS_VIEW_IDS = Object.freeze([
+	"records-assessment",
+	"records-kpi",
+	"records-probation",
+	"records-signatures",
+	"records-attendance",
+	"records-leave",
+	...Object.keys(RECORDS_FEATURE_VIEWS),
+]);
+
 function parseModuleListAttr(value = "") {
 	return String(value || "")
 		.split(",")
@@ -649,7 +695,7 @@ function getActiveDashboardViewId() {
 }
 
 function getActiveRecordsViewId() {
-	const viewIds = ["records-assessment", "records-kpi", "records-probation", "records-signatures", "records-attendance", "records-leave"];
+	const viewIds = RECORDS_VIEW_IDS;
 	const currentView = viewIds.find((id) => {
 		const el = document.getElementById(id);
 		return el && !el.classList.contains("hidden") && !el.classList.contains("d-none");
@@ -947,6 +993,14 @@ async function refreshActiveReports() {
 			await renderLeaveView();
 			return;
 		}
+		const activeFeatureViewId = Object.keys(RECORDS_FEATURE_VIEWS).find((id) => {
+			const view = document.getElementById(id);
+			return view && !view.classList.contains("hidden");
+		});
+		if (activeFeatureViewId) {
+			await RECORDS_FEATURE_VIEWS[activeFeatureViewId]();
+			return;
+		}
 
 		// Fallback when view state is not initialized yet.
 		await renderRecordsTable();
@@ -1127,7 +1181,7 @@ function toggleEmployeesView(viewId) {
 
 // ---- Sub-View Toggle (Records) ----
 async function toggleRecordsView(viewId, btn) {
-	const viewIds = ["records-assessment", "records-kpi", "records-probation", "records-signatures", "records-attendance", "records-leave"];
+	const viewIds = RECORDS_VIEW_IDS;
 	const nextViewId = resolveAccessibleView(
 		viewIds,
 		viewId,
@@ -1149,6 +1203,7 @@ async function toggleRecordsView(viewId, btn) {
 	if (nextViewId === "records-signatures") await renderSignatureInbox();
 	if (nextViewId === "records-attendance") await renderAttendanceView();
 	if (nextViewId === "records-leave") await renderLeaveView();
+	await RECORDS_FEATURE_VIEWS[nextViewId]?.();
 }
 
 // ---- Theme Toggle ----
@@ -1257,6 +1312,9 @@ async function showApp() {
 	const role = currentUser.role;
 
 	renderSidebarNavigation();
+	if (isModuleEnabled("approvals")) {
+		initNotificationBell().catch((err) => debugError("[approvals] bell init failed:", err));
+	}
 	applyModuleSurfaceVisibility();
 
 	// Hide all nav items first

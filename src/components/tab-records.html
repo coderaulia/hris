@@ -39,6 +39,36 @@
                         <i class="bi bi-calendar-check me-1"></i>Leave
                     </button>
                 </li>
+                <li class="nav-item" data-module-all="approvals">
+                    <button class="nav-link" data-target="records-approvals"
+                        onclick="window.__app.toggleRecordsView('records-approvals', this)">
+                        <i class="bi bi-inbox me-1"></i>Approvals
+                    </button>
+                </li>
+                <li class="nav-item" data-module-all="contracts">
+                    <button class="nav-link" data-target="records-contracts"
+                        onclick="window.__app.toggleRecordsView('records-contracts', this)">
+                        <i class="bi bi-file-earmark-ruled me-1"></i>Contracts
+                    </button>
+                </li>
+                <li class="nav-item" data-module-all="overtime">
+                    <button class="nav-link" data-target="records-overtime"
+                        onclick="window.__app.toggleRecordsView('records-overtime', this)">
+                        <i class="bi bi-clock-history me-1"></i>Overtime &amp; Shifts
+                    </button>
+                </li>
+                <li class="nav-item" data-module-all="reviews">
+                    <button class="nav-link" data-target="records-reviews"
+                        onclick="window.__app.toggleRecordsView('records-reviews', this)">
+                        <i class="bi bi-arrow-repeat me-1"></i>Reviews
+                    </button>
+                </li>
+                <li class="nav-item" data-module-all="lifecycle">
+                    <button class="nav-link" data-target="records-lifecycle"
+                        onclick="window.__app.toggleRecordsView('records-lifecycle', this)">
+                        <i class="bi bi-list-check me-1"></i>Onboarding
+                    </button>
+                </li>
             </ul>
 
             <!-- ASSESSMENT RECORDS VIEW -->
@@ -219,4 +249,19 @@
 
             <!-- LEAVE MANAGEMENT VIEW -->
             <div id="records-leave" class="hidden" data-module-all="leave"></div>
+
+            <!-- APPROVALS VIEW -->
+            <div id="records-approvals" class="hidden" data-module-all="approvals"></div>
+
+            <!-- CONTRACTS VIEW -->
+            <div id="records-contracts" class="hidden" data-module-all="contracts"></div>
+
+            <!-- OVERTIME AND SHIFTS VIEW -->
+            <div id="records-overtime" class="hidden" data-module-all="overtime"></div>
+
+            <!-- REVIEWS VIEW -->
+            <div id="records-reviews" class="hidden" data-module-all="reviews"></div>
+
+            <!-- ONBOARDING VIEW -->
+            <div id="records-lifecycle" class="hidden" data-module-all="lifecycle"></div>
         </div>

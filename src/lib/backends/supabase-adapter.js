@@ -1,4 +1,9 @@
 import { supabase } from '../supabase.js';
+import { approvalsSupabase } from './supabase/approvals.js';
+import { contractsSupabase } from './supabase/contracts.js';
+import { overtimeSupabase } from './supabase/overtime.js';
+import { reviewsSupabase } from './supabase/reviews.js';
+import { lifecycleSupabase } from './supabase/lifecycle.js';
 
 export const supabaseAdapter = {
     auth: {
@@ -536,4 +541,9 @@ export const supabaseAdapter = {
                 .createSignedUrl(storagePath, 3600);
         },
     },
+    approvals: approvalsSupabase,
+    contracts: contractsSupabase,
+    overtime: overtimeSupabase,
+    reviews: reviewsSupabase,
+    lifecycle: lifecycleSupabase,
 };

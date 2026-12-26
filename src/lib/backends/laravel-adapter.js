@@ -1,3 +1,9 @@
+import { approvalsLaravel } from './laravel/approvals.js';
+import { contractsLaravel } from './laravel/contracts.js';
+import { overtimeLaravel } from './laravel/overtime.js';
+import { reviewsLaravel } from './laravel/reviews.js';
+import { lifecycleLaravel } from './laravel/lifecycle.js';
+
 const API_URL = import.meta.env.VITE_LARAVEL_API_URL || 'http://localhost:8000/api/v1';
 
 function getToken() {
@@ -855,4 +861,9 @@ export const laravelAdapter = {
             return { data: null, error: new Error('Leave Management is not available in Laravel mode yet') };
         },
     },
+    approvals: approvalsLaravel,
+    contracts: contractsLaravel,
+    overtime: overtimeLaravel,
+    reviews: reviewsLaravel,
+    lifecycle: lifecycleLaravel,
 };

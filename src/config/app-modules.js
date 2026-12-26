@@ -78,6 +78,36 @@ const MODULE_REGISTRY = Object.freeze({
         dependencies: ['core', 'employees'],
         description: 'Cuti & izin requests with per-type balances and manager/HR approval chain.',
     },
+    approvals: {
+        id: 'approvals',
+        label: 'Approvals',
+        dependencies: ['core', 'employees'],
+        description: 'In-app notifications and one inbox for every pending approval.',
+    },
+    contracts: {
+        id: 'contracts',
+        label: 'Contracts',
+        dependencies: ['core', 'employees'],
+        description: 'Employment contract register with PKWT and probation expiry reminders.',
+    },
+    overtime: {
+        id: 'overtime',
+        label: 'Overtime & Shifts',
+        dependencies: ['core', 'employees', 'attendance'],
+        description: 'Overtime requests, shift schedules, and attendance export for payroll.',
+    },
+    reviews: {
+        id: 'reviews',
+        label: 'Performance Reviews',
+        dependencies: ['core', 'employees', 'kpi'],
+        description: 'Review cycles with self, manager, peer, and report feedback.',
+    },
+    lifecycle: {
+        id: 'lifecycle',
+        label: 'Onboarding & Offboarding',
+        dependencies: ['core', 'employees'],
+        description: 'Checklists for joining and leaving employees.',
+    },
 });
 
 function normalizeModuleId(value) {
