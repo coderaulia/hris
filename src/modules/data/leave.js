@@ -260,10 +260,6 @@ async function decideLeaveRequest(id, { status, decisionNote = '' } = {}) {
 
     const approverId = currentEmployeeId();
 
-    // Fetch the current request to know previous status + days
-    const allRequests = state.leaveRequests?.length ? state.leaveRequests : await fetchLeaveRequests();
-    const current = allRequests.find(r => r.id === requestId);
-
     const patch = {
         status,
         approver_id: approverId,
@@ -273,24 +269,6 @@ async function decideLeaveRequest(id, { status, decisionNote = '' } = {}) {
 
     const { data, error } = await backend.leave.decideLeaveRequest(requestId, patch);
     if (error) throw error;
-
-    // Balance adjustment: approve increments used_days; rejecting an already-approved row decrements
-    if (current) {
-        const year = new Date(current.start_date).getFullYear();
-        const leaveType = (state.leaveTypes || []).find(t => t.id === current.leave_type_id);
-        const hasQuota = Boolean(leaveType?.default_quota_days);
-        if (hasQuota) {
-            let delta = 0;
-            if (status === 'approved') delta = toNumber(current.days_count, 0);
-            else if (status === 'rejected' && current.status === 'approved') delta = -toNumber(current.days_count, 0);
-            if (delta !== 0) {
-                const { error: balErr } = await backend.leave.applyBalanceDelta(
-                    current.employee_id, current.leave_type_id, year, delta
-                );
-                if (balErr) debugError('[leave] balance delta failed:', balErr);
-            }
-        }
-    }
 
     await logActivity({
         action: status === 'approved' ? 'approve_leave' : 'reject_leave',

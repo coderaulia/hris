@@ -553,14 +553,6 @@ export const supabaseAdapter = {
                 .select()
                 .single();
         },
-        applyBalanceDelta: async (employeeId, leaveTypeId, year, delta) => {
-            return await supabase.rpc('apply_leave_balance_delta', {
-                p_employee_id:   employeeId,
-                p_leave_type_id: leaveTypeId,
-                p_year:          year,
-                p_delta:         delta,
-            });
-        },
         listHolidays: async () => {
             return await supabase
                 .from('public_holidays')

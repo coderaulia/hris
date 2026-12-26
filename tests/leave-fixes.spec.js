@@ -51,7 +51,7 @@ test('a half-day request is stored as 0.5 and fits a 0.5 balance', async ({ page
     expect(insert.body).toMatchObject({ days_count: 0.5, half_day: true, status: 'pending' });
 });
 
-test('approving a half day charges 0.5 to the balance', async ({ page }) => {
+test('approving leave leaves the balance to the database', async ({ page }) => {
     const writes = await mockRest(page);
     await page.evaluate(async annual => {
         const { state } = await import('./src/lib/store.js');
@@ -61,8 +61,8 @@ test('approving a half day charges 0.5 to the balance', async ({ page }) => {
         state.leaveRequests = [{ id: 'REQ-1', employee_id: 'EMP-1', leave_type_id: 'LT-1', start_date: '2027-03-01', days_count: 0.5, status: 'pending' }];
         await decideLeaveRequest('REQ-1', { status: 'approved' });
     }, ANNUAL);
-    const rpc = writes.find(w => w.table === 'rpc/apply_leave_balance_delta');
-    expect(rpc.body.p_delta).toBe(0.5);
+    expect(writes.find(w => w.table === 'leave_requests' && w.method === 'PATCH').body).toMatchObject({ status: 'approved' });
+    expect(writes.filter(w => w.table === 'leave_balances' || w.table.startsWith('rpc/apply_leave'))).toEqual([]);
 });
 
 test('HR manages public holidays from the leave view', async ({ page }) => {
