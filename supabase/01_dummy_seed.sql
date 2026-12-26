@@ -767,4 +767,43 @@ ON CONFLICT DO NOTHING;
 
 SELECT public.run_expiry_reminders();
 
+-- --------------------------------------------------
+-- Onboarding and offboarding checklists
+-- --------------------------------------------------
+-- Lifecycle demo rows (merged into the demo seed transaction; re-runnable).
+DO $$
+DECLARE
+  v_on  UUID := '11fec000-0000-4000-8000-000000000001';
+  v_off UUID := '11fec000-0000-4000-8000-000000000002';
+  v_id  UUID;
+BEGIN
+  -- Active onboarding, about 60% done with one overdue task.
+  IF NOT EXISTS (SELECT 1 FROM public.lifecycle_processes WHERE employee_id = 'EMP-0028') THEN
+    v_id := public.lifecycle_start_internal('EMP-0028', 'onboarding', v_on, CURRENT_DATE - 40, NULL, 'EMP-0003');
+    UPDATE public.lifecycle_tasks
+       SET status = 'done', completed_by = assignee_employee_id, completed_at = due_date + TIME '10:00'
+     WHERE process_id = v_id AND sort_order IN (10, 20, 40, 50, 60);
+    -- Keep one future task next to the overdue ones.
+    UPDATE public.lifecycle_tasks SET due_date = CURRENT_DATE + 5 WHERE process_id = v_id AND sort_order = 80;
+    UPDATE public.lifecycle_tasks SET due_date = CURRENT_DATE + 2 WHERE process_id = v_id AND sort_order = 30;
+  END IF;
+
+  -- Completed onboarding.
+  IF NOT EXISTS (SELECT 1 FROM public.lifecycle_processes WHERE employee_id = 'EMP-0029') THEN
+    v_id := public.lifecycle_start_internal('EMP-0029', 'onboarding', v_on, CURRENT_DATE - 150, NULL, 'EMP-0003');
+    UPDATE public.lifecycle_tasks
+       SET status = 'done', completed_by = assignee_employee_id, completed_at = due_date + TIME '10:00'
+     WHERE process_id = v_id;
+    UPDATE public.lifecycle_processes SET completed_at = (CURRENT_DATE - 118) + TIME '10:00' WHERE id = v_id;
+  END IF;
+
+  -- Active offboarding (resignation), shared with the employee.
+  IF NOT EXISTS (SELECT 1 FROM public.lifecycle_processes WHERE employee_id = 'EMP-0019') THEN
+    v_id := public.lifecycle_start_internal('EMP-0019', 'offboarding', v_off, CURRENT_DATE + 14, 'resignation', 'EMP-0003', TRUE);
+    UPDATE public.lifecycle_tasks
+       SET status = 'done', completed_by = 'EMP-0003', completed_at = NOW() - INTERVAL '2 days'
+     WHERE process_id = v_id AND sort_order = 10;
+  END IF;
+END $$;
+
 COMMIT;
