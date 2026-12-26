@@ -3,7 +3,6 @@ import { loginAs, openSidebarLink, expectSuccessToast } from "./support/app.js";
 import {
 	signInAs,
 	restRequest,
-	assertDenied,
 	encodeFilterValue,
 } from "./support/supabase-api.js";
 
@@ -32,6 +31,8 @@ async function selectScopedEmployee(page, employeeName) {
 
 async function acceptOverwriteIfPrompted(page) {
 	const popup = page.locator(".swal2-popup");
+	// The prompt or the form appears a moment after the click.
+	await expect(popup.or(page.locator("#step-form")).filter({ visible: true }).first()).toBeVisible();
 	if (await popup.isVisible().catch(() => false)) {
 		const text = await popup.textContent();
 		if (/overwrite/i.test(text || "")) {
@@ -97,11 +98,15 @@ test("manager can submit an assessment and RLS blocks another manager from editi
 		method: "PATCH",
 		path: `employee_assessments?id=eq.${encodeFilterValue(assessment.id)}`,
 		body: { percentage: 1 },
-		prefer: "return=minimal",
+		prefer: "return=representation",
 	});
 
-	assertDenied(
-		deniedUpdate,
-		"other manager cannot patch another manager assessment",
-	);
+	// Row level security hides the row, so the update succeeds but matches nothing.
+	expect(deniedUpdate.ok ? deniedUpdate.data : []).toEqual([]);
+
+	const unchanged = await restRequest(managerToken, {
+		path: `employee_assessments?select=percentage&id=eq.${encodeFilterValue(assessment.id)}`,
+		prefer: "",
+	});
+	expect(unchanged.data).toEqual([{ percentage: assessment.percentage }]);
 });

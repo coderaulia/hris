@@ -78,7 +78,8 @@ function getAssessorScopeIds() {
     if (currentUser.role === 'manager') {
         const mgrRec = db[currentUser.id];
         if (mgrRec && mgrRec.department) {
-            return Object.keys(db).filter(id => db[id].department === mgrRec.department && id !== currentUser.id);
+            // A superadmin in the same department is not the manager's report.
+            return Object.keys(db).filter(id => db[id].department === mgrRec.department && id !== currentUser.id && db[id].role !== 'superadmin');
         }
         return Object.keys(db).filter(id => db[id].manager_id === currentUser.id);
     }
@@ -406,7 +407,6 @@ export async function finalSubmit() {
             updatedBy: currentUser?.id || '',
             updatedAt: nowIso,
         });
-        await notify.success('Self-Assessment Submitted Successfully!');
     } else {
         // Manager/Superadmin Assessment
         let history = [...getAssessmentHistory(rec)];
@@ -428,13 +428,13 @@ export async function finalSubmit() {
             updatedAt: nowIso,
         });
         if (!rec.date_created || rec.date_created === '-') rec.date_created = rec.date_updated;
-        await notify.success('Assessment Submitted!');
     }
 
     db[rec.id] = rec;
     await notify.withLoading(async () => {
         await saveEmployee(rec, { profile: false, sync: isEmployee() ? ['self'] : ['manager', 'history'] });
     }, 'Saving Assessment', 'Writing assessment changes to database...');
+    await notify.success(isEmployee() ? 'Self-Assessment Submitted Successfully!' : 'Assessment Submitted!');
 
     await logActivity({
         action: isEmployee() ? 'assessment.self.submit' : 'assessment.manager.submit',

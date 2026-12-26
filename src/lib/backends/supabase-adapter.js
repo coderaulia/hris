@@ -258,13 +258,13 @@ export const supabaseAdapter = {
             return await supabase.from('probation_attendance_records').select('*');
         },
         saveReview: async (payload) => {
-            return await supabase.from('probation_reviews').upsert(payload);
+            return await supabase.from('probation_reviews').upsert(payload).select().single();
         },
         saveMonthlyScore: async (payload) => {
-            return await supabase.from('probation_monthly_scores').upsert(payload);
+            return await supabase.from('probation_monthly_scores').upsert(payload).select().single();
         },
         saveAttendance: async (payload) => {
-            return await supabase.from('probation_attendance_records').upsert(payload);
+            return await supabase.from('probation_attendance_records').upsert(payload).select().single();
         }
     },
     pip: {
@@ -275,10 +275,10 @@ export const supabaseAdapter = {
             return await supabase.from('pip_actions').select('*');
         },
         savePlan: async (payload) => {
-            return await supabase.from('pip_plans').upsert(payload);
+            return await supabase.from('pip_plans').upsert(payload).select().single();
         },
         saveAction: async (payload) => {
-            return await supabase.from('pip_actions').upsert(payload);
+            return await supabase.from('pip_actions').upsert(payload).select().single();
         }
     },
     documents: {

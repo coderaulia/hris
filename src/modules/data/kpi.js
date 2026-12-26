@@ -147,9 +147,15 @@ async function fetchEmployeeKpiTargetVersions() {
     }
 }
 
+// Callers pass form and request fields along; only these exist on kpi_definitions.
+const KPI_DEFINITION_COLUMNS = [
+    'id', 'name', 'description', 'category', 'target', 'unit', 'latest_version_no',
+    'approved_by', 'approved_at', 'created_at', 'updated_at',
+];
+
 async function saveKpiDefinition(kpi) {
     const payload = {
-        ...kpi,
+        ...Object.fromEntries(Object.entries(kpi || {}).filter(([key]) => KPI_DEFINITION_COLUMNS.includes(key))),
         effective_period: normalizePeriod(kpi?.effective_period),
         approval_status: String(kpi?.approval_status || 'approved'),
         approval_required: Boolean(kpi?.approval_required),
