@@ -50,23 +50,32 @@ Run these SQL files in Supabase SQL Editor in this exact order:
 
 ## What The Seed Includes
 
+All dates are relative to the day the seed runs, so the demo stays current. Re-run the file to
+refresh the dates; it rebuilds the demo employees and their data. It aborts if the database holds any
+employee whose `auth_email` is not `@demo.local`. Never run it against a real database.
+
 - app settings and org structure
-- 9 baseline employees across `superadmin`, `director`, `hr`, `manager`, and `employee`
-- 20 additional dummy employees across IT, Sales, Marketing, Operations, HR, and Finance
-- competency config for 4 employee positions
-- KPI definitions, governed KPI versions, employee KPI target versions, weight profiles, and KPI records
-- assessment snapshots, assessment history, and training records
-- Jan-Mar 2026 KPI target versions and KPI records for the 20 additional dummy employees
-- intentionally empty assessment rows for those 20 additional dummy employees
-- one probation case with monthly scores and attendance deductions
-- one active PIP plan
+- 29 fictional employees across IT, Sales, Marketing, Operations, HR, and Finance, covering every role
+- competency config for every seeded position below the leadership team
+- 32 KPI definitions with weight profiles, plus targets, records, and scores for the last 6 months and
+  the current month
+- pending KPI approvals (1 definition change, 3 target changes)
+- manager and self assessments with history; 5 employees are left without a manager assessment on purpose
+- training records and 3 months of payroll rows (illustrative amounts)
+- three probation cases, one active PIP, and one completed PIP
+- manpower plans, headcount requests, and recruitment cards
+- leave requests and balances, two work sites, and 3 weeks of attendance (no selfie photos)
 - a few activity-log entries
+
+Generated-document archive and e-signature rows are not seeded because they need real PDF files in
+Storage. Generate a document in the app to demo those.
 
 ## Important Auth Note
 
 The SQL seed prepares `employees.auth_email`, but it does not create Supabase Auth users. That part still has to be done in Supabase Authentication.
 
-Create these users manually in `Supabase -> Authentication -> Users` if you want to log into the app immediately:
+Create these users manually in `Supabase -> Authentication -> Users` if you want to log into the app immediately.
+For an online demo, choose new passwords: the ones in `scripts/e2e/bootstrap-local-supabase.mjs` are public.
 
 - `superadmin@demo.local`
 - `director@demo.local`

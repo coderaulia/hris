@@ -38,6 +38,7 @@ seed_*.json
 seed_*.sql
 *_seed.json
 *_seed.sql
+!supabase/01_dummy_seed.sql
 *.dump
 *.bak
 *.tmp
