@@ -707,4 +707,46 @@ FROM (VALUES
 ) AS a(actor, action, entity_type, entity_id, details, hours)
 JOIN demo_emp e ON e.id = a.actor;
 
+-- --------------------------------------------------
+-- Employment contracts and expiry reminders
+-- --------------------------------------------------
+-- Demo employment contracts. Dates are relative to CURRENT_DATE.
+-- No contract on purpose: EMP-0023 and EMP-0026.
+-- PKWT: ends_in = days until the end date; start_ago NULL means since joining.
+INSERT INTO public.employment_contracts
+  (id, employee_id, contract_type, contract_number, start_date, end_date, status, renewed_from_id, notes, created_by)
+SELECT md5('hris-demo:contract:prev:' || e.employee_id)::uuid, e.employee_id, 'PKWT',
+       'NDC/PKWT/' || right(e.employee_id, 4) || '/1', e.join_date, CURRENT_DATE - 321, 'renewed', NULL,
+       'First fixed-term contract.', 'EMP-0003'
+FROM public.employees e
+WHERE e.employee_id = 'EMP-0019' AND lower(e.auth_email) LIKE '%@demo.local'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.employment_contracts
+  (id, employee_id, contract_type, contract_number, start_date, end_date, status, renewed_from_id, notes, created_by)
+SELECT md5('hris-demo:contract:' || e.employee_id)::uuid, e.employee_id,
+       CASE WHEN p.employee_id IS NULL THEN 'PKWTT' ELSE 'PKWT' END,
+       'NDC/' || CASE WHEN p.employee_id IS NULL THEN 'PKWTT' ELSE 'PKWT' END || '/' || right(e.employee_id, 4)
+         || CASE WHEN p.employee_id = 'EMP-0019' THEN '/2' ELSE '/1' END,
+       COALESCE(CURRENT_DATE - p.start_ago, e.join_date),
+       CURRENT_DATE + p.ends_in,
+       'active',
+       CASE WHEN p.employee_id = 'EMP-0019' THEN md5('hris-demo:contract:prev:EMP-0019')::uuid END,
+       '', 'EMP-0003'
+FROM public.employees e
+LEFT JOIN (VALUES
+  ('EMP-0010', 370,          -5),
+  ('EMP-0012', NULL::int,    12),
+  ('EMP-0016', NULL::int,    25),
+  ('EMP-0019', 320,          45),
+  ('EMP-0022', NULL::int,    80),
+  ('EMP-0017', 165,         200),
+  ('EMP-0025',  65,         300)
+) AS p(employee_id, start_ago, ends_in) ON p.employee_id = e.employee_id
+WHERE e.employee_id LIKE 'EMP-%' AND lower(e.auth_email) LIKE '%@demo.local'
+  AND e.employee_id NOT IN ('EMP-0023', 'EMP-0026')
+ON CONFLICT DO NOTHING;
+
+SELECT public.run_expiry_reminders();
+
 COMMIT;

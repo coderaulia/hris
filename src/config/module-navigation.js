@@ -293,7 +293,6 @@ const NAVIGATION_GROUPS = Object.freeze([
 				modules: ["contracts"],
 				label: "Contracts",
 				description: "PKWT, PKWTT, and expiry reminders",
-				roles: ["superadmin", "hr", "manager", "director"],
 				tabId: "tab-records",
 				navId: "nav-records",
 				tabOptions: { recordsView: "records-contracts" },
