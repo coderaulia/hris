@@ -1,9 +1,21 @@
 # Commit Logs
 
-Last updated: 2026-05-21
+Last updated: 2026-12-26
 Current baseline on `main`: active working branch
 
 This file is a lean session log. Update it at the end of a work session or when the user asks, not after every commit.
+
+## 2026-12-26
+
+Added a date-relative demo seed, Cloudflare hosting support, an installable app, and five People
+Operations modules: approvals inbox with notifications, contracts, overtime with shifts and payroll
+export, performance reviews, and onboarding/offboarding. Fixed HR read access, Open Hires, half-day
+leave, public holidays, silent manpower save failures, leave self-approval, and employees being able
+to edit their own probation and PIP records.
+
+Verification: `npm run build` and `npm run qa:hardening` passed. All new specs passed against a local
+Postgres with stubbed Supabase services. Five older specs fail the same way before and after this
+work. Not tested on a real Supabase or Cloudflare project.
 
 ## 2026-05-21
 

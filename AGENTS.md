@@ -33,3 +33,11 @@ Scope: README, docs index, status/audit/handoff docs, setup/deployment links, mi
 Outcome: `docs/README.md` is now the docs map; obsolete context, Phase 1 runbook, and refactor-only docs were removed; stale absolute links and outdated `rtk` notes were corrected.
 Verification: Markdown link/search checks and `git diff --check` were used for the doc-only cleanup.
 Open notes: Keep future docs updates focused in the docs index, project status, missing-features, and code-audit surfaces instead of recreating duplicate context pages.
+
+## 2026-12-26
+
+Summary: Demo seed, Cloudflare support, People Operations modules, and access-rule fixes.
+Scope: Migrations `20261226` to `20261228`, five new modules, leave, manpower, hosting config, QA audit.
+Outcome: See `docs/commit-logs.md` and the People Operations section of `docs/db-schema.md`.
+Verification: Build, hardening, and new specs passed locally; no real Supabase or Cloudflare run.
+Open notes: See Open Gaps in `docs/project-status.md`.

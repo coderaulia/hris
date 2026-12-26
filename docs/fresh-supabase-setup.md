@@ -34,7 +34,17 @@ Run these SQL files in Supabase SQL Editor in this exact order:
 16. [20260615_attendance_geofence_trigger.sql](../migrations/20260615_attendance_geofence_trigger.sql)
 17. [20260615_leave_management.sql](../migrations/20260615_leave_management.sql)
 18. [20261226_hr_read_employees.sql](../migrations/20261226_hr_read_employees.sql)
-19. [01_dummy_seed.sql](../supabase/01_dummy_seed.sql)
+19. [20261227_notifications_core.sql](../migrations/20261227_notifications_core.sql)
+20. [20261228_employment_contracts.sql](../migrations/20261228_employment_contracts.sql)
+21. [20261228_dashboard_open_hires.sql](../migrations/20261228_dashboard_open_hires.sql)
+22. [20261228_hr_read_performance_data.sql](../migrations/20261228_hr_read_performance_data.sql)
+23. [20261228_leave_half_day_holidays.sql](../migrations/20261228_leave_half_day_holidays.sql)
+24. [20261228_lifecycle_checklists.sql](../migrations/20261228_lifecycle_checklists.sql)
+25. [20261228_approval_notifications.sql](../migrations/20261228_approval_notifications.sql)
+26. [20261228_overtime_shifts.sql](../migrations/20261228_overtime_shifts.sql)
+27. [20261228_protect_own_reviews.sql](../migrations/20261228_protect_own_reviews.sql)
+28. [20261228_review_cycles.sql](../migrations/20261228_review_cycles.sql)
+29. [01_dummy_seed.sql](../supabase/01_dummy_seed.sql)
 
 ## Migration Notes
 
@@ -48,6 +58,16 @@ Run these SQL files in Supabase SQL Editor in this exact order:
 - `20260615_attendance_geofence_trigger.sql` adds a `BEFORE INSERT` trigger on `attendance_records` that recomputes `within_geofence` and `work_site_id` server-side using Haversine distance in PL/pgSQL, preventing clients from spoofing geofence status.
 - `20260615_leave_management.sql` adds `leave_types` (seeded with 4 Indonesian leave types), `leave_balances`, `leave_requests` tables, `leave_balance_overview` view, `apply_leave_balance_delta` RPC, and the private `leave-attachments` storage bucket with full RLS.
 - `20261226_hr_read_employees.sql` lets HR users read every employee row. It is read-only.
+- `20261227_notifications_core.sql` adds the `notifications` table and the internal `notify_employee()` helper. Every module below that sends notifications needs it.
+- `20261228_employment_contracts.sql` adds the PKWT/PKWTT/PKHL contract register and expiry reminders. Reminders run daily when `pg_cron` is enabled before this migration; otherwise they run when HR or a manager opens Contracts.
+- `20261228_dashboard_open_hires.sql` makes the dashboard Open Hires number count unfilled approved headcount.
+- `20261228_hr_read_performance_data.sql` gives HR users read access to KPI, assessment, training, PIP, and activity log rows.
+- `20261228_leave_half_day_holidays.sql` stores leave days as `NUMERIC(5,1)`, adds `public_holidays`, and blocks self-approval of leave. Half-day requests saved earlier keep their old value of 1 day.
+- `20261228_lifecycle_checklists.sql` adds onboarding and offboarding templates, processes, and tasks.
+- `20261228_approval_notifications.sql` adds notification triggers for leave, KPI, headcount, probation, PIP, and signature events.
+- `20261228_overtime_shifts.sql` adds shifts, shift assignments, and overtime requests.
+- `20261228_protect_own_reviews.sql` stops employees from editing their own probation and PIP records through the API.
+- `20261228_review_cycles.sql` adds review cycles with anonymous peer and direct-report feedback.
 - Local bootstrap and QA audit scripts now use this same canonical chain directly, so the documented order and automation are locked together.
 
 ## What The Seed Includes

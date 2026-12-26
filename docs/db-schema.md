@@ -91,6 +91,27 @@ Created by `migrations/20260615_live_attendance.sql`. `attendance_records` key c
 
 RLS: employee inserts/reads own; manager reads team (via `employees` join on `manager_id`/department, mirroring `kpi_records`); HR/superadmin read all, update (corrections), and delete. Employee punches are immutable — no employee `UPDATE`/`DELETE`. Selfies live in the private `attendance-photos` bucket under `{employee_id}/{YYYY-MM-DD}/{record_id}.jpg` (employee reads own folder; HR/superadmin read all). `attendance_daily` is a security-invoker view computing the work date in `Asia/Jakarta`. Supabase only; the Laravel adapter returns graceful stubs.
 
+## People Operations Tables
+
+Supabase only; the Laravel adapter returns graceful stubs.
+
+| Relation | Purpose |
+|---|---|
+| `notifications` | In-app notifications. Users read, mark, and delete only their own; rows are created only by database functions |
+| `public_holidays` | Holiday calendar skipped when counting leave and scheduled days. All read, HR manages |
+| `employment_contracts` | Contract register; one active contract per employee, history kept through `renewed_from_id` |
+| `expiring_employment_items` | View of contracts and probation periods ending within 90 days |
+| `expiry_reminder_log` | Sent reminders, so none is sent twice |
+| `work_shifts`, `shift_assignments` | Shift catalog and one shift per employee per date. Default without an assignment: Mon-Fri 08:00-17:00 |
+| `overtime_requests` | Overtime requests; `planned_minutes` is computed by the database |
+| `lifecycle_templates`, `lifecycle_template_tasks` | Reusable onboarding and offboarding checklists |
+| `lifecycle_processes`, `lifecycle_tasks` | Running checklists |
+| `lifecycle_process_private` | Offboarding reason and HR note, readable by HR only |
+| `review_cycles`, `review_participants` | Review cycles, final ratings, and acknowledgements |
+| `review_assignments`, `review_answers` | A reviewer reads only their own rows. Everyone else uses `get_review_results()`, which hides peer and report feedback while the cycle is open or below `min_responses` |
+
+`leave_requests.days_count` and the `leave_balances` day columns are `NUMERIC(5,1)`; a half day is `0.5`.
+
 ## Schema Safety Rules
 
 - Verify table and column names in SQL/migrations before writing queries.

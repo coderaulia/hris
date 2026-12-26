@@ -21,6 +21,13 @@ These are always enabled:
 - `recruitment`
 - `probation`
 - `pip`
+- `attendance`
+- `leave`
+- `approvals`
+- `contracts`
+- `overtime` (needs `attendance`)
+- `reviews`
+- `lifecycle`
 
 ## Environment Controls
 
