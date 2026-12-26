@@ -30,7 +30,8 @@ async function fetchManpowerPlans() {
 }
 
 async function saveManpowerPlan(plan) {
-    await backend.manpower.savePlan(plan);
+    const { error } = await backend.manpower.savePlan(plan);
+    if (error) throw error;
     return fetchManpowerPlans();
 }
 
@@ -77,7 +78,11 @@ async function fetchRecruitmentPipeline() {
 }
 
 async function saveHeadcountRequest(request) {
-    await backend.manpower.saveRequest(request);
+    const { id, ...fields } = request;
+    const { error } = id
+        ? await backend.manpower.updateRequest(id, fields)
+        : await backend.manpower.saveRequest(fields);
+    if (error) throw error;
     return fetchHeadcountRequests();
 }
 
@@ -86,12 +91,12 @@ async function updateHeadcountRequestStatus(id, {
     approved_by = null,
     approval_note = '',
 } = {}) {
-    await backend.manpower.saveRequest({
-        id,
+    const { error } = await backend.manpower.updateRequest(id, {
         approval_status,
         approved_by,
         approval_note,
     });
+    if (error) throw error;
     return fetchHeadcountRequests();
 }
 
@@ -109,7 +114,8 @@ async function saveRecruitmentCard(card) {
         notes: card?.notes || '',
     };
 
-    await backend.manpower.savePipeline(payload);
+    const { error } = await backend.manpower.savePipeline(payload);
+    if (error) throw error;
 
     await Promise.all([
         fetchRecruitmentPipeline(),
@@ -119,11 +125,11 @@ async function saveRecruitmentCard(card) {
 }
 
 async function updateRecruitmentStage(id, stage) {
-    await backend.manpower.savePipeline({
-        id,
+    const { error } = await backend.manpower.updatePipeline(id, {
         stage,
         stage_updated_at: new Date().toISOString(),
     });
+    if (error) throw error;
 
     await Promise.all([
         fetchRecruitmentPipeline(),

@@ -214,8 +214,15 @@ export const supabaseAdapter = {
         saveRequest: async (payload) => {
             return await supabase.from('headcount_requests').upsert(payload);
         },
+        // A partial upsert fails the insert checks, so status changes need a real update.
+        updateRequest: async (id, patch) => {
+            return await supabase.from('headcount_requests').update(patch).eq('id', id).select('id').single();
+        },
         savePipeline: async (payload) => {
             return await supabase.from('recruitment_pipeline').upsert(payload);
+        },
+        updatePipeline: async (id, patch) => {
+            return await supabase.from('recruitment_pipeline').update(patch).eq('id', id).select('id').single();
         },
         deletePipeline: async (id) => {
             return await supabase.from('recruitment_pipeline').delete().eq('id', id);

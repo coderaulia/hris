@@ -544,6 +544,8 @@ export const laravelAdapter = {
                 return { data: null, error };
             }
         },
+        updateRequest: async (id, patch) => laravelAdapter.manpower.saveRequest({ id, ...patch }),
+        updatePipeline: async (id, patch) => laravelAdapter.manpower.savePipeline({ id, ...patch }),
         savePipeline: async (payload) => {
             try {
                 const data = await fetchApi('/recruitment-pipeline', {

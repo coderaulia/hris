@@ -5,7 +5,7 @@
 
 import { state, emit, isAdmin } from '../lib/store.js';
 import { getManagerAssessment } from '../lib/employee-records.js';
-import { escapeHTML, escapeInlineArg, getInputValue, getDepartment, safeCSV } from '../lib/utils.js';
+import { escapeHTML, escapeInlineArg, getInputValue, getDepartment, safeCSV, debugError } from '../lib/utils.js';
 import {
     saveEmployee,
     deleteEmployee as deleteEmpFromDB,
@@ -576,6 +576,17 @@ function getManpowerOptionData() {
 function getCurrentPeriodValue() {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+async function runSave(task, title, text) {
+    try {
+        await notify.withLoading(task, title, text);
+        return true;
+    } catch (error) {
+        debugError('[manpower] save failed:', error);
+        await notify.error('Could not save this change. Refresh and check that you are allowed to make it.');
+        return false;
+    }
 }
 
 function canApproveHeadcountRequests() {
@@ -1296,9 +1307,10 @@ export async function saveRecruitmentCardData() {
             : new Date().toISOString(),
     };
 
-    await notify.withLoading(async () => {
+    const saved = await runSave(async () => {
         await saveRecruitmentCard(payload);
     }, existing ? 'Updating Recruitment Card' : 'Saving Recruitment Card', 'Writing recruitment workflow...');
+    if (!saved) return;
 
     await logActivity({
         action: existing ? 'recruitment_card.update' : 'recruitment_card.create',
@@ -1332,9 +1344,10 @@ export async function moveRecruitmentCard(id, direction) {
     const nextStage = RECRUITMENT_STAGES[nextIndex];
     if (!nextStage) return;
 
-    await notify.withLoading(async () => {
+    const saved = await runSave(async () => {
         await updateRecruitmentStage(id, nextStage);
     }, 'Moving Recruitment Card', 'Updating board stage...');
+    if (!saved) return;
 
     await logActivity({
         action: 'recruitment_card.move',
@@ -1666,9 +1679,10 @@ export async function saveHeadcountRequestData() {
         target_hire_date: values.target_hire_date || null,
     };
 
-    await notify.withLoading(async () => {
+    const saved = await runSave(async () => {
         await saveHeadcountRequest(payload);
     }, existing ? 'Updating Headcount Request' : 'Submitting Headcount Request', 'Saving request workflow...');
+    if (!saved) return;
 
     await logActivity({
         action: existing ? 'headcount_request.update' : 'headcount_request.create',
@@ -1701,13 +1715,14 @@ async function updateHeadcountRequestDecision(id, approvalStatus, promptTitle) {
     });
     if (note === null) return;
 
-    await notify.withLoading(async () => {
+    const saved = await runSave(async () => {
         await updateHeadcountRequestStatus(id, {
             approval_status: approvalStatus,
             approved_by: state.currentUser?.id || null,
             approval_note: note || '',
         });
     }, approvalStatus === 'approved' ? 'Approving Request' : 'Rejecting Request', 'Updating approval state...');
+    if (!saved) return;
 
     await logActivity({
         action: approvalStatus === 'approved' ? 'headcount_request.approve' : 'headcount_request.reject',
@@ -1833,9 +1848,10 @@ export async function saveManpowerPlanData() {
         updated_by: state.currentUser?.id || '',
     };
 
-    await notify.withLoading(async () => {
+    const saved = await runSave(async () => {
         await saveManpowerPlan(payload);
     }, existing ? 'Updating Manpower Plan' : 'Saving Manpower Plan', 'Writing planning record...');
+    if (!saved) return;
 
     await logActivity({
         action: existing ? 'manpower_plan.update' : 'manpower_plan.create',
