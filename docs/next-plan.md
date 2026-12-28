@@ -4,12 +4,13 @@ Written 2026-12-28 against `main` at `4ddf0bd`.
 
 ## How to run it
 
-Six blocks, in order. For each, start a Claude Code session and paste the prompt under the block.
+Seven blocks, in order. For each, start a Claude Code session and paste the prompt under the block.
 UI foundation comes before new screens, so new screens are built once.
 
 | Block | What | Needs you first? |
 |---|---|---|
 | A | Green baseline | No |
+| A2 | Remove unused packages and code | No |
 | B | UI foundation: theme, dialogs, motion, states | No |
 | C | Finish half-built features | No |
 | D | Build promised features | No |
@@ -20,7 +21,7 @@ To run everything in one go on a day off, use this:
 
 ```
 Read CLAUDE.md, docs/project-status.md and docs/next-plan.md.
-Run blocks A to F in order, following each block's scope and "Done when".
+Run blocks A, A2, B, C, D, E and F in order, following each block's scope and "Done when".
 Follow "Rules for every block". Commit after each numbered item.
 If something needs a decision not listed under "Defaults", skip that item,
 write why under "Blocked" at the end of docs/next-plan.md, and continue.
@@ -69,6 +70,9 @@ Checked on the running demo as superadmin, manager and employee, desktop and 390
    tests then fail, fix or report each failure.
 2. With HR approval required, stop managers writing approved KPI targets or definitions through the
    API (`employee_kpi_target_versions`, `kpi_definition_versions`, `kpi_definitions`).
+3. Fix two broken actions: deleting a competency config (`src/modules/data/config.js:31` calls
+   functions it never imports) and picking a plan in the headcount request form
+   (`syncHeadcountFormFromPlan` in `src/modules/employees.js` is not exported).
 
 **Done when:** a manager's direct "approved" write is refused, the manager request flow still works,
 and both CI fixes are committed (CI itself only runs after you push).
@@ -77,6 +81,24 @@ and both CI fixes are committed (CI itself only runs after you push).
 Read CLAUDE.md, docs/project-status.md and docs/next-plan.md.
 Do Block A. Follow "Rules for every block".
 Prove item 2 by trying the write as eng.manager before and after.
+```
+
+## Block A2: cleanup
+
+1. Remove `tailwindcss`, `@tailwindcss/vite` and `vite-plugin-compression`, then
+   `public/.assetsignore`. Tailwind only acts as a CSS reset here, so add rules to `main.css` for
+   what it did: no list bullets; images, video, canvas and iframes stay block and fit their box.
+2. Delete `src/modules/data.js`, `src/modules/data/index.js` and `migrations/archive/`.
+3. Remove unused imports, column constants and functions nothing calls. Keep the data functions
+   Block C needs. `KPI_STATUS_CLASSES` is used by the dashboard charts.
+
+**Done when:** build, checks and all specs pass, and screens look the same as before.
+
+```
+Read CLAUDE.md and docs/next-plan.md.
+Do Block A2. Follow "Rules for every block".
+Verify each removal with a search before deleting. Compare computed styles on every screen
+before and after removing Tailwind.
 ```
 
 ## Block B: UI foundation
