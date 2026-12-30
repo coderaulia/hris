@@ -57,7 +57,7 @@ export function openSidePanel({ title, html, saveLabel = 'Save', canSave = true,
 
     let dirty = false;
     let busy = false;
-    const markDirty = () => { dirty = true; };
+    const markDirty = event => { if (!event.target.hasAttribute?.('data-nodirty')) dirty = true; };
     body.addEventListener('input', markDirty);
     body.addEventListener('change', markDirty);
 

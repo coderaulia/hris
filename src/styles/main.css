@@ -1434,3 +1434,23 @@ table, .table, .stat-card, .employee-stat-card, .side-panel input[type="number"]
     scroll-behavior: auto !important;
   }
 }
+
+.template-diff {
+  white-space: pre-wrap;
+  font-size: var(--text-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+}
+
+.template-diff span {
+  display: block;
+}
+
+.template-diff .diff-added {
+  background: color-mix(in srgb, var(--ok) 12%, #fff);
+}
+
+.template-diff .diff-removed {
+  background: color-mix(in srgb, var(--danger) 10%, #fff);
+}

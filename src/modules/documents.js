@@ -25,6 +25,7 @@ import {
 import { requestSignatureNotification } from "../lib/edge/notifications.js";
 import { getSwal } from "../lib/swal.js";
 import { previewPayrollImport } from "./payrollPreview.js";
+import { openTemplateHistory } from "./templateHistory.js";
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
 const CURRENT_PERIOD = TODAY_ISO.slice(0, 7);
@@ -1378,6 +1379,34 @@ function clearTemplateDraftMode() {
 	documentsDraft.templateDraftMode = false;
 }
 
+async function showTemplateHistory() {
+	const saved = resolveTemplateBase()?.selected;
+	if (!saved?.id) return;
+	const restored = await openTemplateHistory({
+		template: saved,
+		toText: templateBodyBlocksToText,
+		restore: async (version) => {
+			await saveHrDocumentTemplate({
+				...saved,
+				template_name: version.template_name,
+				header_json: version.header_json,
+				body_json: version.body_json,
+				body_markup: version.body_markup,
+			});
+			clearTemplateDraftMode();
+			syncTemplateEditorWithSelection(true);
+			rerenderDocumentWorkspace();
+			await logActivity({
+				action: "document_template.restore",
+				entityType: "hr_document_template",
+				entityId: saved.id,
+				details: { version_id: version.id, replaced_at: version.replaced_at },
+			});
+		},
+	});
+	if (restored) await notify.success("Earlier version restored.");
+}
+
 function renderTemplateEditor() {
 	const editor = document.getElementById("doc-template-editor");
 	if (!editor) return;
@@ -1426,6 +1455,7 @@ function renderTemplateEditor() {
 			<div class="documents-template-actions">
 				<button id="doc-template-new-btn" type="button" class="btn btn-outline-secondary btn-sm" ${duplicateDisabled}>New Draft</button>
 				<button id="doc-template-duplicate-btn" type="button" class="btn btn-outline-secondary btn-sm" ${duplicateDisabled}>Duplicate</button>
+				<button id="doc-template-history-btn" type="button" class="btn btn-outline-secondary btn-sm" ${deleteDisabled}>History</button>
 				<button id="doc-template-delete-btn" type="button" class="btn btn-outline-danger btn-sm" ${deleteDisabled}>Delete</button>
 			</div>
 			<div class="d-flex gap-2 justify-content-end">
@@ -1532,6 +1562,11 @@ function renderTemplateEditor() {
 				);
 			}
 		});
+	}
+
+	const templateHistoryBtn = document.getElementById("doc-template-history-btn");
+	if (templateHistoryBtn) {
+		templateHistoryBtn.addEventListener("click", () => showTemplateHistory());
 	}
 
 	const templateDeleteBtn = document.getElementById("doc-template-delete-btn");

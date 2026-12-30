@@ -122,6 +122,12 @@ async function saveHrPayrollRecords(records = []) {
     return saved;
 }
 
+async function fetchHrTemplateHistory(templateId) {
+    const { data, error } = await backend.documents.listTemplateHistory(templateId);
+    if (error) throw error;
+    return data || [];
+}
+
 async function saveHrDocumentTemplate(template = {}) {
     const payload = {
         id: String(template?.id || generateUuid()),
@@ -256,6 +262,7 @@ export {
     fetchHrDocumentTemplates,
     fetchHrDocumentReferenceOptions,
     saveHrDocumentReferenceOption,
+    fetchHrTemplateHistory,
     fetchHrPayrollRecords,
     saveHrPayrollRecords,
     saveHrDocumentTemplate,

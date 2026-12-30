@@ -686,6 +686,9 @@ export const laravelAdapter = {
                 return { data: null, error };
             }
         },
+        listTemplateHistory: async () => {
+            return { data: [], error: null };
+        },
         saveOption: async () => {
             return { data: null, error: new Error('Saved wording is not available in Laravel mode yet') };
         },

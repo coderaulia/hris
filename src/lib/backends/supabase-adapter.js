@@ -302,6 +302,14 @@ export const supabaseAdapter = {
                 onConflict: 'employee_id,payroll_period'
             }).select('*');
         },
+        listTemplateHistory: async (templateId) => {
+            return await supabase
+                .from('hr_document_template_history')
+                .select('*')
+                .eq('template_id', templateId)
+                .order('replaced_at', { ascending: false })
+                .limit(30);
+        },
         saveTemplate: async (payload) => {
             return await supabase
                 .from('hr_document_templates')
