@@ -52,7 +52,7 @@ trigger on `leave_requests`; do not update them from the client on a decision.
 
 Summary: Completed blocks A to F of `docs/next-plan.md`.
 Scope: UI, navigation, attendance, leave, documents, signatures, overtime, KPI access rules.
-Outcome: Migrations `20261231` and `20270101` to `20270105`. New shared helpers: `lib/ui.js`
+Outcome: Migrations `20261231` and `20270101` to `20270107`. New shared helpers: `lib/ui.js`
 (loading, empty, error), `lib/format.js` (dates), `lib/sidePanel.js` (long forms),
 `lib/responsive.js` (phone tables and filters), `modules/appNav.js` (title, Back, bottom bar).
 Verification: Build, hardening, and Playwright passed on a local stack.

@@ -85,10 +85,10 @@ Production notification delivery still depends on real provider secrets and live
 
 ## Open Gaps
 
-- Migrations `20261226` to `20270105` have only run on a local Postgres. Apply them to a staging
+- Migrations `20261226` to `20270107` have only run on a local Postgres. Apply them to a staging
   Supabase project first, together with the matching app build.
-- Rollback scripts for `20261231` to `20270105` are written but have not been run.
-- With HR approval required, a manager can still delete a KPI definition.
+- Signatures are not stamped into the PDF. Signing stores the image beside the document.
+- Rollback scripts for `20261226` to `20261230` have not been run (`20261231` onward pass locally).
 - Email delivery needs a provider key and a deploy of `approval-notifications`.
 - Laravel parity is missing for attendance, leave, signatures, and People Operations.
 - Payroll import needs QA with production-like data.

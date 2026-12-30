@@ -12,7 +12,11 @@ cleanup, UI foundation, finished half-built features, built the promised ones, o
 phone layout, and a screen-by-screen pass as every role. Removed dark mode.
 
 Verification: build, hardening, and Playwright passed locally. Not tested on real Supabase or
-Cloudflare. Not pushed.
+Cloudflare.
+
+Follow-up: blocked managers from deleting approved KPIs while HR approval is required, made the
+required leave attachment check the file exists (`20270106`, `20270107`), and ran the rollbacks from
+`20261231` onward.
 
 ## 2026-12-26
 

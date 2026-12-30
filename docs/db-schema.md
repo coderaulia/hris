@@ -112,7 +112,7 @@ Supabase only; the Laravel adapter returns graceful stubs.
 
 `leave_requests.days_count` and the `leave_balances` day columns are `NUMERIC(5,1)`; a half day is `0.5`.
 
-## Added 20261231 to 20270105
+## Added 20261231 to 20270107
 
 | Migration | Change |
 |---|---|
@@ -122,6 +122,8 @@ Supabase only; the Laravel adapter returns graceful stubs.
 | `20270103_document_template_history` | `hr_document_template_history`, filled by a trigger on each template change |
 | `20270104_signature_methods` | `signature_type` is `uploaded`, `drawn`, or `typed` |
 | `20270105_default_shift` | `work_shifts.is_default`, at most one |
+| `20270106_kpi_delete_guard` | With HR approval required, a manager can delete only a KPI definition that was never approved |
+| `20270107_leave_attachment_exists` | The required leave attachment must exist in `leave-attachments` |
 
 ## Schema Safety Rules
 

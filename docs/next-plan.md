@@ -217,4 +217,5 @@ These need your decision or an account first:
 
 No item was skipped for a missing decision. Open for you to decide:
 
-- A manager can still delete a KPI definition while HR approval is required. Block or allow?
+- Should a signed signature be stamped into the PDF? Today it is stored beside the document and the
+  PDF keeps an empty box.
