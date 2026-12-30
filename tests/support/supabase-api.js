@@ -59,6 +59,15 @@ export async function restRequest(token, { method = 'GET', path, body = null, pr
     };
 }
 
+export async function uploadFile(token, bucket, path, content, type = 'application/pdf') {
+    const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': type },
+        body: content,
+    });
+    return { ok: response.ok, status: response.status, text: await response.text() };
+}
+
 export function assertDenied(result, label) {
     if (result.ok) {
         throw new Error(`${label}: expected denial but got HTTP ${result.status}`);

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginAs } from './support/app.js';
-import { signInAs, restRequest, assertDenied, fetchEmployeeByEmail } from './support/supabase-api.js';
+import { signInAs, restRequest, uploadFile, assertDenied, fetchEmployeeByEmail } from './support/supabase-api.js';
 
 test('sick leave needs an attachment in the form and in the database', async ({ page }) => {
     const [employee, hr] = await Promise.all(['employee', 'hr'].map(signInAs));
@@ -18,7 +18,11 @@ test('sick leave needs an attachment in the form and in the database', async ({ 
     try {
         assertDenied(await request('sakit', null), 'sick leave without a file');
         assertDenied(await request('cuti_spesial', 'someone-else/file.pdf'), "a file in another person's folder");
-        const withFile = await request('sakit', `${staff.employee_id}/pw/note.pdf`);
+        assertDenied(await request('sakit', `${staff.employee_id}/pw/never-uploaded.pdf`), 'a path with no file');
+        const note = `${staff.employee_id}/pw/note-${Date.now()}.pdf`;
+        const upload = await uploadFile(employee, 'leave-attachments', note, '%PDF-1.4');
+        expect(upload.ok, upload.text).toBeTruthy();
+        const withFile = await request('sakit', note);
         expect(withFile.ok, withFile.text).toBeTruthy();
         const unpaid = await request('izin', null);
         expect(unpaid.ok, unpaid.text).toBeTruthy();

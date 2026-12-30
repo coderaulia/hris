@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginAs } from './support/app.js';
 
-const title = page => page.locator('#content-title');
-
 test('a manager is told why an approved KPI cannot be deleted', async ({ page }) => {
     // Switch the approval rule on for this page only.
     await page.route('**/rest/v1/app_settings*', async route => {
