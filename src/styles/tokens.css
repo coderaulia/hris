@@ -60,6 +60,9 @@
   --bs-danger: var(--danger);
   --bs-danger-rgb: 179, 38, 30;
   --bs-info-rgb: 134, 193, 214;
+  --bs-info-text-emphasis: var(--info);
+  --bs-info-bg-subtle: #eaf2f7;
+  --bs-info-border-subtle: #c9dce9;
   --bs-link-color: var(--brand);
   --bs-link-color-rgb: var(--brand-rgb);
   --bs-link-hover-color: var(--brand-strong);
@@ -71,6 +74,11 @@
   --bs-border-radius-sm: var(--radius-sm);
   --bs-border-radius-lg: var(--radius-lg);
   --bs-body-font-family: 'Manrope', system-ui, sans-serif;
+}
+
+/* The light info blue is for badge fills only; as text it is unreadable. */
+.text-info {
+  color: var(--info) !important;
 }
 
 .btn-primary {
