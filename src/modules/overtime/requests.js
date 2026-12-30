@@ -73,7 +73,7 @@ export async function renderRequests(panel) {
                 <td class="small" style="min-width:160px;">${escapeHTML(r.reason)}${warningLines(warnings.get(r.id))}</td>
                 <td class="text-end text-nowrap">
                     <button type="button" class="btn btn-sm btn-outline-primary" data-ot="approve" data-id="${escapeHTML(r.id)}" aria-label="Approve"><i class="bi bi-check-lg"></i></button>
-                    <button type="button" class="btn btn-sm btn-danger" data-ot="reject" data-id="${escapeHTML(r.id)}" aria-label="Reject"><i class="bi bi-x-lg"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-ot="reject" data-id="${escapeHTML(r.id)}" aria-label="Reject"><i class="bi bi-x-lg"></i></button>
                 </td></tr>`),
             'No pending approvals.',
         ), `<span class="badge bg-warning text-dark">${pending.length}</span>`);
