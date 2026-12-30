@@ -1,8 +1,9 @@
+import { friendlyMessage } from '../lib/errors.js';
 // ==================================================
 // KPI MODULE — KPI Input & Management
 // ==================================================
 
-import { state, updaterName } from '../lib/store.js';
+import { state, updaterName, isAdmin } from '../lib/store.js';
 import { escapeHTML, escapeInlineArg, formatPeriod, formatNumber, debugError, formatDateTime } from '../lib/utils.js';
 import {
     saveKpiDefinition,
@@ -240,21 +241,19 @@ export function onKpiTargetPeriodChange() {
     onKpiEmployeeChange();
 }
 
+// The rule lives in app_settings, which only a Super Admin can write.
 function renderKpiGovernanceControls() {
     const toggle = document.getElementById('kpi-approval-required-toggle');
     if (!toggle) return;
     toggle.checked = isKpiApprovalRequired();
-    toggle.disabled = !isHrApproverRole();
-    if (!isHrApproverRole()) {
-        toggle.title = 'Only HR/Super Admin can update governance approval rule.';
-    } else {
-        toggle.title = '';
-    }
+    toggle.disabled = !isAdmin();
+    toggle.title = isAdmin() ? '' : 'Only a Super Admin can change this rule.';
+    document.getElementById('kpi-governance-save')?.classList.toggle('d-none', !isAdmin());
 }
 
 export async function saveKpiGovernanceConfig() {
-    if (!isHrApproverRole()) {
-        await notify.error('Only HR or Super Admin can update KPI governance rules.');
+    if (!isAdmin()) {
+        await notify.error('Only a Super Admin can change the KPI approval rule.');
         return;
     }
 
@@ -277,7 +276,8 @@ export async function saveKpiGovernanceConfig() {
 
         await notify.success('KPI governance rule saved.');
     } catch (error) {
-        await notify.error('Failed to save governance rule: ' + error.message);
+        debugError('[kpi] governance save failed:', error);
+        await notify.error(friendlyMessage(error));
     }
 }
 
