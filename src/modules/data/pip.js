@@ -8,9 +8,6 @@ import {
 } from './runtime.js';
 import { backend } from '../../lib/backend.js';
 
-const PIP_PLAN_COLUMNS = 'id,employee_id,owner_manager_id,trigger_reason,trigger_period,start_date,target_end_date,status,summary,closed_at,created_at,updated_at';
-const PIP_ACTION_COLUMNS = 'id,pip_plan_id,action_title,action_detail,due_date,progress_pct,status,checkpoint_note,created_at,updated_at';
-
 async function fetchPipPlans() {
     try {
         const { data, error } = await backend.pip.listPlans();

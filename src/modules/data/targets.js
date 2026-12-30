@@ -26,26 +26,6 @@ function normalizeKpiTargetStore(rawTargets = {}) {
     return { defaultTargets, monthlyTargets };
 }
 
-function buildKpiTargetStore(defaultTargets = {}, monthlyTargets = {}) {
-    const cleanDefault = sanitizeTargetMap(defaultTargets);
-    const cleanMonthly = {};
-    Object.entries(monthlyTargets || {}).forEach(([period, targetObj]) => {
-        if (!isPeriodKey(period)) return;
-        const clean = sanitizeTargetMap(targetObj || {});
-        if (Object.keys(clean).length > 0) {
-            cleanMonthly[period] = clean;
-        }
-    });
-
-    const hasMonthly = Object.keys(cleanMonthly).length > 0;
-    if (!hasMonthly) return cleanDefault;
-
-    return {
-        default: cleanDefault,
-        monthly: cleanMonthly,
-    };
-}
-
 function isApprovedVersion(row) {
     const status = String(row?.status || 'approved').toLowerCase();
     return status === 'approved';
@@ -194,7 +174,6 @@ function getKpiRecordTarget(record, employee = null) {
 
 export {
     normalizeKpiTargetStore,
-    buildKpiTargetStore,
     getKpiDefinitionForPeriod,
     getEmployeeKpiTargetResolution,
     getEmployeeKpiTarget,

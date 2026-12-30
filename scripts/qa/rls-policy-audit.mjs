@@ -3,9 +3,6 @@ import path from 'node:path';
 import { getCanonicalSchemaSqlFiles } from '../support/canonical-migration-chain.mjs';
 
 const root = process.cwd();
-const migrationDir = path.join(root, 'migrations');
-const baseSetup = path.join(root, 'complete-setup.sql');
-
 function readSqlFilesInOrder() {
     return getCanonicalSchemaSqlFiles(root);
 }

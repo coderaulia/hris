@@ -7,11 +7,10 @@ import {
     formatPeriod,
 } from '../../lib/utils.js';
 import { getFilteredEmployeeIds } from '../../lib/reportFilters.js';
-import { DOM_IDS, getScoreBandClass } from '../../lib/uiContracts.js';
+import { DOM_IDS } from '../../lib/uiContracts.js';
 import { getDeptKpiContext, setDeptKpiContext } from './deptContext.js';
 import { getKpiRecordMeta, normalizeEmployeeId } from './shared.js';
 
-let currentDeptRows = [];
 let currentDeptEmpIds = [];
 let currentDeptRecords = [];
 let deptKpiTrendChart = null;
@@ -88,7 +87,6 @@ export async function renderDeptKpiTable(month, tabBtn) {
     const rows = [];
     let totalAch = 0;
     let achCount = 0;
-    let metCount = 0;
 
     monthRecords.forEach(record => {
         const recordEmployeeId = normalizeEmployeeId(record.employee_id);
@@ -100,7 +98,6 @@ export async function renderDeptKpiTable(month, tabBtn) {
         if (target > 0) {
             totalAch += achievement;
             achCount++;
-            if (record.value >= target) metCount++;
         }
 
         rows.push({
@@ -117,7 +114,6 @@ export async function renderDeptKpiTable(month, tabBtn) {
         });
     });
 
-    currentDeptRows = rows;
     const avgAch = achCount > 0 ? Math.round(totalAch / achCount) : 0;
 
     const titleEl = document.getElementById('deptKpiModalTitle');

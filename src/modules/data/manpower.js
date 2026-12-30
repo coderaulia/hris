@@ -7,11 +7,6 @@ import {
 } from './runtime.js';
 import { backend } from '../../lib/backend.js';
 
-const MANPOWER_PLAN_OVERVIEW_COLUMNS = 'id,period,department,position,seniority,planned_headcount,approved_headcount,filled_headcount,gap_headcount,status,notes,created_by,updated_by,created_at,updated_at';
-const HEADCOUNT_REQUEST_OVERVIEW_COLUMNS = 'id,plan_id,request_code,plan_period,department,position,seniority,requested_count,hired_total,pipeline_total,priority,business_reason,approval_status,approval_note,requested_by,requested_by_name,approved_by,approved_by_name,target_hire_date,created_at,updated_at';
-const RECRUITMENT_PIPELINE_OVERVIEW_COLUMNS = 'id,request_id,request_code,department,position,priority,target_hire_date,remaining_openings,candidate_name,stage,source,owner_id,owner_name,stage_updated_at,stage_age_days,offer_status,expected_start_date,notes,overdue_days,created_at,updated_at';
-const RECRUITMENT_PIPELINE_COLUMNS = 'id,request_id,candidate_name,stage,source,owner_id,stage_updated_at,offer_status,expected_start_date,notes,created_at,updated_at';
-
 async function fetchManpowerPlans() {
     try {
         const { data, error } = await backend.manpower.listPlans();

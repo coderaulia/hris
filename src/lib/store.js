@@ -76,10 +76,6 @@ export function isManager() {
     return state.currentUser?.role === 'manager' || state.currentUser?.role === 'superadmin';
 }
 
-export function isDirector() {
-    return state.currentUser?.role === 'director';
-}
-
 export function isEmployee() {
     return state.currentUser?.role === 'employee';
 }

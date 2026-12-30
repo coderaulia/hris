@@ -310,31 +310,6 @@ function average(values = []) {
     return nums.reduce((sum, n) => sum + n, 0) / nums.length;
 }
 
-async function fetchOptionalCollection({
-    label,
-    table,
-    selectColumns = 'id',
-    stateKey,
-    eventName,
-    orderBy = 'created_at',
-    ascending = false,
-}) {
-    try {
-        const query = supabase.from(table).select(selectColumns).order(orderBy, { ascending });
-        const { data } = await execSupabase(label, () => query, { retries: 1 });
-        state[stateKey] = data || [];
-        emit(eventName, state[stateKey]);
-        return state[stateKey];
-    } catch (error) {
-        if (!isMissingRelationError(error)) {
-            debugError(`${label} error:`, error);
-        }
-        state[stateKey] = [];
-        emit(eventName, state[stateKey]);
-        return [];
-    }
-}
-
 export {
     supabase,
     state,
@@ -360,6 +335,5 @@ export {
     sanitizeTier,
     clamp,
     average,
-    fetchOptionalCollection,
     isMissingColumnError,
 };

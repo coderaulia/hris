@@ -3,13 +3,13 @@
 // ==================================================
 
 import { getChartCtor } from '../../lib/chartLoader.js';
-import { state, emit, isAdmin, isEmployee, isManager } from '../../lib/store.js';
+import { state, emit, isAdmin, isEmployee } from '../../lib/store.js';
 import { getAssessmentHistory, getManagerAssessment, getSelfAssessment, getTrainingRecords, setAssessmentHistory, setManagerAssessment, setSelfAssessment, setTrainingRecords } from '../../lib/employee-records.js';
-import { escapeHTML, escapeInlineArg, getDisplayDate, toPeriodKey, formatPeriod, formatNumber } from '../../lib/utils.js';
+import { escapeHTML, escapeInlineArg, getDisplayDate, toPeriodKey } from '../../lib/utils.js';
 import { saveEmployee } from '../data/employees.js';
 import { logActivity } from '../data/activity.js';
 import { requireRecentAuth } from '../auth.js';
-import { startAssessment, renderPendingList, initiateSelfAssessment as _initSelfAssess } from '../assessment.js';
+import { startAssessment, initiateSelfAssessment as _initSelfAssess } from '../assessment.js';
 import * as notify from '../../lib/notify.js';
 import { getFilteredEmployeeIds } from '../../lib/reportFilters.js';
 import { DOM_IDS } from '../../lib/uiContracts.js';

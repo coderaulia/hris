@@ -312,31 +312,6 @@ export function drawBodyText(doc, paragraphs = [], options = {}) {
 	return y;
 }
 
-export function drawPayslipTable(doc, rows = [], options = {}) {
-	const startY = options.startY ?? PAGE.marginTop;
-	autoTable(doc, {
-		startY,
-		margin: { left: PAGE.marginX, right: PAGE.marginX },
-		theme: "grid",
-		head: [["Component", "Amount"]],
-		body: rows.map((row) => [asText(row.label), asText(row.amount)]),
-		headStyles: {
-			fillColor: [54, 92, 173],
-			textColor: 255,
-			fontStyle: "bold",
-		},
-		bodyStyles: {
-			fontSize: 10,
-			cellPadding: 2.2,
-		},
-		columnStyles: {
-			0: { cellWidth: 100 },
-			1: { halign: "right", cellWidth: 74 },
-		},
-	});
-	return (doc.lastAutoTable?.finalY || startY) + 5;
-}
-
 export function drawSignatureBlock(doc, signer = {}, options = {}) {
 	let y = options.startY ?? PAGE.marginTop;
 	y = ensureSpace(doc, y, 64);

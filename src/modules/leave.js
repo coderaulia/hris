@@ -15,7 +15,6 @@ import {
     fetchMyLeave,
     fetchLeaveRequests,
     fetchMyBalances,
-    fetchBalances,
     submitLeaveRequest,
     decideLeaveRequest,
     cancelLeaveRequest,

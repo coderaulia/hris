@@ -7,37 +7,6 @@ import {
 } from './runtime.js';
 import { backend } from '../../lib/backend.js';
 
-const HR_DOCUMENT_TEMPLATE_COLUMNS = [
-    'id',
-    'document_type',
-    'locale',
-    'contract_type',
-    'template_name',
-    'template_status',
-    'version_no',
-    'header_json',
-    'body_json',
-    'body_markup',
-    'signature_config_json',
-    'field_schema_json',
-    'is_default',
-    'created_at',
-    'updated_at',
-].join(',');
-
-const HR_DOCUMENT_REFERENCE_OPTION_COLUMNS = [
-    'id',
-    'group_key',
-    'option_key',
-    'option_label',
-    'option_value',
-    'sort_order',
-    'is_active',
-    'metadata_json',
-    'created_at',
-    'updated_at',
-].join(',');
-
 async function fetchHrDocumentTemplates() {
     try {
         const { data, error } = await backend.documents.listTemplates();

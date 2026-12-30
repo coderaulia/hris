@@ -3,7 +3,7 @@
 // (Superadmin only)
 // ==================================================
 
-import { state, emit, isAdmin, isManager } from '../lib/store.js';
+import { state, isAdmin, isManager } from '../lib/store.js';
 import { escapeHTML, escapeInlineArg, debugError } from '../lib/utils.js';
 import { saveConfig, deleteConfig } from './data/config.js';
 import { logActivity } from './data/activity.js';

@@ -27,46 +27,6 @@ import {
 } from '../../lib/employee-records.js';
 import { reconcileCurrentUserProfile } from '../auth.js';
 
-const EMPLOYEE_COLUMNS = [
-    'employee_id',
-    'name',
-    'legal_name',
-    'position',
-    'seniority',
-    'join_date',
-    'department',
-    'manager_id',
-    'auth_email',
-    'auth_id',
-    'role',
-    'tenure_display',
-    'kpi_targets',
-    'must_change_password',
-    'place_of_birth',
-    'date_of_birth',
-    'address',
-    'nik_number',
-    'job_level',
-    'signature_image_url',
-    'active_sp_level',
-    'active_sp_until',
-    'active_sp_reason',
-].join(',');
-const LEGACY_EMPLOYEE_COLUMNS = [
-    'employee_id',
-    'name',
-    'position',
-    'seniority',
-    'join_date',
-    'department',
-    'manager_id',
-    'auth_email',
-    'auth_id',
-    'role',
-    'tenure_display',
-    'kpi_targets',
-    'must_change_password',
-].join(',');
 const EMPLOYEE_ASSESSMENT_COLUMNS = 'id,employee_id,assessment_type,percentage,assessed_by,assessed_at,source_date';
 const EMPLOYEE_ASSESSMENT_SCORE_COLUMNS = 'assessment_id,competency_name,score,note';
 const EMPLOYEE_ASSESSMENT_HISTORY_COLUMNS = 'employee_id,assessed_on,percentage,seniority,position,created_at';
@@ -227,7 +187,7 @@ async function upsertAssessmentSnapshot(rec, assessmentType) {
         return;
     }
 
-    const { data: snapshot, error } = await backend.assessments.save({
+    const { error } = await backend.assessments.save({
         employee_id: rec.id,
         assessment_type: assessmentType,
         percentage,

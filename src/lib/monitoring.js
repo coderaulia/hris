@@ -75,18 +75,6 @@ export async function captureError(error, context = {}) {
     });
 }
 
-export async function captureMessage(message, context = {}) {
-    await sendWebhook({
-        type: 'frontend_event',
-        message: String(message),
-        context,
-        user: getUserContext(),
-        url: window.location.href,
-        userAgent: navigator.userAgent,
-        timestamp: new Date().toISOString(),
-    });
-}
-
 export async function initMonitoring() {
     if (_initialized) return;
     _initialized = true;

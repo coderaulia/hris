@@ -3,7 +3,7 @@
 // (Superadmin only for add/edit/delete)
 // ==================================================
 
-import { state, emit, isAdmin } from '../lib/store.js';
+import { state, isAdmin } from '../lib/store.js';
 import { getManagerAssessment } from '../lib/employee-records.js';
 import { escapeHTML, escapeInlineArg, getInputValue, getDepartment, safeCSV, debugError } from '../lib/utils.js';
 import {

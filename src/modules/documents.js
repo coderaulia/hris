@@ -397,15 +397,6 @@ function parseValidityToDate(baseDate, validityPeriod) {
 	return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
 }
 
-function isActiveSpRecord(rec = {}) {
-	const level = String(rec?.active_sp_level || "").trim();
-	if (!level) return false;
-	const until = String(rec?.active_sp_until || "").trim();
-	if (!until) return true;
-	const untilMs = Date.parse(until);
-	return Number.isFinite(untilMs) && untilMs >= Date.now();
-}
-
 function getReferenceOptions(groupKey, fallback = []) {
 	const items = Array.isArray(state.hrDocumentReferenceOptions)
 		? state.hrDocumentReferenceOptions

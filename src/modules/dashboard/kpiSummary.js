@@ -27,7 +27,7 @@ const DASHBOARD_SUMMARY_FALLBACK = Object.freeze({
 // KPI SUMMARY
 // ==================================================
 async function renderKpiSummary() {
-    const { kpiRecords, kpiConfig, db } = state;
+    const { kpiRecords, db } = state;
     const visibleIds = new Set(getFilteredEmployeeIds().map(normalizeEmployeeId));
 
     const today = new Date();
@@ -690,7 +690,7 @@ function renderDeptKpiCards(records) {
     const container = document.getElementById('d-kpi-dept-cards');
     if (!container) return;
 
-    const { db, kpiConfig } = state;
+    const { db } = state;
     const filteredIds = new Set(getFilteredEmployeeIds());
 
     // Group employees by department

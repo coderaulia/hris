@@ -2,7 +2,7 @@
 // KPI MODULE — KPI Input & Management
 // ==================================================
 
-import { state, emit } from '../lib/store.js';
+import { state } from '../lib/store.js';
 import { escapeHTML, escapeInlineArg, formatPeriod, formatNumber, debugError, formatDateTime } from '../lib/utils.js';
 import {
     saveKpiDefinition,
@@ -823,7 +823,7 @@ export async function renderKpiHistory() {
     if (!tbody) return;
     tbody.innerHTML = '';
 
-    const { currentUser, db, kpiRecords, kpiConfig } = state;
+    const { currentUser, db, kpiRecords } = state;
 
     // Populate employee filter dropdown
     const empFilter = document.getElementById('kpi-records-filter-emp');

@@ -245,20 +245,6 @@ function resolveAuthRedirectUrl() {
     }
 }
 
-export async function createAuthUser(email, password) {
-    if (state.currentUser?.role !== 'superadmin') {
-        throw new Error('Access denied. Superadmin only.');
-    }
-
-    const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: resolveAuthRedirectUrl() }
-    });
-    if (error) throw error;
-    return data;
-}
-
 export async function requestPasswordReset(email) {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: resolveAuthRedirectUrl(),

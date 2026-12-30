@@ -31,10 +31,6 @@ document.getElementById("component-overlays").innerHTML = overlaysHTML;
 import {
 	state,
 	subscribe,
-	emit,
-	isAdmin,
-	isManager,
-	isEmployee,
 	setReportFilters,
 } from "./lib/store.js";
 import {
@@ -72,7 +68,6 @@ const SESSION_IDLE_MINUTES = Number(
 const SESSION_IDLE_MS = Math.max(5, SESSION_IDLE_MINUTES) * 60 * 1000;
 let _idleTimer = null;
 let _sessionEventsBound = false;
-let _sidebarCollapsed = false;
 
 const FEATURE_LOADERS = {
 	dashboard: () => import("./modules/dashboard.js"),
@@ -213,7 +208,6 @@ const {
 	reviewAssessment,
 	finalSubmit,
 	goBack,
-	initiateSelfAssessment,
 } = createFeatureActions("assessment", [
 	"renderPendingList",
 	"loadPendingEmployee",
@@ -222,7 +216,6 @@ const {
 	"reviewAssessment",
 	"finalSubmit",
 	"goBack",
-	"initiateSelfAssessment",
 ]);
 
 const {

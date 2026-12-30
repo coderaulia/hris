@@ -7,7 +7,6 @@ import {
     asArray,
     toNumber,
     generateUuid,
-    isMissingRelationError,
     roundScore,
     parseJsonObject,
     sanitizeTier,
@@ -16,11 +15,6 @@ import {
 } from './runtime.js';
 import { backend } from '../../lib/backend.js';
 import { calculateEmployeeWeightedKpiScore } from './kpi.js';
-
-const PROBATION_REVIEW_COLUMNS = 'id,employee_id,review_period_start,review_period_end,quantitative_score,qualitative_score,final_score,decision,manager_notes,reviewed_by,reviewed_at,created_at,updated_at';
-const PROBATION_QUALITATIVE_ITEM_COLUMNS = 'id,probation_review_id,item_name,score,note,created_at,updated_at';
-const PROBATION_MONTHLY_SCORE_COLUMNS = 'id,probation_review_id,month_no,period_start,period_end,work_performance_score,managing_task_score,manager_qualitative_text,manager_note,attendance_deduction,attitude_score,monthly_total,created_at,updated_at';
-const PROBATION_ATTENDANCE_RECORD_COLUMNS = 'id,probation_review_id,month_no,event_date,event_type,qty,deduction_points,note,entered_by,created_at,updated_at';
 
 function normalizeAttendanceEventRule(eventKey, rawRule, fallbackRule = {}) {
     const fallbackLabel = String(fallbackRule?.label || eventKey || 'Other').trim() || 'Other';

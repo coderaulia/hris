@@ -11,7 +11,6 @@ import {
 import { backend } from '../../lib/backend.js';
 import {
     getKpiDefinitionForPeriod,
-    getEmployeeKpiTarget,
     getEmployeeKpiTargetResolution,
     getKpiRecordTarget,
 } from './targets.js';
@@ -454,10 +453,6 @@ async function decideEmployeeKpiTargetVersion(versionId, decision, reason = '') 
     await fetchEmployeeKpiTargetVersions();
 }
 
-function resolveEmployeeKpiTarget(employee, kpiId, period = '') {
-    return getEmployeeKpiTarget(employee, kpiId, period);
-}
-
 function matchWeightProfile(employee, profile) {
     const empDept = String(employee?.department || '').trim();
     const empPos = String(employee?.position || '').trim();
@@ -693,38 +688,6 @@ async function fetchEmployeePerformanceScores() {
     }
 }
 
-async function saveKpiWeightProfile(profile) {
-    const { data, error } = await backend.kpis.saveWeightProfile(profile);
-    if (error) throw error;
-
-    const idx = state.kpiWeightProfiles.findIndex(p => p.id === data.id);
-    if (idx >= 0) state.kpiWeightProfiles[idx] = data;
-    else state.kpiWeightProfiles.push(data);
-    emit('data:kpiWeightProfiles', state.kpiWeightProfiles);
-    return data;
-}
-
-async function saveKpiWeightItems(profileId, items = []) {
-    const rows = asArray(items)
-        .map(item => ({
-            id: item?.id,
-            profile_id: profileId,
-            kpi_id: item?.kpi_id,
-            weight_pct: toNumber(item?.weight_pct, 0),
-        }))
-        .filter(item => item.profile_id && item.kpi_id);
-
-    if (rows.length === 0) return [];
-
-    const { data, error } = await backend.kpis.saveWeightItems(profileId, rows);
-    if (error) throw error;
-
-    const current = state.kpiWeightItems.filter(item => item.profile_id !== profileId);
-    state.kpiWeightItems = [...current, ...(data || [])];
-    emit('data:kpiWeightItems', state.kpiWeightItems);
-    return data || [];
-}
-
 async function fetchKpiRecords(filters = {}) {
     try {
         const { data, error } = await backend.kpis.listRecords();
@@ -829,10 +792,7 @@ export {
     fetchKpiWeightProfiles,
     fetchKpiWeightItems,
     fetchEmployeePerformanceScores,
-    saveKpiWeightProfile,
-    saveKpiWeightItems,
     fetchKpiRecords,
     saveKpiRecord,
     deleteKpiRecord,
-    resolveEmployeeKpiTarget,
 };

@@ -9,26 +9,11 @@ const DOM_IDS = Object.freeze({
     }),
 });
 
-const SCORE_LABELS = Object.freeze({
-    work: 'Work',
-    managing: 'Managing',
-    attitude: 'Attitude',
-    quantitative: 'Quantitative',
-    qualitative: 'Qualitative',
-    final: 'Final Score',
-});
-
 const SCORE_STATUS_CLASSES = Object.freeze({
     excellent: 'bg-success',
     good: 'bg-primary',
     warning: 'bg-warning text-dark',
     poor: 'bg-danger',
-});
-
-const KPI_STATUS_LABELS = Object.freeze({
-    onTrack: 'On Track',
-    delayed: 'Delayed',
-    atRisk: 'At Risk',
 });
 
 const KPI_STATUS_CLASSES = Object.freeze({
@@ -53,20 +38,10 @@ function getProbationScoreBandClass(score) {
     return SCORE_STATUS_CLASSES.poor;
 }
 
-function getKpiStatus(achievement) {
-    const value = Number(achievement) || 0;
-    if (value >= 100) return { label: KPI_STATUS_LABELS.onTrack, className: KPI_STATUS_CLASSES.onTrack };
-    if (value >= 75) return { label: KPI_STATUS_LABELS.delayed, className: KPI_STATUS_CLASSES.delayed };
-    return { label: KPI_STATUS_LABELS.atRisk, className: KPI_STATUS_CLASSES.atRisk };
-}
-
 export {
     DOM_IDS,
-    SCORE_LABELS,
     SCORE_STATUS_CLASSES,
-    KPI_STATUS_LABELS,
     KPI_STATUS_CLASSES,
     getScoreBandClass,
     getProbationScoreBandClass,
-    getKpiStatus,
 };
