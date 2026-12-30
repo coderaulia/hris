@@ -1454,3 +1454,12 @@ table, .table, .stat-card, .employee-stat-card, .side-panel input[type="number"]
 .template-diff .diff-removed {
   background: color-mix(in srgb, var(--danger) 10%, #fff);
 }
+
+.documents-page-break,
+.documents-preview-break {
+  border-top: 2px dashed var(--line);
+  padding-top: var(--space-1);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  text-align: center;
+}

@@ -287,26 +287,50 @@ export function drawLetterhead(doc, branding = {}, options = {}) {
 	return y + 8;
 }
 
+// A line that only introduces what follows ("Pasal 5", "BAB II").
+const isHeading = (entry, text) => entry.bold || /^(pasal|bab)\s+[\divxlc]+\b.{0,60}$/i.test(text);
+
 export function drawBodyText(doc, paragraphs = [], options = {}) {
 	let y = options.startY ?? PAGE.marginTop;
 	const width = PAGE.width - PAGE.marginX * 2;
+	const bottom = PAGE.height - PAGE.marginBottom;
 
 	paragraphs.forEach((paragraph) => {
 		const entry = typeof paragraph === "string" ? { text: paragraph } : paragraph;
+		if (entry.pageBreak) {
+			// Nothing to break away from at the top of a page.
+			if (y > PAGE.marginTop) {
+				doc.addPage();
+				y = PAGE.marginTop;
+			}
+			return;
+		}
 		const text = asText(entry.text, "");
 		if (!text) return;
 
 		const size = Number(entry.size || 11);
-		const style = entry.bold ? "bold" : "normal";
+		const heading = isHeading(entry, text);
 		const lineHeight = Number(entry.lineHeight || Math.max(4.4, size * 0.37));
 		const spacingAfter = Number(entry.spacingAfter || 2.5);
-		const lines = doc.splitTextToSize(text, width);
-
-		y = ensureSpace(doc, y, lines.length * lineHeight + spacingAfter);
-		doc.setFont("helvetica", style);
+		doc.setFont("helvetica", heading ? "bold" : "normal");
 		doc.setFontSize(size);
-		doc.text(lines, PAGE.marginX, y);
-		y += lines.length * lineHeight + spacingAfter;
+		let lines = doc.splitTextToSize(text, width);
+
+		// A heading stays with at least three lines of what follows. A short
+		// paragraph stays whole; a long one continues on the next page.
+		const together = heading ? lines.length + 3 : Math.min(lines.length, 4);
+		y = ensureSpace(doc, y, together * lineHeight);
+		while (lines.length) {
+			const fits = Math.max(1, Math.floor((bottom - y) / lineHeight));
+			doc.text(lines.slice(0, fits), PAGE.marginX, y);
+			y += Math.min(fits, lines.length) * lineHeight;
+			lines = lines.slice(fits);
+			if (lines.length) {
+				doc.addPage();
+				y = PAGE.marginTop;
+			}
+		}
+		y += spacingAfter;
 	});
 
 	return y;
@@ -396,11 +420,10 @@ function renderTemplateBody(doc, template = {}, context = {}, startY) {
 	if (blocks.length === 0) return startY;
 	const variables = buildTemplateVariables(context);
 	const paragraphs = blocks
-		.map((block) => ({
-			text: interpolateTemplateText(block?.text || "", variables),
-			bold: Boolean(block?.bold),
-		}))
-		.filter((item) => item.text.trim());
+		.map((block) => block?.type === "page_break"
+			? { pageBreak: true }
+			: { text: interpolateTemplateText(block?.text || "", variables), bold: Boolean(block?.bold) })
+		.filter((item) => item.pageBreak || item.text.trim());
 	return drawBodyText(doc, paragraphs, { startY });
 }
 

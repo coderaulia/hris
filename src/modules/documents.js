@@ -932,12 +932,17 @@ function templateBodyBlocksToText(blocks = []) {
 		.join("\n\n");
 }
 
+// A line of its own that starts a new page in the PDF.
+const PAGE_BREAK = "[page break]";
+
 function templateTextToBodyBlocks(text) {
 	return String(text || "")
 		.split(/\r?\n\s*\r?\n|\r?\n/g)
 		.map((line) => String(line || "").trim())
 		.filter(Boolean)
-		.map((line) => ({ type: "paragraph", text: line }));
+		.map((line) => /^(\[page break\]|-{3,})$/i.test(line)
+			? { type: "page_break", text: PAGE_BREAK }
+			: { type: "paragraph", text: line });
 }
 
 function buildLocalTemplateRecord(config, type, fields, selected = null) {
@@ -1623,11 +1628,21 @@ function renderTemplateCanvasBody() {
 	const blocks = templateTextToBodyBlocks(templateEditorDraft.bodyText);
 	if (blocks.length === 0) return "";
 	return blocks
-		.map(
-			(block) =>
-				`<p>${escapeHTML(String(block?.text || ""))}</p>`,
-		)
+		.map((block) => block.type === "page_break"
+			? `<p class="documents-page-break">${PAGE_BREAK}</p>`
+			: `<p>${escapeHTML(String(block?.text || ""))}</p>`)
 		.join("");
+}
+
+function insertPageBreak(editor) {
+	const marker = document.createElement("p");
+	marker.className = "documents-page-break";
+	marker.textContent = PAGE_BREAK;
+	let line = window.getSelection()?.anchorNode;
+	while (line && line.parentNode !== editor) line = line.parentNode;
+	if (line && editor.contains(line)) line.after(marker);
+	else editor.append(marker);
+	editor.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 function renderSubjectSourceSection() {
@@ -2341,6 +2356,7 @@ function renderTemplateBlocksPreview(ctx) {
 	const variables = buildTemplateVariables(ctx);
 	return blocks
 		.map((block) => {
+			if (block?.type === "page_break") return '<div class="documents-preview-break">Page break</div>';
 			const rawText = String(block?.text || "");
 			const interpolated = rawText.replace(/\{\{\s*([\w_]+)\s*\}\}/g, (_, key) => {
 				return variables[key] ?? "-";
@@ -2532,6 +2548,10 @@ function renderPreview() {
 			<div class="documents-preview-meta small text-muted mb-3">
 				A4 template editor. Edit the body directly on the page. Dynamic signature and generated sections still use the document setup values.
 			</div>
+			<div class="d-flex align-items-center gap-2 mb-2">
+				<button id="doc-page-break-btn" type="button" class="btn btn-sm btn-outline-secondary">Insert page break</button>
+				<span class="small text-muted">Adds a new page after the line you are on. Typing --- on its own line does the same.</span>
+			</div>
 			<div
 				id="doc-template-canvas-editor"
 				class="documents-template-canvas"
@@ -2559,6 +2579,10 @@ function renderPreview() {
 				templateEditorDraft.statusText = "Unsaved changes in template editor.";
 				refreshTemplateEditorStatus();
 			});
+			const breakButton = document.getElementById("doc-page-break-btn");
+			// Keep the cursor where it is when the button is pressed.
+			breakButton?.addEventListener("mousedown", (event) => event.preventDefault());
+			breakButton?.addEventListener("click", () => insertPageBreak(canvasEditor));
 		}
 		return;
 	}
