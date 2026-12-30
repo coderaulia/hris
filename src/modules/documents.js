@@ -10,6 +10,7 @@ import {
 	fetchHrPayrollRecords,
 	saveHrDocumentTemplate,
 	saveHrPayrollRecords,
+	saveHrDocumentReferenceOption,
 	fetchHrDocumentArchive,
 	saveHrDocumentArchive,
 	deleteHrDocumentArchive,
@@ -861,6 +862,7 @@ function getDocumentConfig(type = documentsDraft.documentType) {
 					key: "legal_basis",
 					label: "Legal Basis",
 					type: "text",
+					referenceGroup: "termination_legal_basis",
 					required: false,
 					placeholder: "e.g. UU Ketenagakerjaan / internal regulation",
 				},
@@ -882,6 +884,7 @@ function getDocumentConfig(type = documentsDraft.documentType) {
 					key: "sanction_text",
 					label: "Sanction / Punishment",
 					type: "textarea",
+					referenceGroup: "termination_sanction",
 					required: false,
 					placeholder: "Describe sanction or punishment notes.",
 				},
@@ -1690,6 +1693,60 @@ function renderSignerSummary() {
 	`;
 }
 
+// Saved wording for a field, from hr_document_reference_options.
+function renderReferencePicker(field) {
+	if (!field.referenceGroup) return "";
+	const options = getReferenceOptions(field.referenceGroup)
+		.map((option) => `<option value="${escapeHTML(option.value)}">${escapeHTML(option.label)}</option>`)
+		.join("");
+	const key = escapeHTML(field.key);
+	return `
+		<div class="d-flex gap-2 mb-1">
+			<select class="form-select form-select-sm" data-doc-reference="${key}" aria-label="Saved wording for ${escapeHTML(field.label)}">
+				<option value="">${options ? "Use saved wording…" : "No saved wording yet"}</option>
+				${options}
+			</select>
+			<button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" data-doc-reference-save="${key}">Save wording</button>
+		</div>`;
+}
+
+function bindReferencePickers(container, fields) {
+	const fieldFor = (key) => fields.find((field) => field.key === key);
+	const inputFor = (key) => container.querySelector(`[data-doc-field="${key}"]`);
+
+	container.querySelectorAll("[data-doc-reference]").forEach((select) => {
+		select.addEventListener("change", () => {
+			const input = inputFor(select.dataset.docReference);
+			if (!input || !select.value) return;
+			// Long text collects several clauses; a one-line field takes one.
+			input.value = input.tagName === "TEXTAREA" && input.value.trim()
+				? `${input.value.trim()}\n${select.value}`
+				: select.value;
+			input.dispatchEvent(new Event("input", { bubbles: true }));
+			select.value = "";
+		});
+	});
+
+	container.querySelectorAll("[data-doc-reference-save]").forEach((button) => {
+		button.addEventListener("click", async () => {
+			const field = fieldFor(button.dataset.docReferenceSave);
+			const text = String(inputFor(button.dataset.docReferenceSave)?.value || "").trim();
+			if (!field || !text) {
+				await notify.warn("Write the wording in the field first, then save it.");
+				return;
+			}
+			try {
+				await saveHrDocumentReferenceOption(field.referenceGroup, text);
+				renderDynamicFields();
+				await notify.success("Wording saved. It is now in the list.");
+			} catch (error) {
+				debugError("[documents] save wording:", error);
+				await notify.error("The wording was not saved. Try again.");
+			}
+		});
+	});
+}
+
 function renderFieldControl(field) {
 	const value = String(documentsDraft.fields?.[field.key] || "");
 	const requiredLabel = field.required ? '<span class="text-danger ms-1">*</span>' : "";
@@ -1699,6 +1756,7 @@ function renderFieldControl(field) {
 		return `
 			<div>
 				<label class="form-label small fw-bold text-muted">${escapeHTML(field.label)}${requiredLabel}</label>
+				${renderReferencePicker(field)}
 				<textarea
 					class="${inputClass}"
 					rows="3"
@@ -1732,6 +1790,7 @@ function renderFieldControl(field) {
 	return `
 		<div>
 			<label class="form-label small fw-bold text-muted">${escapeHTML(field.label)}${requiredLabel}</label>
+			${renderReferencePicker(field)}
 			<input
 				type="${escapeHTML(field.type || "text")}"
 				class="${inputClass}"
@@ -1919,6 +1978,7 @@ function renderDynamicFields() {
 		${template.fields.map(renderFieldControl).join("")}
 		${renderPayrollRows()}
 	`;
+	bindReferencePickers(container, template.fields);
 
 	container.querySelectorAll("[data-doc-field]").forEach((input) => {
 		const eventName = input.tagName === "SELECT" ? "change" : "input";

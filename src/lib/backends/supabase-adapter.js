@@ -291,6 +291,9 @@ export const supabaseAdapter = {
         listOptions: async () => {
             return await supabase.from('hr_document_reference_options').select('*');
         },
+        saveOption: async (row) => {
+            return await supabase.from('hr_document_reference_options').insert(row).select().single();
+        },
         listPayrollRecords: async () => {
             return await supabase.from('hr_payroll_records').select('*');
         },

@@ -686,6 +686,9 @@ export const laravelAdapter = {
                 return { data: null, error };
             }
         },
+        saveOption: async () => {
+            return { data: null, error: new Error('Saved wording is not available in Laravel mode yet') };
+        },
         listPayrollRecords: async () => {
             try {
                 const data = await fetchApi('/hr-payroll-records');

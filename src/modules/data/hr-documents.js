@@ -33,6 +33,21 @@ async function fetchHrDocumentReferenceOptions() {
     }
 }
 
+async function saveHrDocumentReferenceOption(groupKey, text) {
+    const value = String(text || '').trim();
+    if (!groupKey || !value) throw new Error('Nothing to save');
+    const { data, error } = await backend.documents.saveOption({
+        group_key: groupKey,
+        option_key: generateUuid(),
+        option_label: value.length > 60 ? `${value.slice(0, 57)}...` : value,
+        option_value: value,
+        sort_order: 100,
+    });
+    if (error) throw error;
+    await fetchHrDocumentReferenceOptions();
+    return data;
+}
+
 async function fetchHrPayrollRecords() {
     try {
         const { data, error } = await backend.documents.listPayrollRecords();
@@ -227,6 +242,7 @@ async function getHrDocumentArchiveUrl(record) {
 export {
     fetchHrDocumentTemplates,
     fetchHrDocumentReferenceOptions,
+    saveHrDocumentReferenceOption,
     fetchHrPayrollRecords,
     saveHrPayrollRecords,
     saveHrDocumentTemplate,
