@@ -58,7 +58,8 @@ async function findProfileByAuthUser(user) {
                 throw new Error('This email is already linked to another auth account. Contact administrator.');
             }
             profile = byEmail;
-            if (!byEmail.auth_id) {
+            // Only a superadmin may write auth_id; everyone else is matched by email.
+            if (!byEmail.auth_id && byEmail.role === 'superadmin') {
                 await supabase.from('employees')
                     .update({ auth_id: user.id })
                     .eq('employee_id', byEmail.employee_id);
