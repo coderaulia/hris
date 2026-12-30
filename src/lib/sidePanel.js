@@ -12,11 +12,12 @@ export function closeSidePanels() {
  * @param {string} options.title
  * @param {string} options.html escaped markup for the form
  * @param {string} [options.saveLabel]
+ * @param {boolean} [options.canSave] false shows the content with only a Close button
  * @param {(body: HTMLElement, showError: (message: string) => void) => Promise<boolean>} options.onSave
  *   resolve true to close the panel, false to keep it open
  * @returns {Promise<boolean>} true when saved
  */
-export function openSidePanel({ title, html, saveLabel = 'Save', onSave }) {
+export function openSidePanel({ title, html, saveLabel = 'Save', canSave = true, onSave }) {
     const opener = document.activeElement;
     const layer = document.createElement('div');
     layer.className = 'side-panel-layer';
@@ -41,6 +42,10 @@ export function openSidePanel({ title, html, saveLabel = 'Save', onSave }) {
     layer.querySelector('#side-panel-title').textContent = title;
     body.innerHTML = html;
     saveBtn.textContent = saveLabel;
+    if (!canSave) {
+        saveBtn.remove();
+        layer.querySelector('.side-panel-foot [data-panel="close"]').textContent = 'Close';
+    }
 
     // Everything behind the panel stops taking focus and clicks.
     const behind = [...document.body.children].filter(el => !el.inert);
@@ -84,7 +89,7 @@ export function openSidePanel({ title, html, saveLabel = 'Save', onSave }) {
         });
         panel.addEventListener('submit', async event => {
             event.preventDefault();
-            if (busy) return;
+            if (busy || !canSave) return;
             busy = true;
             saveBtn.disabled = true;
             saveBtn.textContent = 'Saving…';

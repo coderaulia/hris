@@ -23,6 +23,7 @@ import {
 } from "./data/signatures.js";
 import { requestSignatureNotification } from "../lib/edge/notifications.js";
 import { getSwal } from "../lib/swal.js";
+import { previewPayrollImport } from "./payrollPreview.js";
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
 const CURRENT_PERIOD = TODAY_ISO.slice(0, 7);
@@ -341,31 +342,30 @@ function payrollRecordFromCsvRow(row) {
 	};
 }
 
-function validatePayrollRecord(record, rowNumber) {
-	const prefix = `Row ${rowNumber}`;
+function validatePayrollRecord(record) {
 	const errors = [];
 
 	if (!String(record?.employee_id || "").trim()) {
-		errors.push(`${prefix}: employee_id is required.`);
+		errors.push(`employee_id is required.`);
 	}
 
 	if (!String(record?.payroll_period || "").trim()) {
-		errors.push(`${prefix}: payroll_period is required.`);
+		errors.push(`payroll_period is required.`);
 	} else if (!isValidPayrollPeriod(record.payroll_period)) {
-		errors.push(`${prefix}: payroll_period must use YYYY-MM.`);
+		errors.push(`payroll_period must use YYYY-MM.`);
 	}
 
 	if (!isValidPayrollDate(record?.payroll_cutoff_start)) {
-		errors.push(`${prefix}: payroll_cutoff_start must use YYYY-MM-DD.`);
+		errors.push(`payroll_cutoff_start must use YYYY-MM-DD.`);
 	}
 
 	if (!isValidPayrollDate(record?.payroll_cutoff_end)) {
-		errors.push(`${prefix}: payroll_cutoff_end must use YYYY-MM-DD.`);
+		errors.push(`payroll_cutoff_end must use YYYY-MM-DD.`);
 	}
 
 	PAYROLL_AMOUNT_COLUMNS.forEach((key) => {
 		if (!Number.isFinite(Number(record?.[key]))) {
-			errors.push(`${prefix}: ${key} must be numeric.`);
+			errors.push(`${key} must be numeric.`);
 		}
 	});
 
@@ -1876,27 +1876,26 @@ function downloadPayrollCsvTemplate() {
 async function importPayrollCsvFile(file) {
 	if (!file) return;
 	const text = await file.text();
-	const parsedRows = parseCsvRows(text).map((row, index) => ({
-		record: payrollRecordFromCsvRow(row),
-		rowNumber: index + 2,
-	}));
-	const errors = parsedRows.flatMap(({ record, rowNumber }) =>
-		validatePayrollRecord(record, rowNumber),
-	);
-	if (errors.length > 0) {
-		await notify.error(
-			`Payroll import validation failed:\n${errors.slice(0, 8).join("\n")}${errors.length > 8 ? `\n...and ${errors.length - 8} more error(s)` : ""}`,
-		);
-		return;
-	}
-
-	const rows = parsedRows.map(({ record }) => record);
+	const rows = parseCsvRows(text).map((row, index) => {
+		const record = payrollRecordFromCsvRow(row);
+		return { record, rowNumber: index + 2, errors: validatePayrollRecord(record) };
+	});
 	if (rows.length === 0) {
-		await notify.warn("No valid payroll rows found in CSV.");
+		await notify.warn("The file has no payroll rows. Start from the CSV template.");
 		return;
 	}
 
-	const saved = await saveHrPayrollRecords(rows);
+	const existing = await fetchHrPayrollRecords();
+	let saved = [];
+	const imported = await previewPayrollImport({
+		rows,
+		existing,
+		people: state.db || {},
+		save: async (records) => {
+			saved = await saveHrPayrollRecords(records);
+		},
+	});
+	if (!imported) return;
 	await fetchHrPayrollRecords();
 	if (documentsDraft.documentType === "payslip") {
 		applyPayrollRecord();
