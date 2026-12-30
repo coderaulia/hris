@@ -474,7 +474,11 @@ export const laravelAdapter = {
             } catch (error) {
                 return { data: null, error };
             }
-        }
+        },
+        deleteCompetencies: async () => ({
+            data: null,
+            error: new Error('Deleting a competency configuration is not available on the Laravel backend yet.'),
+        })
     },
     activity: {
         list: async () => {

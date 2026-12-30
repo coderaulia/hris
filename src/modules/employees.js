@@ -724,8 +724,14 @@ export function resetManpowerPlanForm() {
 let _mpActiveTab = 'plans';
 
 export function switchManpowerTab(tab) {
+    // The recruitment board is its own page.
+    if (tab === 'recruitment') {
+        window.__app?.toggleEmployeesView?.('employees-recruitment');
+        renderRecruitmentBoard();
+        return;
+    }
     _mpActiveTab = tab;
-    const tabs = ['plans', 'requests', 'recruitment', 'analytics'];
+    const tabs = ['plans', 'requests', 'analytics'];
     tabs.forEach(t => {
         const btn = document.querySelector(`[data-mp-tab="${t}"]`);
         const pane = document.getElementById(`mp-tab-${t}`);
@@ -737,9 +743,7 @@ export function switchManpowerTab(tab) {
         if (pane) pane.classList.toggle('hidden', !isActive);
     });
 
-    if (tab === 'recruitment') {
-        renderRecruitmentBoard();
-    } else if (tab === 'analytics') {
+    if (tab === 'analytics') {
         renderManpowerAnalytics();
     }
 }
@@ -1136,7 +1140,7 @@ function readHeadcountRequestForm() {
     };
 }
 
-function syncHeadcountFormFromPlan() {
+export function syncHeadcountFormFromPlan() {
     const planId = document.getElementById('mpr-plan-id')?.value || '';
     if (!planId) return;
     const plan = (state.manpowerPlans || []).find(row => row.id === planId);

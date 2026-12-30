@@ -29,14 +29,9 @@ async function saveConfig(posName, competencies) {
 }
 
 async function deleteConfig(posName) {
-    await execSupabase(
-        `Delete competency config "${posName}"`,
-        () => supabase
-            .from('competency_config')
-            .delete()
-            .eq('position_name', posName),
-        { interactiveRetry: true, retries: 1 }
-    );
+    const { error } = await backend.config.deleteCompetencies(posName);
+    if (error) throw error;
+
     delete state.appConfig[posName];
     emit('data:config', state.appConfig);
 }

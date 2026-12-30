@@ -207,6 +207,9 @@ export const supabaseAdapter = {
         },
         saveCompetencies: async (position, competencies) => {
             return await supabase.from('competency_config').upsert({ position_name: position, competencies });
+        },
+        deleteCompetencies: async (position) => {
+            return await supabase.from('competency_config').delete().eq('position_name', position);
         }
     },
     activity: {
