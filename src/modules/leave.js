@@ -354,7 +354,7 @@ function renderPendingTable() {
                 <button class="btn btn-sm btn-outline-primary leave-approve-btn" data-id="${escapeHTML(r.id)}" title="Approve" aria-label="Approve">
                     <i class="bi bi-check-lg"></i>
                 </button>
-                <button class="btn btn-sm btn-danger leave-reject-btn" data-id="${escapeHTML(r.id)}" title="Reject" aria-label="Reject">
+                <button class="btn btn-sm btn-outline-danger leave-reject-btn" data-id="${escapeHTML(r.id)}" title="Reject" aria-label="Reject">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </td>
