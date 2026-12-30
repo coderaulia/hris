@@ -26,7 +26,7 @@ const BADGES = {
     cancelled: 'bg-secondary',
 };
 
-const badge = (status) => `<span class="badge ${BADGES[status] || 'bg-light text-dark'}">${escapeHTML(status)}</span>`;
+const badge = (status) => `<span class="badge text-capitalize ${BADGES[status] || 'bg-light text-dark'}">${escapeHTML(status)}</span>`;
 const hours = (minutes) => `${Math.round((minutes / 60) * 100) / 100} h`;
 const when = (r) => `<td class="text-nowrap">${escapeHTML(formatDate(r.work_date))}</td>
     <td class="text-nowrap">${escapeHTML(hhmm(r.start_time))}–${escapeHTML(hhmm(r.end_time))}${r.end_time <= r.start_time ? ' <span class="text-muted small">+1</span>' : ''}</td>
