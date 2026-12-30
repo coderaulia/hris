@@ -213,7 +213,7 @@ function fullLogHtml() {
         <div class="card-header bg-white border-bottom py-2">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h6 class="m-0 fw-bold"><i class="bi bi-table me-1"></i>All Leave Requests</h6>
-                <div class="d-flex gap-2 align-items-center flex-wrap">
+                <div class="d-flex gap-2 align-items-center flex-wrap" data-filters>
                     <input type="date" id="leave-filter-from" class="form-control form-control-sm" style="max-width:150px;" title="From date">
                     <input type="date" id="leave-filter-to"   class="form-control form-control-sm" style="max-width:150px;" title="To date">
                     <select id="leave-filter-status" class="form-select form-select-sm" style="max-width:140px;">

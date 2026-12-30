@@ -56,7 +56,7 @@ export function leaveAdminHtml() {
         <div class="card shadow-sm border-0 mt-3" id="leave-balances-card">
             <div class="card-header bg-white border-bottom py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h6 class="m-0 fw-bold">Team Leave Balances</h6>
-                <div class="d-flex gap-2 flex-wrap">
+                <div class="d-flex gap-2 flex-wrap" data-filters>
                     <select class="form-select form-select-sm w-auto" data-balance-filter="year" aria-label="Year">
                         ${[year - 1, year, year + 1].map(y => `<option value="${y}" ${y === view.year ? 'selected' : ''}>${y}</option>`).join('')}
                     </select>

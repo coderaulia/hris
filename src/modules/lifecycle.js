@@ -175,7 +175,7 @@ function filteredProcesses() {
 
 function processListHtml() {
     const rows = filteredProcesses();
-    const filters = `<div class="d-flex gap-2 flex-wrap">
+    const filters = `<div class="d-flex gap-2 flex-wrap" data-filters>
         <select class="form-select form-select-sm w-auto" id="lc-filter-status" aria-label="Status">
             ${options({ active: 'Active', completed: 'Completed', cancelled: 'Cancelled', '': 'All statuses' }, view.statusFilter)}
         </select>

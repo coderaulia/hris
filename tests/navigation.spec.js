@@ -42,6 +42,19 @@ test.describe('on a phone', () => {
         await bar.getByRole('button', { name: 'More' }).click();
         await expect(sidebar).not.toBeInViewport();
     });
+
+    test('tables become labelled cards and filters fold away', async ({ page }) => {
+        await loginAs(page, 'hr');
+        await page.evaluate(() => window.__app.switchTab('tab-records', { recordsView: 'records-leave' }));
+        const view = page.locator('#records-leave');
+        await expect(view.locator('table.stack-table').first()).toBeAttached();
+        const from = view.locator('#leave-filter-from');
+        await expect(from).toBeHidden();
+        await view.getByRole('button', { name: 'Filters' }).first().click();
+        await expect(view.getByRole('button', { name: 'Filters', expanded: true })).toHaveCount(1);
+        const width = await page.evaluate(() => document.documentElement.scrollWidth);
+        expect(width).toBeLessThanOrEqual(390);
+    });
 });
 
 test('an employee starts on Home and can get to leave from it', async ({ page }) => {

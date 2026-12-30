@@ -207,7 +207,7 @@ function hrLogHtml() {
             <div class="card-header bg-white border-bottom py-2">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h6 class="m-0 fw-bold"><i class="bi bi-people me-1"></i>Team Attendance Log</h6>
-                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                    <div class="d-flex gap-2 align-items-center flex-wrap" data-filters>
                         <input type="date" id="att-filter-from" class="form-control form-control-sm" style="max-width:160px;">
                         <input type="date" id="att-filter-to" class="form-control form-control-sm" style="max-width:160px;">
                         <button type="button" id="att-apply-filter" class="btn btn-sm btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>

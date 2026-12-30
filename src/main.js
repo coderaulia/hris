@@ -59,6 +59,7 @@ import {
 	getNavigationItem,
 } from "./config/module-navigation.js";
 import * as notify from "./lib/notify.js";
+import { watchResponsive } from "./lib/responsive.js";
 import { initNavigation, renderBottomNav, syncView } from "./modules/appNav.js";
 import { initMonitoring } from "./lib/monitoring.js";
 import { initPwa } from "./lib/pwa.js";
@@ -1318,6 +1319,7 @@ subscribe("data:employees", () => {
 
 // ---- Initialize ----
 document.addEventListener("DOMContentLoaded", async function () {
+	watchResponsive(document.body);
 	initNavigation({
 		open: handleSidebarItemClick,
 		onHighlight: highlightSidebarItem,
