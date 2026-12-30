@@ -107,7 +107,7 @@ function taskRow(task, process, { showAssignee }) {
     let actions = '';
     if (canAct) {
         if (task.status === 'todo') {
-            actions += button('done', 'Done', { id: task.id, style: 'btn-success', icon: 'bi-check-lg' });
+            actions += button('done', 'Done', { id: task.id, style: 'btn-primary', icon: 'bi-check-lg' });
             if (canSkip) actions += button('skip', 'Skip', { id: task.id });
         } else {
             actions += button('reopen', 'Reopen', { id: task.id });
@@ -181,7 +181,7 @@ function processListHtml() {
         <select class="form-select form-select-sm w-auto" id="lc-filter-kind" aria-label="Type">
             ${options({ '': 'All types', ...KIND_LABEL }, view.kindFilter)}
         </select>
-        ${data.isHr() ? button('export', 'Export', { style: 'btn-warning', icon: 'bi-file-earmark-excel' }) : ''}
+        ${data.isHr() ? button('export', 'Export', { style: 'btn-outline-secondary', icon: 'bi-file-earmark-excel' }) : ''}
     </div>`;
 
     const body = rows.length === 0

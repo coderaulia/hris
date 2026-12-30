@@ -138,7 +138,7 @@ function missingHtml() {
     return `<div class="alert alert-warning" id="contracts-missing">
         <div class="fw-semibold mb-2"><i class="bi bi-exclamation-triangle me-1"></i>${missing.length} employee(s) without any contract</div>
         <div class="d-flex flex-wrap gap-2">${missing.map(id => canManage(id)
-            ? `<button type="button" class="btn btn-sm btn-outline-dark" data-action="add" data-employee="${escapeHTML(id)}"><i class="bi bi-plus-lg me-1"></i>${escapeHTML(employeeName(id))}</button>`
+            ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="add" data-employee="${escapeHTML(id)}"><i class="bi bi-plus-lg me-1"></i>${escapeHTML(employeeName(id))}</button>`
             : `<span class="badge bg-light text-dark border">${escapeHTML(employeeName(id))}</span>`).join('')}</div>
     </div>`;
 }
@@ -197,7 +197,7 @@ function select(name, label, options) {
 function registerHtml() {
     const departments = [...new Set(view.contracts.map(c => employee(c.employee_id).department).filter(Boolean))].sort();
     const buttons = `<div class="d-flex gap-2">
-        <button type="button" class="btn btn-sm btn-outline-success" data-action="export"><i class="bi bi-file-earmark-excel me-1"></i>Export</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="export"><i class="bi bi-file-earmark-excel me-1"></i>Export</button>
         ${isHr() ? '<button type="button" class="btn btn-sm btn-primary" data-action="add"><i class="bi bi-plus-lg me-1"></i>Add contract</button>' : ''}
     </div>`;
     return card(isHr() ? 'Contract register' : 'Team contracts', 'bi-file-earmark-text', `
@@ -349,7 +349,7 @@ async function refresh(container = document.getElementById(CONTAINER_ID)) {
         [view.contracts, view.items] = await Promise.all([fetchContracts(own), fetchExpiringItems(own)]);
     } catch {
         container.innerHTML = `<div class="alert alert-danger d-flex justify-content-between align-items-center">
-            Contracts could not be loaded.<button type="button" class="btn btn-sm btn-outline-danger" data-action="retry">Retry</button></div>`;
+            Contracts could not be loaded.<button type="button" class="btn btn-sm btn-outline-secondary" data-action="retry">Retry</button></div>`;
         return;
     }
     view.form = null;

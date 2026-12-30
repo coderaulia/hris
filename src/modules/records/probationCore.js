@@ -231,7 +231,7 @@ export function renderProbationPipView() {
                             <i class="bi bi-pencil"></i>
                         </button>
                         ${canManageAttendance() ? `
-                        <button class="btn btn-outline-dark" onclick="window.__app.addProbationAttendanceEntry('${escapeInlineArg(row.id)}')" title="Attendance Entry">
+                        <button class="btn btn-outline-secondary" onclick="window.__app.addProbationAttendanceEntry('${escapeInlineArg(row.id)}')" title="Attendance Entry">
                             <i class="bi bi-calendar-plus"></i>
                         </button>
                         ` : ''}

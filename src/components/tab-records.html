@@ -78,7 +78,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <h6 class="m-0 fw-bold"><i class="bi bi-table me-1"></i> Assessment Records <span class="badge bg-secondary ms-1" id="assessment-records-count" title="0 assessment records">0</span></h6>
                             <div class="d-flex gap-2 align-items-center">
-                                <button class="btn btn-sm btn-warning" onclick="window.__app.exportAssessmentRecordsExcel()" title="Export to Excel">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="window.__app.exportAssessmentRecordsExcel()" title="Export to Excel">
                                     <i class="bi bi-file-earmark-excel me-1"></i>Export
                                 </button>
                                 <div class="input-group" style="max-width: 300px;">
@@ -116,7 +116,7 @@
                             <h6 class="m-0 fw-bold"><i class="bi bi-graph-up-arrow me-1"></i> KPI Achievement Records <span class="badge bg-secondary ms-1" id="kpi-records-count" title="0 KPI records">0</span>
                             </h6>
                             <div class="d-flex gap-2 align-items-center">
-                                <button class="btn btn-sm btn-warning" onclick="window.__app.exportKpiRecordsExcel()" title="Export to Excel">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="window.__app.exportKpiRecordsExcel()" title="Export to Excel">
                                     <i class="bi bi-file-earmark-excel me-1"></i>Export
                                 </button>
                                 <div class="input-group" style="max-width: 200px;">
@@ -176,16 +176,16 @@
                                 <button class="btn btn-sm btn-outline-primary" onclick="window.__app.generateProbationDrafts()">
                                     <i class="bi bi-magic me-1"></i>Generate Probation Drafts
                                 </button>
-                                <button class="btn btn-sm btn-outline-warning" onclick="window.__app.generatePipPlans()">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="window.__app.generatePipPlans()">
                                     <i class="bi bi-exclamation-triangle me-1"></i>Generate PIP
                                 </button>
-                                <button id="probation-attendance-btn" class="btn btn-sm btn-outline-dark" onclick="window.__app.addProbationAttendanceEntry()">
+                                <button id="probation-attendance-btn" class="btn btn-sm btn-outline-secondary" onclick="window.__app.addProbationAttendanceEntry()">
                                     <i class="bi bi-calendar-plus me-1"></i>Add Attendance Entry
                                 </button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="window.__app.exportProbationPdf()">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="window.__app.exportProbationPdf()">
                                     <i class="bi bi-filetype-pdf me-1"></i>Export Probation PDF
                                 </button>
-                                <button class="btn btn-sm btn-outline-success" onclick="window.__app.exportProbationCsv()">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="window.__app.exportProbationCsv()">
                                     <i class="bi bi-download me-1"></i>Export Probation Excel
                                 </button>
                                 <div class="w-100 small text-muted">Generate PIP includes employees with KPI score below PIP Threshold. Pass decision requires final score >= Pass Min.</div>

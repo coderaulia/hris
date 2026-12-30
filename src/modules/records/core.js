@@ -141,7 +141,7 @@ export function renderRecordsTable(filterKeys = null) {
         </td>
         <td class="text-end">
           <div class="btn-group btn-group-sm shadow-sm" role="group">
-            <button class="btn btn-outline-success" onclick="window.__app.openTrainingLog('${escapeInlineArg(rec.id)}')" title="Training"><i class="bi bi-mortarboard"></i></button>
+            <button class="btn btn-outline-secondary" onclick="window.__app.openTrainingLog('${escapeInlineArg(rec.id)}')" title="Training"><i class="bi bi-mortarboard"></i></button>
             ${pct > 0 ? `<button class="btn btn-outline-primary" onclick="window.__app.openReportByVal('${escapeInlineArg(rec.id)}')" title="Report"><i class="bi bi-eye"></i></button>` : ''}
             ${actions}
           </div>
@@ -330,7 +330,7 @@ export function openTrainingLog(id) {
     if (isEmployee()) {
         formTitle.innerText = 'Request New Training';
         submitBtn.innerHTML = '<i class="bi bi-send"></i> Submit Request';
-        submitBtn.className = 'btn btn-success btn-sm';
+        submitBtn.className = 'btn btn-primary btn-sm';
     } else {
         formTitle.innerText = 'Add Training Record';
         submitBtn.innerHTML = '<i class="bi bi-plus-lg"></i> Add Record';
@@ -367,7 +367,7 @@ function renderTrainingHistory() {
         if (item.status === 'pending') {
             statusBadge = '<span class="badge bg-warning text-dark">Pending</span>';
             if (!isEmployee()) {
-                actionBtn = `<button class="btn btn-sm btn-success py-0 px-2 me-1" onclick="window.__app.approveTraining(${index})" title="Approve"><i class="bi bi-check"></i></button>`;
+                actionBtn = `<button class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="window.__app.approveTraining(${index})" title="Approve"><i class="bi bi-check"></i></button>`;
             }
         } else if (item.status === 'rejected') {
             statusBadge = '<span class="badge bg-danger">Rejected</span>';

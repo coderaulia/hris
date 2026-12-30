@@ -37,7 +37,7 @@ function requestRow(req) {
         actions = `
             <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
                 <input type="file" class="form-control form-control-sm sig-file-input" data-id="${id}" accept="image/png,image/jpeg" style="max-width:240px;">
-                <button type="button" class="btn btn-sm btn-success sig-sign-btn" data-id="${id}"><i class="bi bi-pen me-1"></i>Upload &amp; Sign</button>
+                <button type="button" class="btn btn-sm btn-primary sig-sign-btn" data-id="${id}"><i class="bi bi-pen me-1"></i>Upload &amp; Sign</button>
                 <button type="button" class="btn btn-sm btn-outline-danger sig-decline-btn" data-id="${id}">Decline</button>
             </div>`;
     } else if (req.signature_storage_path) {

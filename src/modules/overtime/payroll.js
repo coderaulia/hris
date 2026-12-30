@@ -44,7 +44,7 @@ export function renderPayroll(panel) {
                     <input type="date" id="payroll-to" class="form-control form-control-sm" value="${today}"></div>
                 <div class="col-12 col-md-5 d-flex gap-2 flex-wrap">
                     <button type="submit" class="btn btn-sm btn-primary">Preview</button>
-                    <button type="button" class="btn btn-sm btn-warning" data-payroll="xlsx" disabled><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-payroll="xlsx" disabled><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-payroll="csv" disabled><i class="bi bi-filetype-csv me-1"></i>CSV</button>
                 </div>
             </div>

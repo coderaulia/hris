@@ -9,7 +9,7 @@
                 <p class="small text-muted mb-3">Configure your company branding and app settings. These are
                     applied across the entire application.</p>
                 <div class="row" id="settings-app-fields"></div>
-                <button class="btn btn-success mt-3" onclick="window.__app.saveAppSettings()">
+                <button class="btn btn-primary mt-3" onclick="window.__app.saveAppSettings()">
                     <i class="bi bi-save me-1"></i> Save App Settings
                 </button>
             </div>
@@ -79,7 +79,7 @@
             <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
                 <h6 class="m-0 fw-bold"><i class="bi bi-person-check-fill me-1"></i> Setup Skill Matrices</h6>
                 <div class="d-flex gap-2">
-                    <button class="btn btn-warning btn-sm" onclick="window.__app.exportConfigJSON()"><i class="bi bi-download me-1"></i> Export JSON</button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="window.__app.exportConfigJSON()"><i class="bi bi-download me-1"></i> Export JSON</button>
                     <button class="btn btn-outline-secondary btn-sm" onclick="window.__app.triggerConfigImport()"><i class="bi bi-upload me-1"></i> Import JSON</button>
                     <input type="file" id="config-import" class="hidden" accept=".json" onchange="window.__app.importConfigJSON(this)">
                 </div>
@@ -101,7 +101,7 @@
                                 <div class="text-muted fst-italic small py-2">Add a position name and competencies to get started.</div>
                             </div>
                             <div class="d-grid gap-2 mt-3">
-                                <button class="btn btn-success btn-sm" onclick="window.__app.savePositionConfig()"><i class="bi bi-check-lg"></i> Save Position</button>
+                                <button class="btn btn-primary btn-sm" onclick="window.__app.savePositionConfig()"><i class="bi bi-check-lg"></i> Save Position</button>
                                 <button class="btn btn-outline-secondary btn-sm" onclick="window.__app.clearAdminForm()">Clear / New</button>
                             </div>
                         </div>
@@ -206,10 +206,10 @@
                             <div class="card-header bg-light d-flex justify-content-between align-items-center mb-0 pb-2">
                                 <h6 class="m-0 fw-bold small"><i class="bi bi-bullseye me-1"></i> KPI Definitions</h6>
                                 <div class="d-flex gap-1" style="transform: scale(0.85); transform-origin: right center;">
-                                    <button class="btn btn-outline-info btn-sm" onclick="window.__app.downloadKpiCsvTemplate()" title="Download CSV Template"><i class="bi bi-file-earmark-text"></i></button>
-                                    <button class="btn btn-outline-success btn-sm" onclick="document.getElementById('kpi-csv-import-input').click()" title="Import CSV"><i class="bi bi-filetype-csv"></i></button>
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="window.__app.downloadKpiCsvTemplate()" title="Download CSV Template"><i class="bi bi-file-earmark-text"></i></button>
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('kpi-csv-import-input').click()" title="Import CSV"><i class="bi bi-filetype-csv"></i></button>
                                     <input type="file" id="kpi-csv-import-input" class="hidden" accept=".csv" onchange="window.__app.importKpiCSV(this)">
-                                    <button class="btn btn-warning btn-sm" onclick="window.__app.exportKpiJSON()"><i class="bi bi-download"></i></button>
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="window.__app.exportKpiJSON()"><i class="bi bi-download"></i></button>
                                     <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('kpi-import-input').click()"><i class="bi bi-upload"></i></button>
                                     <input type="file" id="kpi-import-input" class="hidden" accept=".json" onchange="window.__app.importKpiJSON(this)">
                                 </div>
@@ -246,7 +246,7 @@
                     <button class="btn btn-sm btn-outline-secondary" onclick="window.__app.refreshAuditLog()">
                         <i class="bi bi-arrow-clockwise me-1"></i>Refresh
                     </button>
-                    <button class="btn btn-sm btn-warning" onclick="window.__app.exportAuditLogExcel()">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="window.__app.exportAuditLogExcel()">
                         <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
                     </button>
                 </div>
@@ -311,7 +311,7 @@
             <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
                 <h6 class="m-0 fw-bold"><i class="bi bi-diagram-3 me-1"></i> Organization Setup</h6>
                 <div class="d-flex gap-2">
-                    <button class="btn btn-warning btn-sm" onclick="window.__app.exportOrgConfigJSON()"><i class="bi bi-download me-1"></i> Export JSON</button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="window.__app.exportOrgConfigJSON()"><i class="bi bi-download me-1"></i> Export JSON</button>
                     <button class="btn btn-outline-secondary btn-sm" onclick="window.__app.triggerOrgConfigImport()"><i class="bi bi-upload me-1"></i> Import JSON</button>
                     <input type="file" id="org-import-input" class="hidden" accept=".json" onchange="window.__app.importOrgConfigJSON(this)">
                 </div>
@@ -332,7 +332,7 @@
                     <label class="form-label fw-bold small text-success"><i class="bi bi-building me-1"></i> Departments & Positions</label>
                     <div class="form-text mb-3">Define departments and assign positions under each one. Positions here will be available in employee forms.</div>
                     <div id="org-dept-positions-container"></div>
-                    <button class="btn btn-sm btn-outline-success mt-2" onclick="window.__app.addOrgDepartment()"><i class="bi bi-plus-circle me-1"></i> Add Department</button>
+                    <button class="btn btn-sm btn-outline-secondary mt-2" onclick="window.__app.addOrgDepartment()"><i class="bi bi-plus-circle me-1"></i> Add Department</button>
                 </div>
                 <hr>
                 <button class="btn btn-primary" onclick="window.__app.saveOrgConfig()"><i class="bi bi-save me-1"></i> Save Organization</button>

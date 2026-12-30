@@ -681,7 +681,7 @@ function renderUserManagement() {
         <td class="text-end">
           <div class="btn-group btn-group-sm">
             <button class="btn btn-outline-primary" onclick="window.__app.editUserRole('${escapeInlineArg(rec.id)}')" title="Change Role"><i class="bi bi-shield-lock"></i></button>
-            <button class="btn btn-outline-success" onclick="window.__app.setupUserLogin('${escapeInlineArg(rec.id)}')" title="Setup Login"><i class="bi bi-key"></i></button>
+            <button class="btn btn-outline-secondary" onclick="window.__app.setupUserLogin('${escapeInlineArg(rec.id)}')" title="Setup Login"><i class="bi bi-key"></i></button>
           </div>
         </td>
       </tr>`;

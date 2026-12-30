@@ -191,7 +191,7 @@ export async function initNotificationBell() {
 function itemRow(item, index, decidable) {
     const actions = decidable
         ? `<div class="d-flex gap-2 flex-shrink-0">
-                <button type="button" class="btn btn-sm btn-success" data-decide="approve" data-index="${index}">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-decide="approve" data-index="${index}">
                     <i class="bi bi-check-lg"></i> Approve</button>
                 <button type="button" class="btn btn-sm btn-outline-danger" data-decide="reject" data-index="${index}">
                     <i class="bi bi-x-lg"></i> Reject</button>

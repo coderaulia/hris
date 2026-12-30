@@ -165,10 +165,10 @@ function clockCardHtml() {
                             <i class="bi bi-geo-alt me-1"></i>Refresh Location
                         </button>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-success att-clock-btn" data-event="clock_in" disabled>
+                            <button type="button" class="btn btn-primary att-clock-btn" data-event="clock_in" disabled>
                                 <i class="bi bi-box-arrow-in-right me-1"></i>Clock In
                             </button>
-                            <button type="button" class="btn btn-danger att-clock-btn" data-event="clock_out" disabled>
+                            <button type="button" class="btn btn-outline-primary att-clock-btn" data-event="clock_out" disabled>
                                 <i class="bi bi-box-arrow-right me-1"></i>Clock Out
                             </button>
                         </div>
@@ -205,7 +205,7 @@ function hrLogHtml() {
                         <input type="date" id="att-filter-from" class="form-control form-control-sm" style="max-width:160px;">
                         <input type="date" id="att-filter-to" class="form-control form-control-sm" style="max-width:160px;">
                         <button type="button" id="att-apply-filter" class="btn btn-sm btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
-                        <button type="button" id="att-export" class="btn btn-sm btn-warning"><i class="bi bi-file-earmark-excel me-1"></i>Export</button>
+                        <button type="button" id="att-export" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-excel me-1"></i>Export</button>
                     </div>
                 </div>
             </div>

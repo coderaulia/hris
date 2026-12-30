@@ -733,10 +733,6 @@ body,
   border-color: var(--brand-line);
 }
 
-.sidebar-utility-btn-danger {
-  color: var(--danger);
-}
-
 .topbar-card {
   padding: 22px 24px;
   margin-bottom: 18px;

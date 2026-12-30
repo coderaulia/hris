@@ -224,7 +224,7 @@ function fullLogHtml() {
                     <button type="button" id="leave-apply-filter" class="btn btn-sm btn-outline-primary">
                         <i class="bi bi-funnel me-1"></i>Apply
                     </button>
-                    <button type="button" id="leave-export" class="btn btn-sm btn-warning">
+                    <button type="button" id="leave-export" class="btn btn-sm btn-outline-secondary">
                         <i class="bi bi-file-earmark-excel me-1"></i>Export
                     </button>
                 </div>
@@ -345,7 +345,7 @@ function renderPendingTable() {
             <td class="text-center">${escapeHTML(fmtDays(r.days_count))}</td>
             <td class="small text-truncate" style="max-width:140px;" title="${escapeHTML(r.reason || '')}">${escapeHTML(r.reason || '-')}</td>
             <td class="text-end d-flex gap-1 justify-content-end">
-                <button class="btn btn-sm btn-success leave-approve-btn" data-id="${escapeHTML(r.id)}" title="Approve">
+                <button class="btn btn-sm btn-outline-primary leave-approve-btn" data-id="${escapeHTML(r.id)}" title="Approve">
                     <i class="bi bi-check-lg"></i>
                 </button>
                 <button class="btn btn-sm btn-danger leave-reject-btn" data-id="${escapeHTML(r.id)}" title="Reject">

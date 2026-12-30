@@ -215,7 +215,7 @@ export function cycleDetailHtml(cycle, members, employees, departments, myId) {
         s === 'draft' ? button('edit-cycle', 'Edit', { id: cycle.id, style: 'outline-secondary' }) + button('delete-cycle', 'Delete', { id: cycle.id, style: 'outline-danger' }) + button('open', 'Open cycle', { id: cycle.id, style: 'primary' }) : '',
         s === 'open' ? button('remind', 'Remind', { id: cycle.id, icon: 'bi-bell' }) + button('close', 'Close cycle', { id: cycle.id, style: 'warning' }) : '',
         s === 'closed' ? button('release', 'Release results', { id: cycle.id, style: 'success' }) : '',
-        members.length ? button('export', 'Export', { id: cycle.id, style: 'outline-success', icon: 'bi-file-earmark-excel' }) : '',
+        members.length ? button('export', 'Export', { id: cycle.id, style: 'outline-secondary', icon: 'bi-file-earmark-excel' }) : '',
         backButton(),
     ].join('');
     const people = members.length ? list(members.map(m => {

@@ -1614,7 +1614,7 @@ export function renderHeadcountRequests() {
                 <td class="text-end pe-3">
                     <div class="btn-group btn-group-sm">
                         ${canEdit ? `<button class="btn btn-outline-primary" onclick="window.__app.loadHeadcountRequestForEdit('${escapeInlineArg(request.id)}')" title="Edit request"><i class="bi bi-pencil"></i></button>` : ''}
-                        ${canApprove ? `<button class="btn btn-outline-success" onclick="window.__app.approveHeadcountRequest('${escapeInlineArg(request.id)}')" title="Approve request"><i class="bi bi-check2"></i></button>` : ''}
+                        ${canApprove ? `<button class="btn btn-outline-primary" onclick="window.__app.approveHeadcountRequest('${escapeInlineArg(request.id)}')" title="Approve request"><i class="bi bi-check2"></i></button>` : ''}
                         ${canApprove ? `<button class="btn btn-outline-danger" onclick="window.__app.rejectHeadcountRequest('${escapeInlineArg(request.id)}')" title="Reject request"><i class="bi bi-x-lg"></i></button>` : ''}
                         ${!canApprove && canEdit && status === 'pending' ? `<button class="btn btn-outline-secondary" onclick="window.__app.cancelHeadcountRequest('${escapeInlineArg(request.id)}')" title="Cancel request"><i class="bi bi-slash-circle"></i></button>` : ''}
                     </div>
