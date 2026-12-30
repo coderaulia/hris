@@ -1098,7 +1098,13 @@ export function copyKpiDef(id) {
 export async function removeKpiDef(id) {
     if (!canEditKpiSettings()) { await notify.error('Access Denied'); return; }
     if (!(await requireRecentAuth('deleting KPI definition'))) return;
-    const definitionName = state.kpiConfig.find(k => k.id === id)?.name || 'this KPI';
+    const definition = state.kpiConfig.find(k => k.id === id);
+    if (state.currentUser?.role === 'manager' && isKpiApprovalRequired()
+        && String(definition?.approval_status || 'approved').toLowerCase() === 'approved') {
+        await notify.error('Only HR or a Super Admin can delete an approved KPI while HR approval is required.');
+        return;
+    }
+    const definitionName = definition?.name || 'this KPI';
     if (!(await notify.confirm('Its recorded results and targets are deleted with it. This cannot be undone.', { title: `Delete the KPI "${definitionName}"?`, confirmButtonText: 'Delete KPI' }))) return;
     try {
         const kpi = state.kpiConfig.find(k => k.id === id);
@@ -1123,7 +1129,8 @@ export async function removeKpiDef(id) {
         });
         renderKpiManager();
     } catch (err) {
-        await notify.error('Error: ' + err.message);
+        debugError('[kpi] delete failed:', err);
+        await notify.error(friendlyMessage(err));
     }
 }
 
