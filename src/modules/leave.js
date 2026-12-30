@@ -5,6 +5,7 @@
 // ==================================================
 
 import { emptyRow, errorRow, skeletonBlock } from '../lib/ui.js';
+import { leaveAdminHtml, bindLeaveAdmin, loadLeaveAdmin } from './leaveAdmin.js';
 import { validateFields } from '../lib/fieldErrors.js';
 import { state } from '../lib/store.js';
 import { escapeHTML } from '../lib/utils.js';
@@ -423,6 +424,7 @@ export async function renderLeaveView() {
     if (isHrView()) {
         await fetchLeaveRequests();
         html += fullLogHtml();
+        html += leaveAdminHtml();
         html += holidaysCardHtml();
     }
 
@@ -432,6 +434,8 @@ export async function renderLeaveView() {
     if (isHrView()) {
         renderLogTable();
         renderHolidays();
+        bindLeaveAdmin(container);
+        await loadLeaveAdmin();
     }
 
     bindHandlers(container);

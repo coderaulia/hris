@@ -476,6 +476,12 @@ export const supabaseAdapter = {
                 .eq('active', true)
                 .order('name_id', { ascending: true });
         },
+        listAllLeaveTypes: async () => {
+            return await supabase
+                .from('leave_types')
+                .select('*')
+                .order('name_id', { ascending: true });
+        },
         upsertLeaveType: async (payload) => {
             return await supabase
                 .from('leave_types')
@@ -559,7 +565,7 @@ export const supabaseAdapter = {
         upsertBalance: async (payload) => {
             return await supabase
                 .from('leave_balances')
-                .upsert(payload)
+                .upsert(payload, { onConflict: 'employee_id,leave_type_id,year' })
                 .select()
                 .single();
         },

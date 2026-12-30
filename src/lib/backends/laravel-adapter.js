@@ -836,6 +836,9 @@ export const laravelAdapter = {
         listLeaveTypes: async () => {
             return { data: [], error: null };
         },
+        listAllLeaveTypes: async () => {
+            return { data: [], error: null };
+        },
         upsertLeaveType: async () => {
             return { data: null, error: new Error('Leave Management is not available in Laravel mode yet') };
         },

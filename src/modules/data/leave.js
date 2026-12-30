@@ -187,15 +187,73 @@ async function fetchBalances(filters = {}) {
     try {
         const { data, error } = await backend.leave.listBalances(filters);
         if (error) throw error;
+        setLoadError('balancesAll', false);
         state.leaveBalances = asArray(data);
         emit('data:leaveBalances', state.leaveBalances);
         return state.leaveBalances;
     } catch (error) {
+        setLoadError('balancesAll', !isMissingRelationError(error));
         if (!isMissingRelationError(error)) debugError('[leave] fetchBalances:', error);
         state.leaveBalances = [];
         emit('data:leaveBalances', state.leaveBalances);
         return [];
     }
+}
+
+// HR view: includes types that are switched off.
+async function fetchAllLeaveTypes() {
+    const { data, error } = await backend.leave.listAllLeaveTypes();
+    if (error) {
+        debugError('[leave] fetchAllLeaveTypes:', error);
+        return [];
+    }
+    return asArray(data);
+}
+
+async function saveLeaveType({ id, code, nameId, nameEn, quota, isPaid, requiresAttachment, active }) {
+    const payload = {
+        code: code || String(nameId || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
+        name_id: String(nameId || '').trim(),
+        name_en: String(nameEn || '').trim(),
+        default_quota_days: quota,
+        is_paid: Boolean(isPaid),
+        requires_attachment: Boolean(requiresAttachment),
+        active: Boolean(active),
+        updated_at: new Date().toISOString(),
+    };
+    if (id) payload.id = id;
+    if (!payload.code || !payload.name_id || !payload.name_en) throw new Error('A leave type needs both names');
+    const { data, error } = await backend.leave.upsertLeaveType(payload);
+    if (error) throw error;
+    await logActivity({
+        action: id ? 'update_leave_type' : 'create_leave_type',
+        entityType: 'leave_type',
+        entityId: data?.id || id,
+        details: { name: payload.name_id, quota },
+    });
+    await fetchLeaveTypes();
+    return data;
+}
+
+// Sets one person's yearly entitlement. used_days is left to the database.
+async function saveBalance({ employeeId, leaveTypeId, year, entitled, carried }) {
+    if (!employeeId || !leaveTypeId || !year) throw new Error('Choose a person, a leave type and a year');
+    const { data, error } = await backend.leave.upsertBalance({
+        employee_id: employeeId,
+        leave_type_id: leaveTypeId,
+        year,
+        entitled_days: entitled,
+        carried_over_days: carried,
+        updated_at: new Date().toISOString(),
+    });
+    if (error) throw error;
+    await logActivity({
+        action: 'set_leave_balance',
+        entityType: 'leave_balance',
+        entityId: data?.id,
+        details: { employee_id: employeeId, year, entitled_days: entitled, carried_over_days: carried },
+    });
+    return data;
 }
 
 async function submitLeaveRequest({ leaveTypeId, startDate, endDate, halfDay = false, reason = '', attachmentFile = null } = {}) {
@@ -327,6 +385,9 @@ export {
     addHoliday,
     deleteHoliday,
     fetchLeaveTypes,
+    fetchAllLeaveTypes,
+    saveLeaveType,
+    saveBalance,
     fetchMyLeave,
     fetchLeaveRequests,
     fetchMyBalances,
