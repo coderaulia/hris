@@ -3344,7 +3344,7 @@ export function resetDocumentsWorkspace() {
 	renderDocumentsWorkspace();
 }
 
-export function renderDocumentsWorkspace() {
+export async function renderDocumentsWorkspace() {
 	const tabEl = document.getElementById("tab-documents");
 	if (!tabEl) return;
 
@@ -3373,7 +3373,11 @@ export function renderDocumentsWorkspace() {
 		return;
 	}
 
-	void ensureHrDocumentCollectionsLoaded();
+	// Loading the templates redraws the form, so nothing may be typed before it ends.
+	if (!templateCollectionsLoaded) {
+		setControlsDisabled(true);
+		await ensureHrDocumentCollectionsLoaded();
+	}
 	ensureTemplateDefaults();
 	renderDocumentTypeOptions();
 	rerenderDocumentWorkspace();
