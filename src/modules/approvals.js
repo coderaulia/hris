@@ -2,6 +2,7 @@
 // APPROVALS — notification bell + one inbox for pending requests
 // ==================================================
 
+import { emptyState, skeletonBlock } from '../lib/ui.js';
 import { state } from '../lib/store.js';
 import { escapeHTML, debugError } from '../lib/utils.js';
 import * as notify from '../lib/notify.js';
@@ -215,10 +216,6 @@ function card(title, body) {
     return `<div class="card border-0 shadow-sm mb-3"><div class="card-header bg-transparent fw-bold">${title}</div>${body}</div>`;
 }
 
-function emptyState(icon, text) {
-    return `<div class="card-body text-center text-muted"><i class="bi ${icon} d-block fs-3 mb-1"></i>${text}</div>`;
-}
-
 function inboxCard() {
     const counts = new Map();
     view.pending.forEach(item => {
@@ -239,17 +236,17 @@ function inboxCard() {
                 ${[...counts].map(([type, entry]) => pill(type, entry.label, entry.count)).join('')}
             </div>
             <div class="list-group list-group-flush" id="approvals-inbox">${rows}</div>`
-        : emptyState('bi-inbox', 'Nothing is waiting for your decision.'));
+        : emptyState({ text: 'Nothing is waiting for your decision.' }));
 }
 
 function paint(container) {
     const approver = canApproveAnything();
     const mine = view.mine.length
         ? `<div class="list-group list-group-flush" id="approvals-mine">${view.mine.map(item => itemRow(item, -1, false)).join('')}</div>`
-        : emptyState('bi-check2-circle', 'You have no pending requests.');
+        : emptyState({ icon: 'bi-check2-circle', text: 'You have no pending requests.' });
 
     container.innerHTML = `
-        ${view.failed ? '<div class="alert alert-warning">Some requests could not be loaded. Open this page again to retry.</div>' : ''}
+        ${view.failed ? '<div class="alert alert-warning d-flex align-items-center justify-content-between gap-2">Some requests did not load.<button type="button" class="btn btn-sm btn-outline-secondary" data-reload>Try again</button></div>' : ''}
         ${approver ? inboxCard() : card(`<div class="d-flex justify-content-between align-items-center">Notifications
                 <button type="button" class="btn btn-link btn-sm p-0" data-mark-all>Mark all as read</button></div>`,
             `<div class="list-group list-group-flush" id="approvals-notifications">${notificationRows(view.notifications)}</div>`)}
@@ -313,6 +310,10 @@ function bindView(container) {
             await decide(container, Number(button.dataset.index), button.dataset.decide);
             return;
         }
+        if (event.target.closest('[data-reload]')) {
+            await renderApprovalsView();
+            return;
+        }
         if (event.target.closest('[data-mark-all]')) {
             await markAll();
             return;
@@ -330,7 +331,7 @@ export async function renderApprovalsView() {
     if (!container) return;
     bindView(container);
     if (!container.innerHTML.trim()) {
-        container.innerHTML = '<div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Loading approvals…</div>';
+        container.innerHTML = skeletonBlock(5);
     }
 
     let notifications = [];

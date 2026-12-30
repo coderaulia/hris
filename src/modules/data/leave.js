@@ -98,14 +98,21 @@ async function deleteHoliday(date) {
     await fetchHolidays();
 }
 
+// Lets the view tell "nothing to show" apart from "could not load".
+function setLoadError(key, failed) {
+    state.leaveLoadErrors = { ...state.leaveLoadErrors, [key]: failed };
+}
+
 async function fetchLeaveTypes() {
     try {
         const { data, error } = await backend.leave.listLeaveTypes();
         if (error) throw error;
+        setLoadError('types', false);
         state.leaveTypes = asArray(data);
         emit('data:leaveTypes', state.leaveTypes);
         return state.leaveTypes;
     } catch (error) {
+        setLoadError('types', !isMissingRelationError(error));
         if (!isMissingRelationError(error)) debugError('[leave] fetchLeaveTypes:', error);
         state.leaveTypes = [];
         emit('data:leaveTypes', state.leaveTypes);
@@ -123,10 +130,12 @@ async function fetchMyLeave(filters = {}) {
     try {
         const { data, error } = await backend.leave.listMyLeave(employeeId, filters);
         if (error) throw error;
+        setLoadError('myLeave', false);
         state.myLeave = asArray(data);
         emit('data:myLeave', state.myLeave);
         return state.myLeave;
     } catch (error) {
+        setLoadError('myLeave', !isMissingRelationError(error));
         if (!isMissingRelationError(error)) debugError('[leave] fetchMyLeave:', error);
         state.myLeave = [];
         emit('data:myLeave', state.myLeave);
@@ -138,10 +147,12 @@ async function fetchLeaveRequests(filters = {}) {
     try {
         const { data, error } = await backend.leave.listLeaveRequests(filters);
         if (error) throw error;
+        setLoadError('requests', false);
         state.leaveRequests = asArray(data);
         emit('data:leaveRequests', state.leaveRequests);
         return state.leaveRequests;
     } catch (error) {
+        setLoadError('requests', !isMissingRelationError(error));
         if (!isMissingRelationError(error)) debugError('[leave] fetchLeaveRequests:', error);
         state.leaveRequests = [];
         emit('data:leaveRequests', state.leaveRequests);
@@ -159,10 +170,12 @@ async function fetchMyBalances(year = currentYear()) {
     try {
         const { data, error } = await backend.leave.listMyBalances(employeeId, year);
         if (error) throw error;
+        setLoadError('balances', false);
         state.myLeaveBalances = asArray(data);
         emit('data:myLeaveBalances', state.myLeaveBalances);
         return state.myLeaveBalances;
     } catch (error) {
+        setLoadError('balances', !isMissingRelationError(error));
         if (!isMissingRelationError(error)) debugError('[leave] fetchMyBalances:', error);
         state.myLeaveBalances = [];
         emit('data:myLeaveBalances', state.myLeaveBalances);

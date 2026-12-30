@@ -4,6 +4,7 @@
 // Manager/HR: pending approvals + full log + export
 // ==================================================
 
+import { emptyRow, errorRow, skeletonBlock } from '../lib/ui.js';
 import { validateFields } from '../lib/fieldErrors.js';
 import { state } from '../lib/store.js';
 import { escapeHTML } from '../lib/utils.js';
@@ -301,7 +302,9 @@ function renderMyTable() {
     if (!body) return;
     const rows = Array.isArray(state.myLeave) ? state.myLeave : [];
     if (rows.length === 0) {
-        body.innerHTML = '<tr><td colspan="7" class="text-muted small">No leave requests.</td></tr>';
+        body.innerHTML = state.leaveLoadErrors?.myLeave
+            ? errorRow(7, { text: 'Your requests did not load.', attr: 'leave-retry' })
+            : emptyRow(7, { icon: 'bi-calendar-plus', text: 'You have not asked for leave yet.', action: { label: 'Request leave', attr: 'leave-start' } });
         return;
     }
     body.innerHTML = rows.map(r => {
@@ -332,7 +335,9 @@ function renderPendingTable() {
     const pending = all.filter(r => r.status === 'pending' && r.employee_id !== myId);
     if (badge) badge.textContent = String(pending.length);
     if (pending.length === 0) {
-        body.innerHTML = '<tr><td colspan="7" class="text-muted small">No pending approvals.</td></tr>';
+        body.innerHTML = state.leaveLoadErrors?.requests
+            ? errorRow(7, { text: 'Requests did not load.', attr: 'leave-retry' })
+            : emptyRow(7, { icon: 'bi-check2-circle', text: 'Nothing is waiting for your approval.' });
         return;
     }
     body.innerHTML = pending.map(r => {
@@ -361,7 +366,9 @@ function renderLogTable() {
     if (!body) return;
     const rows = Array.isArray(state.leaveRequests) ? state.leaveRequests : [];
     if (rows.length === 0) {
-        body.innerHTML = '<tr><td colspan="9" class="text-muted small">No leave requests.</td></tr>';
+        body.innerHTML = state.leaveLoadErrors?.requests
+            ? errorRow(9, { text: 'The leave log did not load.', attr: 'leave-retry' })
+            : emptyRow(9, { text: 'No leave requests match these dates and status.', action: { label: 'Clear filters', attr: 'leave-clear' } });
         return;
     }
     body.innerHTML = rows.map(r => {
@@ -386,6 +393,7 @@ function renderLogTable() {
 export async function renderLeaveView() {
     const container = document.getElementById(CONTAINER_ID);
     if (!container) return;
+    if (!container.innerHTML.trim()) container.innerHTML = skeletonBlock(6);
 
     const [types] = await Promise.all([
         fetchLeaveTypes(),
@@ -569,6 +577,28 @@ function bindHandlers(container) {
                 debugError('[leave] delete holiday failed:', err);
                 await notify.error('Could not delete the holiday.');
             }
+            return;
+        }
+
+        if (event.target.closest('[data-leave-retry]')) {
+            await renderLeaveView();
+            return;
+        }
+
+        if (event.target.closest('[data-leave-start]')) {
+            document.getElementById('leave-form-body')?.classList.remove('d-none');
+            document.getElementById('leave-start-date')?.focus();
+            return;
+        }
+
+        if (event.target.closest('[data-leave-clear]')) {
+            ['leave-filter-from', 'leave-filter-to', 'leave-filter-status'].forEach(id => {
+                const input = document.getElementById(id);
+                if (input) input.value = '';
+            });
+            await fetchLeaveRequests();
+            renderLogTable();
+            if (isManagerView()) renderPendingTable();
             return;
         }
 
