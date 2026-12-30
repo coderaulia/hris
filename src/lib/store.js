@@ -79,3 +79,10 @@ export function isManager() {
 export function isEmployee() {
     return state.currentUser?.role === 'employee';
 }
+
+// Employees only load their own record, so other people have no name to show.
+export function updaterName(id) {
+    if (!id) return '-';
+    if (state.db?.[id]?.name) return state.db[id].name;
+    return id === state.db?.[state.currentUser?.id]?.manager_id ? 'Your manager' : 'A manager or HR';
+}

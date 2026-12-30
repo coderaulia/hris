@@ -4,7 +4,7 @@
 
 import { CHART } from '../../lib/palette.js';
 import { getChartCtor } from '../../lib/chartLoader.js';
-import { state, emit, isAdmin, isEmployee } from '../../lib/store.js';
+import { state, emit, isAdmin, isEmployee, updaterName } from '../../lib/store.js';
 import { getAssessmentHistory, getManagerAssessment, getSelfAssessment, getTrainingRecords, setAssessmentHistory, setManagerAssessment, setSelfAssessment, setTrainingRecords } from '../../lib/employee-records.js';
 import { escapeHTML, escapeInlineArg, getDisplayDate, toPeriodKey } from '../../lib/utils.js';
 import { saveEmployee } from '../data/employees.js';
@@ -133,7 +133,7 @@ export function renderRecordsTable(filterKeys = null) {
         </td>
         <td>
           <div class="small">${escapeHTML(getDisplayDate(managerAssessment.updatedAt || managerAssessment.sourceDate || rec.date_created || rec.date || '-'))}</div>
-          <div class="text-muted" style="font-size:11px;">by ${escapeHTML(state.db[managerAssessment.updatedBy]?.name || managerAssessment.updatedBy || '-')}</div>
+          <div class="text-muted" style="font-size:11px;">by ${escapeHTML(updaterName(managerAssessment.updatedBy))}</div>
         </td>
         <td>
           <span class="badge ${badgeColor}">${pct > 0 ? pct + '%' : 'N/A'}</span>

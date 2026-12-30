@@ -2,7 +2,7 @@
 // KPI MODULE — KPI Input & Management
 // ==================================================
 
-import { state } from '../lib/store.js';
+import { state, updaterName } from '../lib/store.js';
 import { escapeHTML, escapeInlineArg, formatPeriod, formatNumber, debugError, formatDateTime } from '../lib/utils.js';
 import {
     saveKpiDefinition,
@@ -896,7 +896,7 @@ export async function renderKpiHistory() {
         <td class="text-center">${formatNumber(target)} ${escapeHTML(unit)}</td>
         <td class="text-center"><span class="badge ${achBadge}">${achievement}%</span></td>
         <td class="small text-muted">
-          <div>${escapeHTML(state.db[record.updated_by || record.submitted_by]?.name || record.updated_by || record.submitted_by || '-')}</div>
+          <div>${escapeHTML(updaterName(record.updated_by || record.submitted_by))}</div>
           <div>${escapeHTML(formatDateTime(record.updated_at || record.submitted_at))}</div>
         </td>
         <td class="text-end">
