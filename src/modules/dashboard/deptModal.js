@@ -1,3 +1,4 @@
+import { CHART } from '../../lib/palette.js';
 import { state } from '../../lib/store.js';
 import { getChartCtor } from '../../lib/chartLoader.js';
 import {
@@ -217,7 +218,7 @@ export async function renderDeptKpiTable(month, tabBtn) {
                 datasets: [{
                     data: chartData,
                     backgroundColor: chartData.map((_, idx) => (
-                        idx === 5 ? '#a855f7' : idx === 4 ? '#c084fc' : '#e9d5ff'
+                        idx === 5 ? CHART.brand : idx === 4 ? CHART.brandMid : CHART.brandPale
                     )),
                     borderRadius: 2,
                 }],
@@ -350,7 +351,7 @@ export async function renderDeptKpiTable(month, tabBtn) {
                                 </div>
                                 <div class="ms-auto d-flex align-items-center gap-2">
                                     <span class="small text-muted">${metricsCount} KPI</span>
-                                    <div class="small fw-bold" style="color: ${avg >= 100 ? '#10b981' : avg >= 75 ? '#f59e0b' : '#ef4444'}">
+                                    <div class="small fw-bold" style="color: ${avg >= 100 ? CHART.ok : avg >= 75 ? CHART.warn : CHART.danger}">
                                         ${avg}% Avg
                                     </div>
                                     <button class="btn btn-sm btn-outline-primary py-0 px-2"

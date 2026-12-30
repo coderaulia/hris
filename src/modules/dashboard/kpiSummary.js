@@ -1,3 +1,4 @@
+import { CHART } from '../../lib/palette.js';
 import { state } from '../../lib/store.js';
 import { getChartCtor } from '../../lib/chartLoader.js';
 import { getManagerAssessment } from '../../lib/employee-records.js';
@@ -82,7 +83,7 @@ async function renderKpiSummary() {
                 datasets: [{
                     label: 'Avg Achievement %',
                     data: catData.length > 0 ? catData : [0],
-                    backgroundColor: catData.map(v => v >= 100 ? '#198754' : v >= 75 ? '#0d6efd' : v >= 50 ? '#ffc107' : '#dc3545'),
+                    backgroundColor: catData.map(v => v >= 100 ? CHART.ok : v >= 75 ? CHART.brand : v >= 50 ? CHART.warn : CHART.danger),
                     borderRadius: 6,
                 }],
             },
@@ -541,8 +542,8 @@ async function renderLeadershipAnalytics(selectedMonth) {
                         type: 'line',
                         label: 'Avg KPI Score',
                         data: snapshot.trend.map(item => item.avg_score),
-                        borderColor: '#2563eb',
-                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                        borderColor: CHART.brand,
+                        backgroundColor: CHART.brandFill,
                         fill: true,
                         tension: 0.35,
                         borderWidth: 2,
@@ -553,7 +554,7 @@ async function renderLeadershipAnalytics(selectedMonth) {
                         type: 'line',
                         label: 'Risk Threshold',
                         data: snapshot.trend.map(() => snapshot.pip_threshold),
-                        borderColor: '#94a3b8',
+                        borderColor: CHART.muted,
                         borderDash: [6, 4],
                         borderWidth: 1.5,
                         pointRadius: 0,
@@ -565,8 +566,8 @@ async function renderLeadershipAnalytics(selectedMonth) {
                         type: 'bar',
                         label: 'At-Risk Employees',
                         data: snapshot.trend.map(item => item.at_risk_count),
-                        backgroundColor: 'rgba(239, 68, 68, 0.24)',
-                        borderColor: '#ef4444',
+                        backgroundColor: CHART.dangerFill,
+                        borderColor: CHART.danger,
                         borderWidth: 1,
                         borderRadius: 8,
                         yAxisID: 'y1',
@@ -728,15 +729,9 @@ function renderDeptKpiCards(records) {
         };
     });
 
-    // Color palette for departments
-    const colors = [
-        { bg: 'rgba(79, 70, 229, 0.08)', border: '#4f46e5', icon: 'bi-people-fill', iconColor: '#4f46e5' },
-        { bg: 'rgba(16, 185, 129, 0.08)', border: '#10b981', icon: 'bi-briefcase-fill', iconColor: '#10b981' },
-        { bg: 'rgba(245, 158, 11, 0.08)', border: '#f59e0b', icon: 'bi-graph-up', iconColor: '#f59e0b' },
-        { bg: 'rgba(239, 68, 68, 0.08)', border: '#ef4444', icon: 'bi-pie-chart-fill', iconColor: '#ef4444' },
-        { bg: 'rgba(6, 182, 212, 0.08)', border: '#06b6d4', icon: 'bi-bar-chart-fill', iconColor: '#06b6d4' },
-        { bg: 'rgba(168, 85, 247, 0.08)', border: '#a855f7', icon: 'bi-people', iconColor: '#a855f7' },
-    ];
+    // One colour and icon per department, repeating after six.
+    const colors = ['bi-people-fill', 'bi-briefcase-fill', 'bi-graph-up', 'bi-pie-chart-fill', 'bi-bar-chart-fill', 'bi-people']
+        .map((icon, i) => ({ icon, border: CHART.series[i], iconColor: CHART.series[i], bg: `${CHART.series[i]}14` }));
 
     const sortedDepts = Object.keys(deptStats).sort();
     container.innerHTML = '';

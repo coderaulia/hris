@@ -1,0 +1,123 @@
+/* Design tokens. To rebrand, change --brand and --brand-accent here and their
+   -rgb twins below; every other shade is derived. */
+:root {
+  --brand: #0f766e;
+  --brand-rgb: 15, 118, 110;
+  --brand-accent: #b4530a;
+  --brand-strong: color-mix(in srgb, var(--brand) 82%, #000);
+  --brand-soft: color-mix(in srgb, var(--brand) 9%, #fff);
+  --brand-line: color-mix(in srgb, var(--brand) 24%, #fff);
+
+  --ink: #14211f;
+  --ink-2: #384845;
+  --ink-3: #596966;
+  --line: #dbe4e1;
+  --surface: #ffffff;
+  --canvas: #f4f7f6;
+
+  --ok: #1c7a4a;
+  --warn: #8a5200;
+  --danger: #b3261e;
+  --info: #23628f;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+
+  --shadow-1: 0 1px 2px rgba(20, 33, 31, 0.06);
+  --shadow-2: 0 12px 32px rgba(20, 33, 31, 0.16);
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.125rem;
+
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --transition-ui: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+/* Bootstrap follows the tokens. */
+:root,
+[data-bs-theme="light"] {
+  --bs-primary: var(--brand);
+  --bs-primary-rgb: var(--brand-rgb);
+  --bs-success: var(--ok);
+  --bs-success-rgb: 28, 122, 74;
+  --bs-warning-rgb: 232, 170, 62;
+  --bs-danger: var(--danger);
+  --bs-danger-rgb: 179, 38, 30;
+  --bs-info-rgb: 134, 193, 214;
+  --bs-link-color: var(--brand);
+  --bs-link-color-rgb: var(--brand-rgb);
+  --bs-link-hover-color: var(--brand-strong);
+  --bs-link-hover-color-rgb: 11, 93, 87;
+  --bs-body-color: var(--ink);
+  --bs-secondary-color: var(--ink-3);
+  --bs-border-color: var(--line);
+  --bs-border-radius: var(--radius);
+  --bs-border-radius-sm: var(--radius-sm);
+  --bs-border-radius-lg: var(--radius-lg);
+  --bs-body-font-family: 'Manrope', system-ui, sans-serif;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand-strong);
+  --bs-btn-hover-border-color: var(--brand-strong);
+  --bs-btn-active-bg: var(--brand-strong);
+  --bs-btn-active-border-color: var(--brand-strong);
+  --bs-btn-disabled-bg: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brand);
+  --bs-btn-border-color: var(--brand-line);
+  --bs-btn-hover-bg: var(--brand-soft);
+  --bs-btn-hover-color: var(--brand-strong);
+  --bs-btn-hover-border-color: var(--brand);
+  --bs-btn-active-bg: var(--brand);
+  --bs-btn-active-border-color: var(--brand);
+  --bs-btn-disabled-color: var(--brand);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--ink-2);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-bg: var(--canvas);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-border-color: var(--ink-3);
+  --bs-btn-active-bg: var(--brand-soft);
+  --bs-btn-active-color: var(--brand-strong);
+  --bs-btn-active-border-color: var(--brand);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--danger);
+  --bs-btn-border-color: color-mix(in srgb, var(--danger) 35%, #fff);
+  --bs-btn-hover-bg: var(--danger);
+  --bs-btn-hover-border-color: var(--danger);
+  --bs-btn-active-bg: var(--danger);
+  --bs-btn-active-border-color: var(--danger);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--danger) 85%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--danger) 85%, #000);
+}

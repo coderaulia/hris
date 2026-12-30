@@ -2,6 +2,7 @@
 // RECORDS & REPORTS MODULE
 // ==================================================
 
+import { CHART } from '../../lib/palette.js';
 import { getChartCtor } from '../../lib/chartLoader.js';
 import { state, emit, isAdmin, isEmployee } from '../../lib/store.js';
 import { getAssessmentHistory, getManagerAssessment, getSelfAssessment, getTrainingRecords, setAssessmentHistory, setManagerAssessment, setSelfAssessment, setTrainingRecords } from '../../lib/employee-records.js';
@@ -259,8 +260,8 @@ async function renderComparisonChart(labels, mgrData, selfData) {
         data: {
             labels,
             datasets: [
-                { label: 'Manager Assessment', data: mgrData, borderColor: 'rgb(13, 110, 253)', backgroundColor: 'rgba(13, 110, 253, 0.2)', borderWidth: 2 },
-                { label: 'Self Assessment', data: selfData, borderColor: 'rgb(255, 193, 7)', backgroundColor: 'rgba(255, 193, 7, 0.2)', borderWidth: 2, borderDash: [5, 5] },
+                { label: 'Manager Assessment', data: mgrData, borderColor: CHART.brand, backgroundColor: CHART.brandFill, borderWidth: 2 },
+                { label: 'Self Assessment', data: selfData, borderColor: CHART.accent, backgroundColor: CHART.accentFill, borderWidth: 2, borderDash: [5, 5] },
             ],
         },
         options: {
@@ -279,7 +280,7 @@ async function renderHistoryChart(dataPoints) {
         type: 'line',
         data: {
             labels: dataPoints.map(d => d.date),
-            datasets: [{ label: 'Performance Trend', data: dataPoints.map(d => d.score), borderColor: '#198754', tension: 0.2, fill: true, backgroundColor: 'rgba(25, 135, 84, 0.1)' }]
+            datasets: [{ label: 'Performance Trend', data: dataPoints.map(d => d.score), borderColor: CHART.brand, tension: 0.2, fill: true, backgroundColor: CHART.brandFill }]
         },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } },
     });

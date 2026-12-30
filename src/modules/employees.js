@@ -3,6 +3,7 @@
 // (Superadmin only for add/edit/delete)
 // ==================================================
 
+import { CHART } from '../lib/palette.js';
 import { state, isAdmin } from '../lib/store.js';
 import { getManagerAssessment } from '../lib/employee-records.js';
 import { escapeHTML, escapeInlineArg, getInputValue, getDepartment, safeCSV, debugError } from '../lib/utils.js';
@@ -898,7 +899,7 @@ async function renderManpowerAnalytics() {
                     datasets: [{
                         label: 'Headcount',
                         data: [totalPlanned, totalApproved, totalFilled],
-                        backgroundColor: ['#0d6efd', '#198754', '#20c997'],
+                        backgroundColor: [CHART.brand, CHART.info, CHART.ok],
                         borderRadius: 4,
                     }],
                 },
@@ -938,7 +939,7 @@ async function renderManpowerAnalytics() {
                 datasets: [{
                     label: 'Avg Days',
                     data: stageAverages,
-                    backgroundColor: stageAverages.map(a => a >= 7 ? '#dc3545' : '#0d6efd'),
+                    backgroundColor: stageAverages.map(a => a >= 7 ? CHART.danger : CHART.brand),
                     borderRadius: 4,
                 }],
             },
@@ -1467,7 +1468,7 @@ export function renderRecruitmentBoard() {
         const col = document.createElement('div');
         col.className = 'col';
         col.innerHTML = `
-            <div class="border rounded-4 h-100 p-3" style="background: rgba(248,250,252,0.8); min-height: 260px;">
+            <div class="border rounded-4 h-100 p-3" style="background: var(--canvas); min-height: 260px;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
                         <div class="small text-uppercase fw-bold text-muted">${escapeHTML(prettyStage)}</div>

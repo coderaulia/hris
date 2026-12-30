@@ -2,6 +2,7 @@
 // DASHBOARD MODULE — Assessment & KPI Summary
 // ==================================================
 
+import { CHART } from '../../lib/palette.js';
 import { state } from '../../lib/store.js';
 import { getChartCtor } from '../../lib/chartLoader.js';
 import { renderKpiSummary } from './kpiSummary.js';
@@ -116,7 +117,7 @@ async function renderAssessmentSummary() {
             type: 'doughnut',
             data: {
                 labels: ['High (>80%)', 'Mid (60-79%)', 'Low (<60%)'],
-                datasets: [{ data: [cHigh, cMid, cLow], backgroundColor: ['#198754', '#0d6efd', '#dc3545'], borderWidth: 0 }],
+                datasets: [{ data: [cHigh, cMid, cLow], backgroundColor: [CHART.ok, CHART.brand, CHART.danger], borderWidth: 0 }],
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10 } } } },
         });
@@ -133,8 +134,8 @@ async function renderAssessmentSummary() {
             data: {
                 labels: deptLabels,
                 datasets: [
-                    { label: 'Done', data: deptLabels.map(d => deptMap[d].completed), backgroundColor: '#198754' },
-                    { label: 'Pending', data: deptLabels.map(d => deptMap[d].pending), backgroundColor: '#e9ecef', borderWidth: 1, borderColor: '#ced4da' },
+                    { label: 'Done', data: deptLabels.map(d => deptMap[d].completed), backgroundColor: CHART.ok },
+                    { label: 'Pending', data: deptLabels.map(d => deptMap[d].pending), backgroundColor: CHART.track, borderWidth: 1, borderColor: CHART.muted },
                 ],
             },
             options: {
@@ -154,7 +155,7 @@ async function renderAssessmentSummary() {
             type: 'bar',
             data: {
                 labels: deptLabels,
-                datasets: [{ label: 'Avg Score', data: deptLabels.map(d => { const i = deptMap[d]; return i.completed > 0 ? Math.round(i.sumScore / i.completed) : 0; }), backgroundColor: '#0d6efd', borderRadius: 4 }],
+                datasets: [{ label: 'Avg Score', data: deptLabels.map(d => { const i = deptMap[d]; return i.completed > 0 ? Math.round(i.sumScore / i.completed) : 0; }), backgroundColor: CHART.brand, borderRadius: 4 }],
             },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } },
         });
