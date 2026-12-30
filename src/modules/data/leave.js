@@ -280,6 +280,10 @@ async function submitLeaveRequest({ leaveTypeId, startDate, endDate, halfDay = f
         }
     }
 
+    if (leaveType?.requires_attachment && !attachmentFile) {
+        throw new Error(`Attach a document for ${leaveType.name_id}.`);
+    }
+
     const requestId = generateUuid();
     const row = {
         id: requestId,

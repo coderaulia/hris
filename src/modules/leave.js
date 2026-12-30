@@ -5,6 +5,7 @@
 // ==================================================
 
 import { emptyRow, errorRow, skeletonBlock } from '../lib/ui.js';
+import { formatDate } from '../lib/format.js';
 import { leaveAdminHtml, bindLeaveAdmin, loadLeaveAdmin } from './leaveAdmin.js';
 import { validateFields } from '../lib/fieldErrors.js';
 import { state } from '../lib/store.js';
@@ -45,12 +46,6 @@ function employeeName(employeeId) {
     return state.db?.[employeeId]?.name || employeeId || '-';
 }
 
-function fmtDate(val) {
-    if (!val) return '-';
-    const d = new Date(val);
-    return isNaN(d) ? String(val).slice(0, 10) : d.toISOString().slice(0, 10);
-}
-
 // Day counts can be fractional (half days); "1.0" from the database shows as 1.
 function fmtDays(val) {
     const n = Number(val);
@@ -76,20 +71,25 @@ function balanceCardsHtml(balances, leaveTypes) {
     return `<div class="row g-2 mb-3">
         ${leaveTypes.map(lt => {
             const bal = (balances || []).find(b => b.leave_type_id === lt.id);
-            const total    = bal ? bal.total_entitled : (lt.default_quota_days ?? '∞');
-            const used     = bal ? bal.used_days : 0;
-            const remaining = bal ? bal.remaining_days : (lt.default_quota_days ?? '∞');
-            const pct = (bal && lt.default_quota_days) ? Math.round((used / (bal.total_entitled || 1)) * 100) : 0;
+            const used = bal ? bal.used_days : 0;
+            const noLimit = lt.default_quota_days === null && !Number(bal?.total_entitled);
+            const total = bal ? bal.total_entitled : lt.default_quota_days;
+            const remaining = bal ? bal.remaining_days : lt.default_quota_days;
+            const pct = !noLimit && bal ? Math.round((used / (bal.total_entitled || 1)) * 100) : 0;
+            const figure = noLimit
+                ? `<span class="fs-5 fw-bold">No limit</span>
+                        <div class="text-muted small mb-1">${escapeHTML(fmtDays(used))} used</div>`
+                : `<div class="d-flex justify-content-between align-items-baseline">
+                            <span class="fs-5 fw-bold">${escapeHTML(fmtDays(remaining))}</span>
+                            <span class="text-muted small">/ ${escapeHTML(fmtDays(total))}</span>
+                        </div>
+                        <div class="text-muted small mb-1">remaining</div>`;
             return `<div class="col-6 col-md-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body py-2 px-3">
                         <div class="small fw-bold text-truncate mb-1">${escapeHTML(lt.name_id)}</div>
-                        <div class="d-flex justify-content-between align-items-baseline">
-                            <span class="fs-5 fw-bold">${escapeHTML(fmtDays(remaining))}</span>
-                            <span class="text-muted small">/ ${escapeHTML(fmtDays(total))}</span>
-                        </div>
-                        <div class="text-muted small mb-1">remaining</div>
-                        ${lt.default_quota_days ? `<div class="progress" style="height:4px"><div class="progress-bar bg-primary" style="width:${pct}%"></div></div>` : ''}
+                        ${figure}
+                        ${noLimit ? '' : `<div class="progress" style="height:4px"><div class="progress-bar bg-primary" style="width:${pct}%"></div></div>`}
                     </div>
                 </div>
             </div>`;
@@ -101,7 +101,7 @@ function balanceCardsHtml(balances, leaveTypes) {
 
 function requestFormHtml(leaveTypes) {
     const typeOptions = (leaveTypes || [])
-        .map(lt => `<option value="${escapeHTML(lt.id)}" data-quota="${lt.default_quota_days ?? ''}">${escapeHTML(lt.name_id)}</option>`)
+        .map(lt => `<option value="${escapeHTML(lt.id)}" data-quota="${lt.default_quota_days ?? ''}" data-attachment="${lt.requires_attachment ? 'required' : ''}">${escapeHTML(lt.name_id)}</option>`)
         .join('');
     return `
     <div class="card shadow-sm border-0 mb-3" id="leave-form-card">
@@ -140,7 +140,7 @@ function requestFormHtml(leaveTypes) {
                         <textarea class="form-control form-control-sm" id="leave-reason" rows="2" maxlength="500" placeholder="Optional reason…"></textarea>
                     </div>
                     <div class="col-12 col-md-4">
-                        <label class="form-label small fw-semibold">Attachment <span class="text-muted">(optional)</span></label>
+                        <label class="form-label small fw-semibold" for="leave-attachment">Attachment <span class="text-muted" id="leave-attachment-need">(optional)</span></label>
                         <input type="file" class="form-control form-control-sm" id="leave-attachment" accept="image/jpeg,image/png,application/pdf">
                         <div class="form-text">JPG, PNG, or PDF · max 5 MB</div>
                     </div>
@@ -314,8 +314,8 @@ function renderMyTable() {
         const hasAttachment = Boolean(r.attachment_storage_path);
         return `<tr>
             <td>${escapeHTML(typeName)}</td>
-            <td>${escapeHTML(fmtDate(r.start_date))}</td>
-            <td>${escapeHTML(fmtDate(r.end_date))}</td>
+            <td>${escapeHTML(formatDate(r.start_date))}</td>
+            <td>${escapeHTML(formatDate(r.end_date))}</td>
             <td class="text-center">${escapeHTML(fmtDays(r.days_count))}</td>
             <td class="text-center">${statusBadge(r.status)}</td>
             <td class="small text-truncate" style="max-width:180px;" title="${escapeHTML(r.reason || '')}">${escapeHTML(r.reason || '-')}</td>
@@ -346,8 +346,8 @@ function renderPendingTable() {
         return `<tr>
             <td>${escapeHTML(employeeName(r.employee_id))}</td>
             <td>${escapeHTML(typeName)}</td>
-            <td>${escapeHTML(fmtDate(r.start_date))}</td>
-            <td>${escapeHTML(fmtDate(r.end_date))}</td>
+            <td>${escapeHTML(formatDate(r.start_date))}</td>
+            <td>${escapeHTML(formatDate(r.end_date))}</td>
             <td class="text-center">${escapeHTML(fmtDays(r.days_count))}</td>
             <td class="small text-truncate" style="max-width:140px;" title="${escapeHTML(r.reason || '')}">${escapeHTML(r.reason || '-')}</td>
             <td class="text-end d-flex gap-1 justify-content-end">
@@ -378,12 +378,12 @@ function renderLogTable() {
         return `<tr>
             <td>${escapeHTML(employeeName(r.employee_id))}</td>
             <td>${escapeHTML(typeName)}</td>
-            <td>${escapeHTML(fmtDate(r.start_date))}</td>
-            <td>${escapeHTML(fmtDate(r.end_date))}</td>
+            <td>${escapeHTML(formatDate(r.start_date))}</td>
+            <td>${escapeHTML(formatDate(r.end_date))}</td>
             <td class="text-center">${escapeHTML(fmtDays(r.days_count))}</td>
             <td class="text-center">${statusBadge(r.status)}</td>
             <td class="small">${escapeHTML(r.approver_id ? employeeName(r.approver_id) : '-')}</td>
-            <td class="small">${escapeHTML(fmtDate(r.decided_at))}</td>
+            <td class="small">${escapeHTML(formatDate(r.decided_at))}</td>
             <td class="text-end">${hasAtt ? `<button class="btn btn-sm btn-link p-0 leave-att-btn" data-path="${escapeHTML(r.attachment_storage_path)}">View</button>` : '-'}</td>
         </tr>`;
     }).join('');
@@ -440,9 +440,18 @@ export async function renderLeaveView() {
 
     bindHandlers(container);
     updateDaysPreview();
+    updateAttachmentNeed();
 }
 
 // --- Handlers ---
+
+const needsAttachment = () =>
+    document.getElementById('leave-type-select')?.selectedOptions[0]?.dataset.attachment === 'required';
+
+function updateAttachmentNeed() {
+    const note = document.getElementById('leave-attachment-need');
+    if (note) note.textContent = needsAttachment() ? '(required)' : '(optional)';
+}
 
 function updateDaysPreview() {
     const start = document.getElementById('leave-start-date')?.value;
@@ -495,6 +504,7 @@ function bindHandlers(container) {
 
     // Days preview update
     container.addEventListener('change', event => {
+        if (event.target.id === 'leave-type-select') updateAttachmentNeed();
         if (event.target.closest('#leave-holiday-year')) {
             holidayYear = Number(event.target.value) || holidayYear;
             renderHolidays();
@@ -676,6 +686,7 @@ function bindHandlers(container) {
             ['#leave-end-date', !endDate, 'Choose the last day of leave.'],
             ['#leave-end-date', endDate < startDate, 'The end date is before the start date.'],
             ['#leave-end-date', halfDay && startDate !== endDate, 'A half day starts and ends on the same date.'],
+            ['#leave-attachment', needsAttachment() && !attachmentFile, 'This leave type needs a document, such as a doctor\'s note.'],
             ['#leave-attachment', attachmentFile && attachmentFile.size > 5 * 1024 * 1024, 'This file is over 5 MB. Choose a smaller one.'],
         ]);
         if (!valid) return;
@@ -688,6 +699,7 @@ function bindHandlers(container) {
             );
             form.reset();
             updateDaysPreview();
+            updateAttachmentNeed();
             const year = new Date().getFullYear();
             await fetchMyBalances(year);
             const leaveTypes = state.leaveTypes || [];
@@ -712,14 +724,14 @@ async function exportLeaveLog() {
         employee_id:   r.employee_id,
         employee_name: employeeName(r.employee_id),
         leave_type:    r.leave_types?.name_id || r.leave_type_id,
-        start_date:    fmtDate(r.start_date),
-        end_date:      fmtDate(r.end_date),
+        start_date:    formatDate(r.start_date),
+        end_date:      formatDate(r.end_date),
         days_count:    r.days_count === null || r.days_count === undefined ? '' : Number(r.days_count),
         half_day:      r.half_day ? 'Yes' : 'No',
         status:        r.status || '',
         reason:        r.reason || '',
         approver:      r.approver_id ? employeeName(r.approver_id) : '',
-        decided_at:    fmtDate(r.decided_at),
+        decided_at:    formatDate(r.decided_at),
         decision_note: r.decision_note || '',
     }));
     try {
