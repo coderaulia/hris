@@ -190,6 +190,7 @@ export function renderProbationPipView() {
 
     const attendanceBtn = document.getElementById('probation-attendance-btn');
     if (attendanceBtn) attendanceBtn.classList.toggle('d-none', !canManageAttendance());
+    document.querySelectorAll('[data-probation-manage]').forEach(el => el.classList.toggle('d-none', !isManager() && !isAdmin()));
 
     const probationRows = getScopedProbationReviews()
         .slice()
