@@ -10,13 +10,12 @@ archived document to signers with status `pending | signed | declined`. HR/super
 manage signers from the HR Documents archive (the `bi-pen` action on each archive row). Signers reach
 their queue at **Records → My Signatures**, preview the source PDF, upload a signature image (PNG/JPEG
 to the private `document-signatures` bucket), and sign or decline with a reason. Signer dispatch is
-wired through the `document_signature_requests` action in `approval-notifications`. Capture is
-upload-only for now (no drawn/typed signature).
+wired through the `document_signature_requests` action in `approval-notifications`. Signers can
+draw, type, or upload a signature.
 
 **Remaining:**
 - Laravel parity: the Laravel adapter currently returns graceful stubs; signature tables, controller
   routes, and `EmployeeScopeService` wiring are still needed for Laravel mode.
-- Optional drawn/typed signature capture in addition to image upload.
 - Full UI E2E coverage of the sign/decline flow (adapter-routing coverage exists in
   `tests/signature.spec.js`).
 - Production notification QA for signer dispatch once provider secrets are live.

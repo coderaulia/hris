@@ -1,9 +1,18 @@
 # Commit Logs
 
-Last updated: 2026-12-26
+Last updated: 2026-12-30
 Current baseline on `main`: active working branch
 
 This file is a lean session log. Update it at the end of a work session or when the user asks, not after every commit.
+
+## 2026-12-30
+
+Ran blocks A to F of `docs/next-plan.md`: CI and access-rule fixes, dependency and dead-code
+cleanup, UI foundation, finished half-built features, built the promised ones, one navigation with a
+phone layout, and a screen-by-screen pass as every role. Removed dark mode.
+
+Verification: build, hardening, and Playwright passed locally. Not tested on real Supabase or
+Cloudflare. Not pushed.
 
 ## 2026-12-26
 

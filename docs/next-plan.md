@@ -215,4 +215,6 @@ These need your decision or an account first:
 
 ## Blocked
 
-_Nothing yet._
+No item was skipped for a missing decision. Open for you to decide:
+
+- A manager can still delete a KPI definition while HR approval is required. Block or allow?

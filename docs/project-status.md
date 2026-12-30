@@ -1,14 +1,14 @@
 # Project Status
 
-Last updated: 2026-12-26
+Last updated: 2026-12-30
 
 This is the current project recap for handoff and planning. Use `docs/README.md` as the docs map,
 `docs/missing-features.md` for confirmed gaps, and `docs/code-audit.md` for audit fix order.
 
 ## Current Shape
 
-- Frontend: Vite SPA using vanilla JS modules, Tailwind-enhanced custom UI, Bootstrap utilities,
-  and a sidebar-driven app shell with role-aware navigation.
+- Frontend: Vite SPA using vanilla JS modules and Bootstrap 5 with design tokens
+  (`src/styles/tokens.css`), light theme only. Sidebar on desktop, bottom bar on phones.
 - Backends: the app can run against either Supabase or the Laravel/Lumen API through
   `src/lib/backend.js`.
 - Supabase: Auth, Postgres, RLS, Storage, and Edge Functions remain the primary deployed backend
@@ -77,39 +77,22 @@ Production notification delivery still depends on real provider secrets and live
 
 ## Verification Baseline
 
-Most recent recorded checks:
+2026-12-30, local Postgres with stubbed Supabase services:
 
-- `npm run build`: passed on 2026-08-22. Note: `excel-vendor` is now 936.78 KB and exceeds the
-  500 KB Vite warning threshold; `pdf-vendor` remains below it at 370.72 KB.
-- `npm run qa:hardening`: passed on 2026-08-22 with 12 forward migrations and 12 rollback
-  migrations scanned (74 RLS policies across 28 tables; 31 frontend tables grant-checked).
-- `npx playwright test tests/backend-adapter.spec.js`: passed on 2026-05-08, including Laravel HR
-  document archive upload/download adapter coverage.
-- Laravel PHP feature tests were added but have not been run locally because `php` and `composer`
-  were unavailable on PATH in this shell.
-- `rtk` is available in this shell and should prefix local verification commands per repo
-  instructions.
+- `npm run build`, `npm run qa:hardening`, and the Playwright suite pass.
+- No screen scrolls sideways at 390px for superadmin, HR, director, manager, or employee.
+- Not run against a real Supabase or Cloudflare project.
 
 ## Open Gaps
 
-- Migrations `20261226` to `20261230` have only run on a local Postgres. Apply them to a staging
-  Supabase project first.
-- With HR approval required, a manager can still write an already approved KPI target or
-  definition straight through the API.
-- Backend feature-test breadth is still thin for manpower workflows, KPI approval state machines,
-  KPI weight saves, PIP action transitions, validation failures, delete/orphan edge cases, and
-  settings bulk update atomicity.
-- Playwright workflow coverage is still missing for employee CRUD, training records, manpower
-  approvals/pipeline management, payroll import, real archive workspace download, and role
-  guardrails.
-- E-signature request-to-sign is implemented in Supabase mode (request, signer inbox, upload-only
-  capture, status, signer dispatch). Laravel parity, optional drawn/typed capture, and full UI E2E
-  coverage remain.
-- Production notification provider secrets and live outbound notification QA are still pending.
-- Payroll import needs production-like QA with real employee IDs, payslip PDF verification, and
-  Supabase/Laravel idempotency checks.
-- Rollback companions should be dry-run newest-first against a disposable database before relying
-  on them for production recovery.
+- Migrations `20261226` to `20270105` have only run on a local Postgres. Apply them to a staging
+  Supabase project first, together with the matching app build.
+- Rollback scripts for `20261231` to `20270105` are written but have not been run.
+- With HR approval required, a manager can still delete a KPI definition.
+- Email delivery needs a provider key and a deploy of `approval-notifications`.
+- Laravel parity is missing for attendance, leave, signatures, and People Operations.
+- Payroll import needs QA with production-like data.
+- Late arrival uses 08:00 plus 15 minutes until HR marks a default shift.
 
 ## Recent Milestones
 
@@ -130,3 +113,6 @@ Most recent recorded checks:
   `npm run qa:hardening`, `tests/signature.spec.js`, and `tests/backend-adapter.spec.js` pass.
 - 2026-12-26: Added the People Operations modules (approvals, contracts, overtime, reviews,
   lifecycle), Cloudflare hosting support, an installable app, and a date-relative demo seed.
+- 2026-12-30: UI rebuild (tokens, grouped navigation, phone layout, employee home, side panels) and
+  the promised items: attendance corrections and late flag, required leave attachments, document
+  template history, drawn and typed signatures, payroll preview, default shift.

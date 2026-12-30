@@ -26,9 +26,10 @@ Keep your Talenta/Gadjian for payroll. We do the governance they do badly.
 - Probation and PIP workflows
 - HR Documents for offer letters, contracts, payslips, warnings, terminations, templates, payroll
   import, and generated-document archive
-- Live Attendance (in development): mobile-web clock in/out with GPS geolocation and selfie capture
-- Leave Management (in development): annual, special, permission, and sick leave requests with
-  per-type balances and approval chains
+- Live Attendance: clock in/out with GPS and selfie, work-site geofence, corrections, late flag
+- Leave Management: annual, special, permission, and sick leave with balances and approvals
+- People Operations: approvals inbox, contracts, overtime and shifts, performance reviews,
+  onboarding and offboarding
 - Settings, branding, organisation config, and admin activity log
 
 ## Quick Start
@@ -46,9 +47,8 @@ For full setup instructions, database configuration, and deployment guides, see 
 
 | Status | Feature |
 |--------|---------|
-| ✅ Live | KPI governance, assessment, probation/PIP, HR documents, audit log, data export |
-| 🔨 In Progress | Manpower planning, recruitment pipeline |
-| 🚀 Coming Soon | Live attendance (photo + GPS) |
+| ✅ Built | KPI, assessment, probation/PIP, HR documents, manpower and recruitment, attendance, leave, approvals, contracts, overtime, reviews, onboarding, audit log, export |
+| ⏳ Not yet | Email and WhatsApp delivery, multi-company, Laravel parity for the newer modules |
 | 🎯 Custom | Your specific HR workflows — built on request |
 
 ---

@@ -228,7 +228,7 @@ migration on the target Supabase project and add `attendance` to `VITE_ENABLED_M
 
 ---
 
-## Phase 8 — Leave Management (Cuti & Izin) 🏖️ — PLANNED
+## Phase 8 — Leave Management (Cuti & Izin) 🏖️ — BUILT
 
 **Why:** Pairs with attendance to make the self-service surface complete and is the second commodity feature buyers expect. Indonesian leave types (cuti tahunan, cuti spesial, izin, sakit) with balance tracking and an approval chain reuse the approval/notification machinery already built for KPI/probation/PIP.
 
@@ -310,7 +310,7 @@ migration on the target Supabase project and add `attendance` to `VITE_ENABLED_M
 | 5 — Backup story | Documentation | ✅ Done | IT sign-off |
 | 6 — Case study | Writing / sales | ⏳ Pending | First paid customer |
 | 7 — Live Attendance | Frontend + schema + storage | ✅ Supabase code complete (needs migration run + module flag) | Daily active adoption / mobile entry |
-| 8 — Leave Management | Frontend + schema + approvals | 📋 Planned | Self-service completeness |
+| 8 — Leave Management | Frontend + schema + approvals | ✅ Built | Self-service completeness |
 
 ---
 
@@ -329,13 +329,13 @@ That is the sellable product. Everything else is later.
 
 ## Product Roadmap
 
-### 🔨 On Progress (In Development)
+### ✅ Built
 
 | Feature | Description |
 |---|---|
 | **Live Attendance** | Picture and GPS-location based attendance capture from mobile web. Employees clock in/out with selfie + geolocation proof. See Phase 7. |
 | **Leave Management** | Cuti tahunan, cuti spesial, izin, and sakit requests with per-type balances and an approval chain. See Phase 8. |
-| **Manpower Planning** | Headcount planning, gap analysis, and approval workflow by department. Hidden via `VITE_ENABLED_MODULES` until complete. |
+| **Manpower Planning** | Headcount planning, gap analysis, and approval workflow by department. Toggled via `VITE_ENABLED_MODULES`. |
 | **Recruitment Board** | Candidate pipeline tracking from approved headcount through hiring stages to onboarding. |
 
 ### 🎯 Custom Features Upon Request

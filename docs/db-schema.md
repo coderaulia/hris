@@ -77,7 +77,7 @@ Current optional aggregate views not yet created: `manpower_funnel_summary`, `ma
 
 `hr_document_archive` is created by `migrations/20260507_hr_document_archive.sql`. Key columns: `id`, `employee_id`, `document_type`, `filename`, `storage_path`, `generated_by`, `generated_at`, `metadata` (JSONB), and `created_at`. PDFs are stored in the private `hr-document-archive` Supabase Storage bucket in Supabase mode and the Laravel private local disk under `hr-document-archive/{archive_id}/...` in Laravel mode.
 
-`document_signature_requests` is created by `migrations/20260614_document_signatures.sql` (Supabase only; Laravel adapter returns graceful stubs). Key columns: `id`, `archive_id` (FK → `hr_document_archive`, `ON DELETE CASCADE`), `signer_employee_id`, `signer_role` (`employee|manager|hr`), `status` (`pending|signed|declined`), `signature_type` (`uploaded`), `signature_storage_path`, denormalized `document_filename`/`document_type`/`employee_name`/`archive_storage_path` (so signers see context without HR-only archive access), `signed_at`, `decline_reason`, `created_by`, timestamps. RLS: HR/superadmin manage all; a signer may read and act on their own row only while `pending`. Uploaded signature images live in the private `document-signatures` bucket under `{signer_employee_id}/{request_id}.png`. The `can_read_signature_archive_object(name)` SECURITY DEFINER helper plus a storage policy let a signer read only the specific archived PDF they were asked to sign.
+`document_signature_requests` is created by `migrations/20260614_document_signatures.sql` (Supabase only; Laravel adapter returns graceful stubs). Key columns: `id`, `archive_id` (FK → `hr_document_archive`, `ON DELETE CASCADE`), `signer_employee_id`, `signer_role` (`employee|manager|hr`), `status` (`pending|signed|declined`), `signature_type` (`uploaded|drawn|typed`), `signature_storage_path`, denormalized `document_filename`/`document_type`/`employee_name`/`archive_storage_path` (so signers see context without HR-only archive access), `signed_at`, `decline_reason`, `created_by`, timestamps. RLS: HR/superadmin manage all; a signer may read and act on their own row only while `pending`. Uploaded signature images live in the private `document-signatures` bucket under `{signer_employee_id}/{request_id}.png`. The `can_read_signature_archive_object(name)` SECURITY DEFINER helper plus a storage policy let a signer read only the specific archived PDF they were asked to sign.
 
 ## Live Attendance Tables
 
@@ -111,6 +111,17 @@ Supabase only; the Laravel adapter returns graceful stubs.
 | `review_assignments`, `review_answers` | A reviewer reads only their own rows. Everyone else uses `get_review_results()`, which hides peer and report feedback while the cycle is open or below `min_responses` |
 
 `leave_requests.days_count` and the `leave_balances` day columns are `NUMERIC(5,1)`; a half day is `0.5`.
+
+## Added 20261231 to 20270105
+
+| Migration | Change |
+|---|---|
+| `20261231_kpi_approval_guard` | Triggers on KPI definitions, versions, targets, and `employees` keep a manager from applying or editing approved KPI values when HR approval is required |
+| `20270101_attendance_corrections` | `attendance_records.correction_reason`, `corrected_at`; `attendance_corrections` history table; `correct_attendance()` |
+| `20270102_leave_attachment_required` | Trigger rejects a leave request without the attachment its type requires |
+| `20270103_document_template_history` | `hr_document_template_history`, filled by a trigger on each template change |
+| `20270104_signature_methods` | `signature_type` is `uploaded`, `drawn`, or `typed` |
+| `20270105_default_shift` | `work_shifts.is_default`, at most one |
 
 ## Schema Safety Rules
 
