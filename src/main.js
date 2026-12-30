@@ -517,7 +517,6 @@ window.__app = {
 
 	// Navigation
 	switchTab,
-	toggleTheme,
 	toggleDashboardView,
 	toggleEmployeesView,
 	updateReportFilters,
@@ -1200,20 +1199,6 @@ async function toggleRecordsView(viewId, btn) {
 	await RECORDS_FEATURE_VIEWS[nextViewId]?.();
 }
 
-// ---- Theme Toggle ----
-function toggleTheme() {
-	const current = document.documentElement.getAttribute("data-bs-theme");
-	const next = current === "dark" ? "light" : "dark";
-	document.documentElement.setAttribute("data-bs-theme", next);
-	localStorage.setItem("appTheme", next);
-	const btn = document.getElementById("theme-toggle");
-	if (btn)
-		btn.innerHTML =
-			next === "dark"
-				? '<i class="bi bi-sun"></i>'
-				: '<i class="bi bi-moon-stars"></i>';
-}
-
 // ---- Login ----
 async function attemptLogin() {
 	const email = document.getElementById("login-user").value.trim();
@@ -1421,16 +1406,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 	initMonitoring();
 	initPwa();
-
-	// Restore Theme
-	const savedTheme = localStorage.getItem("appTheme") || "light";
-	document.documentElement.setAttribute("data-bs-theme", savedTheme);
-	const themeBtn = document.getElementById("theme-toggle");
-	if (themeBtn)
-		themeBtn.innerHTML =
-			savedTheme === "dark"
-				? '<i class="bi bi-sun"></i>'
-				: '<i class="bi bi-moon-stars"></i>';
 
 	// Load branding before login screen is used.
 	await fetchSettings();
