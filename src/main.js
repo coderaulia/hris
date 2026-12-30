@@ -59,6 +59,7 @@ import {
 	getNavigationItem,
 } from "./config/module-navigation.js";
 import * as notify from "./lib/notify.js";
+import { initNavigation, renderBottomNav, syncView } from "./modules/appNav.js";
 import { initMonitoring } from "./lib/monitoring.js";
 import { initPwa } from "./lib/pwa.js";
 
@@ -480,13 +481,6 @@ function applyModuleSurfaceVisibility() {
 			element.classList.toggle("d-none", !isModuleSurfaceEnabled(element));
 		});
 
-	const recordsPills = document.getElementById("recordsPills");
-	if (recordsPills) {
-		const visibleButtons = Array.from(
-			recordsPills.querySelectorAll("[data-target]"),
-		).filter((button) => !button.classList.contains("d-none"));
-		recordsPills.classList.toggle("d-none", visibleButtons.length <= 1);
-	}
 }
 
 function isViewAvailable(viewId) {
@@ -752,23 +746,6 @@ async function switchTab(tabId, options = {}) {
 	applyModuleSurfaceVisibility();
 	renderReportFilterOptions();
 
-	const tabMapping = {
-		"tab-dashboard": "nav-dashboard",
-		"tab-employees": "nav-employees",
-		"tab-assessment": "nav-assessment",
-		"tab-records": "nav-records",
-		"tab-documents": "nav-documents",
-		"tab-settings": "nav-settings",
-	};
-
-	const navId = tabMapping[tabId];
-	if (navId) {
-		const navEl = document.getElementById(navId);
-		if (navEl) navEl.classList.add("active");
-	}
-
-	syncSidebarActiveState(tabId);
-
 	// Trigger renders
 	if (tabId === "tab-dashboard") {
 		await renderDashboard();
@@ -776,12 +753,12 @@ async function switchTab(tabId, options = {}) {
 	}
 	if (tabId === "tab-records") {
 		const recordsView = options.recordsView || getActiveRecordsViewId();
-		const btn =
-			options.recordsButton ||
-			document.querySelector(`#recordsPills [data-target="${recordsView}"]`);
-		await toggleRecordsView(recordsView, btn);
+		await toggleRecordsView(recordsView);
 	}
-	if (tabId === "tab-assessment") await renderPendingList();
+	if (tabId === "tab-assessment") {
+		await renderPendingList();
+		syncView();
+	}
 	if (tabId === "tab-employees") {
 		await renderEmployeeManager();
 		if (isModuleEnabled("manpower")) await renderManpowerPlanning();
@@ -794,6 +771,7 @@ async function switchTab(tabId, options = {}) {
 	}
 	if (tabId === "tab-documents") {
 		await renderDocumentsWorkspace();
+		syncView();
 	}
 }
 
@@ -835,7 +813,6 @@ function renderSidebarNavigation() {
                             <span class="sidebar-link-title">${escapeHTML(child.label)}</span>
                             <span class="sidebar-link-copy">${escapeHTML(child.description || "")}</span>
                         </span>
-                        ${child.badge ? `<span class="sidebar-link-badge">${escapeHTML(child.badge)}</span>` : ""}
                     </button>
                 `,
 							)
@@ -850,34 +827,17 @@ function renderSidebarNavigation() {
 async function handleSidebarItemClick(itemId) {
 	const target = getNavigationItem(itemId);
 	if (!target) return;
-	await switchTab(target.tabId, { ...(target.tabOptions || {}) });
-	setContentHeader(target);
-	syncSidebarActiveState(target.tabId, itemId);
+	// Close first: the view may take a while to load.
 	closeSidebarMobile();
+	await switchTab(target.tabId, { ...(target.tabOptions || {}) });
 }
 
-function setContentHeader(item) {
-	const titleEl = document.getElementById("content-title");
-	const copyEl = document.getElementById("content-description");
-	if (titleEl && item?.contentTitle) titleEl.innerText = item.contentTitle;
-	if (copyEl && item?.contentDescription)
-		copyEl.innerText = item.contentDescription;
-}
-
-function syncSidebarActiveState(activeTabId, activeItemId = null) {
-	const items = Array.from(document.querySelectorAll(".sidebar-link"));
-	items.forEach((item) => item.classList.remove("active"));
-
-	const target = activeItemId
-		? document.getElementById(activeItemId)
-		: items.find((item) => item.dataset.tab === activeTabId);
-
-	if (target) {
-		target.classList.add("active");
-		const panel = target.closest(".sidebar-group-items");
-		const buttonId = panel?.dataset.groupPanel;
-		if (buttonId) expandSidebarGroup(buttonId);
-	}
+function highlightSidebarItem(item) {
+	document.querySelectorAll(".sidebar-link").forEach((link) => {
+		link.classList.toggle("active", link.id === item.id);
+	});
+	const panel = document.getElementById(item.id)?.closest(".sidebar-group-items");
+	if (panel?.dataset.groupPanel) expandSidebarGroup(panel.dataset.groupPanel);
 }
 
 function toggleSidebarGroup(groupId) {
@@ -899,10 +859,10 @@ function expandSidebarGroup(groupId) {
 	panel.classList.remove("hidden");
 }
 
-function toggleSidebarMobile() {
+function toggleSidebarMobile(open) {
 	document
 		.querySelector(".app-shell")
-		?.classList.toggle("sidebar-mobile-open");
+		?.classList.toggle("sidebar-mobile-open", open);
 }
 
 function closeSidebarMobile() {
@@ -1128,6 +1088,7 @@ async function toggleSettingsView(viewId, btn) {
 	const target = document.getElementById(nextViewId);
 	if (target) target.classList.remove("hidden");
 	if (btn) btn.classList.add("active");
+	syncView();
 	// Trigger KPI render when switching to KPI panel
 	if (nextViewId === "set-kpi") await renderKpiManager();
 	if (nextViewId === "set-competencies") await renderAdminList();
@@ -1148,6 +1109,7 @@ function toggleDashboardView(viewId, btn) {
 	const target = document.getElementById(nextViewId);
 	if (target) target.classList.remove("hidden");
 	if (btn && btn.dataset.target === nextViewId) btn.classList.add("active");
+	syncView();
 }
 
 function toggleEmployeesView(viewId) {
@@ -1170,10 +1132,11 @@ function toggleEmployeesView(viewId) {
 	);
 	const target = document.getElementById(nextViewId);
 	if (target) target.classList.remove("hidden");
+	syncView();
 }
 
 // ---- Sub-View Toggle (Records) ----
-async function toggleRecordsView(viewId, btn) {
+async function toggleRecordsView(viewId) {
 	const viewIds = RECORDS_VIEW_IDS;
 	const nextViewId = resolveAccessibleView(
 		viewIds,
@@ -1184,12 +1147,9 @@ async function toggleRecordsView(viewId, btn) {
 		const el = document.getElementById(id);
 		if (el) el.classList.add("hidden");
 	});
-	document
-		.querySelectorAll("#recordsPills .nav-link")
-		.forEach((el) => el.classList.remove("active"));
 	const target = document.getElementById(nextViewId);
 	if (target) target.classList.remove("hidden");
-	if (btn && btn.dataset.target === nextViewId) btn.classList.add("active");
+	syncView();
 	if (nextViewId === "records-assessment") await renderRecordsTable();
 	if (nextViewId === "records-kpi") await renderKpiHistory();
 	if (nextViewId === "records-probation") await renderProbationPipView();
@@ -1291,45 +1251,11 @@ async function showApp() {
 	const role = currentUser.role;
 
 	renderSidebarNavigation();
+	renderBottomNav();
 	if (isModuleEnabled("approvals")) {
 		initNotificationBell().catch((err) => debugError("[approvals] bell init failed:", err));
 	}
 	applyModuleSurfaceVisibility();
-
-	// Hide all nav items first
-	document
-		.querySelectorAll(".nav-item[data-role]")
-		.forEach((el) => el.classList.add("hidden"));
-
-	// Role-based navigation
-	const navConfig = {
-		superadmin: [
-			"nav-dashboard",
-			"nav-employees",
-			"nav-documents",
-			"nav-assessment",
-			"nav-records",
-			"nav-settings",
-		],
-		manager: [
-			"nav-dashboard",
-			"nav-assessment",
-			"nav-records",
-			"nav-settings",
-		],
-		hr: ["nav-dashboard", "nav-documents", "nav-records", "nav-settings"],
-		director: ["nav-dashboard", "nav-assessment", "nav-records"],
-		employee: ["nav-records"],
-	};
-
-	const allowedNavs = navConfig[role] || navConfig.employee;
-
-	allowedNavs.forEach((navId) => {
-		const navItem = document.getElementById(navId);
-		if (navItem && navItem.closest(".nav-item")) {
-			navItem.closest(".nav-item").classList.remove("hidden");
-		}
-	});
 
 	// Update user display
 	const nameEl = document.getElementById("user-display-name");
@@ -1356,13 +1282,6 @@ async function showApp() {
 						: role === "director"
 							? "bg-info text-dark"
 							: "bg-secondary");
-	}
-
-	const defaultNavItem = getAllowedNavigationGroups(role)
-		.flatMap((group) => group.children)
-		.find(Boolean);
-	if (defaultNavItem) {
-		setContentHeader(defaultNavItem);
 	}
 
 	renderReportFilterOptions();
@@ -1395,6 +1314,11 @@ subscribe("data:employees", () => {
 
 // ---- Initialize ----
 document.addEventListener("DOMContentLoaded", async function () {
+	initNavigation({
+		open: handleSidebarItemClick,
+		onHighlight: highlightSidebarItem,
+		toggleMore: toggleSidebarMobile,
+	});
 	const envValidation = getSupabaseEnvValidation();
 	if (!envValidation.ok) {
 		renderBootErrorScreen(

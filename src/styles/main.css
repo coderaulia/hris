@@ -156,31 +156,6 @@ body {
   margin-bottom: 12px;
 }
 
-/* ---- DASHBOARD PILLS ---- */
-
-/* ---- RECORDS PILLS ---- */
-.records-pills .nav-link {
-  border-radius: 50px;
-  padding: 8px 20px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  border: 2px solid var(--line);
-  margin-right: 8px;
-  transition: var(--transition-ui);
-}
-
-.records-pills .nav-link.active {
-  border-color: var(--brand) !important;
-  background: var(--brand) !important;
-  color: white !important;
-  box-shadow: none;
-}
-
-.records-pills .nav-link:not(.active):hover {
-  border-color: var(--brand-line);
-  color: var(--brand);
-}
-
 /* ---- DEPARTMENT KPI CARDS ---- */
 .dept-kpi-card:hover {
   box-shadow: var(--shadow-2) !important;
@@ -503,14 +478,6 @@ body {
 }
 
 .sidebar-kicker,
-.topbar-kicker {
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--ink-3);
-}
-
 .sidebar-user-card,
 .topbar-card {
   border: 1px solid var(--line);
@@ -643,15 +610,6 @@ body {
   color: var(--ink-3);
 }
 
-.sidebar-link-badge {
-  border-radius: 999px;
-  padding: 4px 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--ink-3);
-  background: var(--canvas);
-}
-
 .sidebar-utility-panel {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -659,8 +617,7 @@ body {
   margin-top: auto;
 }
 
-.sidebar-utility-btn,
-.sidebar-mobile-toggle {
+.sidebar-utility-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -677,8 +634,7 @@ body {
   transition: var(--transition-ui);
 }
 
-.sidebar-utility-btn:hover,
-.sidebar-mobile-toggle:hover {
+.sidebar-utility-btn:hover {
   color: var(--brand-strong);
   border-color: var(--brand-line);
 }
@@ -686,10 +642,6 @@ body {
 .topbar-card {
   padding: 22px 24px;
   margin-bottom: 18px;
-}
-
-.main-menu-toggle {
-  display: none;
 }
 
 .topbar-head {
@@ -917,10 +869,6 @@ body {
   .employee-directory-actions {
     min-width: 100%;
     width: 100%;
-  }
-
-  .main-menu-toggle {
-    display: inline-flex;
   }}
 
 .documents-preview-wrap {
@@ -1472,4 +1420,67 @@ table, .table, .stat-card, .employee-stat-card, .side-panel input[type="number"]
   border-radius: var(--radius);
   background: #fff;
   touch-action: none;
+}
+
+/* ---- PHONE NAVIGATION ---- */
+.bottom-nav,
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  :root {
+    --bottom-nav-h: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    inset: auto 0 0 0;
+    height: var(--bottom-nav-h);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 1040;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+
+  .bottom-nav button {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+  }
+
+  .bottom-nav i {
+    font-size: 1.25rem;
+  }
+
+  .bottom-nav button.active {
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .app-main {
+    padding-bottom: calc(var(--bottom-nav-h) + var(--space-3));
+  }
+
+  .app-sidebar {
+    bottom: var(--bottom-nav-h);
+  }
+
+  .app-shell.sidebar-mobile-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0 0 var(--bottom-nav-h) 0;
+    z-index: 1045;
+    border: 0;
+    background: rgb(15 23 42 / 0.35);
+  }
 }
