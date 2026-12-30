@@ -149,6 +149,19 @@ async function saveHrDocumentTemplate(template = {}) {
         is_default: Boolean(template?.is_default),
     };
 
+    // A new template needs the next free version number for its type, and must
+    // not take over as the default from one that already exists.
+    if (!template?.id) {
+        const siblings = (state.hrDocumentTemplates || []).filter(item =>
+            item?.document_type === payload.document_type &&
+            (item?.locale || 'id-ID') === payload.locale &&
+            (item?.contract_type || null) === payload.contract_type);
+        if (siblings.length) {
+            payload.version_no = Math.max(...siblings.map(item => Number(item.version_no) || 1)) + 1;
+            payload.is_default = false;
+        }
+    }
+
     try {
         const { data, error } = await backend.documents.saveTemplate(payload);
         if (error) throw error;
