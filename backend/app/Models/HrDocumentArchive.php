@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class HrDocumentArchive extends Model
 {
+    protected $table = 'hr_document_archive';
+
     public $incrementing = false;
     protected $keyType = 'string';
     public $timestamps = false;

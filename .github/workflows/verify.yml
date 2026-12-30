@@ -55,5 +55,8 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Prepare environment
+        run: cp .env.example .env && php artisan key:generate
+
       - name: Run test suite
-        run: composer ci
+        run: composer test
