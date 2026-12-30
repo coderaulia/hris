@@ -1284,3 +1284,108 @@ body,
   border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--brand-soft);
 }
+
+/* ---- SIDE PANEL ---- */
+.side-panel-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1050; /* below SweetAlert, so confirms show on top */
+}
+
+.side-panel-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 33, 31, 0.45);
+  animation: panel-fade var(--dur) var(--ease);
+}
+
+.side-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 720px);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  animation: panel-slide var(--dur) var(--ease);
+}
+
+.side-panel:focus {
+  outline: none;
+}
+
+.side-panel-head,
+.side-panel-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.side-panel-head {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.side-panel-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.side-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+}
+
+.side-panel-foot {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+
+.side-panel-error {
+  flex: 1 1 100%;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.side-panel-error:empty {
+  display: none;
+}
+
+@keyframes panel-slide {
+  from { transform: translateX(24px); opacity: 0; }
+}
+
+@keyframes panel-fade {
+  from { opacity: 0; }
+}
+
+.probation-month {
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.probation-month legend {
+  float: none;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-md, 1rem);
+  font-weight: 800;
+}
+
+.probation-month legend span {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.side-panel input[readonly] {
+  background: var(--canvas);
+  border-color: transparent;
+}

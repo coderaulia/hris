@@ -2,6 +2,7 @@
 // AUTH MODULE — Supabase Authentication
 // ==================================================
 
+import { closeSidePanels } from '../lib/sidePanel.js';
 import { supabase } from '../lib/supabase.js';
 import { backend } from '../lib/backend.js';
 import { normalizeAuthCallback } from '../lib/edge/auth.js';
@@ -185,6 +186,7 @@ export async function signIn(email, password) {
 }
 
 export async function signOut() {
+    closeSidePanels();
     await backend.auth.signOut();
     state.currentUser = null;
     sessionStorage.removeItem('hr_user');

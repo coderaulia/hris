@@ -22,14 +22,8 @@ test("probation and PIP flow covers create, extend, and close states", async ({
 	await expect(probationRows.first()).toBeVisible();
 	await probationRows.first().locator(".btn-outline-primary").click();
 
-	// Wait for probation review modal to appear
-	await page.waitForSelector(".swal2-popup", {
-		state: "visible",
-		timeout: 10000,
-	});
-	await expect(page.locator(".swal2-popup")).toContainText(
-		"Probation Review Form",
-	);
+	const panel = page.getByRole("dialog", { name: "Probation review" });
+	await expect(panel).toBeVisible({ timeout: 10000 });
 	await page.locator("#pr-manage-1").fill("18");
 	await page.locator("#pr-qual-1").fill("Regression review note for month 1.");
 	await page.locator("#pr-decision").selectOption("extend");
@@ -38,7 +32,7 @@ test("probation and PIP flow covers create, extend, and close states", async ({
 		.fill(
 			"Probation extended for another review cycle during regression test.",
 		);
-	await page.locator(".swal2-confirm").click();
+	await panel.getByRole("button", { name: "Save review" }).click();
 
 	await expectSuccessToast(page, /Probation review updated/i);
 	await expect(page.locator("#probation-reviews-body")).toContainText(

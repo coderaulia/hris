@@ -5,7 +5,8 @@
 import { state, isAdmin, isManager } from '../../lib/store.js';
 import { downloadEdgeExportFile, requestProbationExport } from '../../lib/edge/exports.js';
 import { requestPipNotification, requestProbationNotification } from '../../lib/edge/notifications.js';
-import { getSwal } from '../../lib/swal.js';
+import { openSidePanel } from '../../lib/sidePanel.js';
+import { validateFields } from '../../lib/fieldErrors.js';
 import { debugError, escapeHTML, escapeInlineArg } from '../../lib/utils.js';
 import {
     buildProbationDraft,
@@ -396,119 +397,88 @@ export async function reviewProbation(reviewId) {
     const totalMax = Number(rules.total_weight || 100);
     const managingRubric = rules.managing_rubric || {};
 
-    const htmlRows = rows.map(row => `
-        <tr>
-            <td class="small">
-                <div class="fw-bold">Month ${row.month_no}</div>
-                <div class="text-muted">${escapeHTML(row.period_start)} to ${escapeHTML(row.period_end)}</div>
-            </td>
-            <td><input id="pr-work-${row.month_no}" class="form-control form-control-sm text-end" value="${toFixedScore(row.work_performance_score, 2)}" readonly></td>
-            <td><input id="pr-manage-${row.month_no}" class="form-control form-control-sm text-end" type="number" min="0" max="${managingWeightLabel}" step="0.1" value="${toFixedScore(row.managing_task_score, 2)}" placeholder="0-${managingWeightLabel}" title="Manager input (0-${managingWeightLabel}). Suggested rubric: Responsibility 0-${formatScoreLabel(managingRubric.responsibility_max)}, Innovation 0-${formatScoreLabel(managingRubric.innovation_max)}, Communication 0-${formatScoreLabel(managingRubric.communication_max)}."></td>
-            <td><input id="pr-att-${row.month_no}" class="form-control form-control-sm text-end" value="${toFixedScore(row.attitude_score, 2)}" readonly></td>
-            <td><input id="pr-ded-${row.month_no}" class="form-control form-control-sm text-end" value="${toFixedScore(row.attendance_deduction, 2)}" readonly></td>
-            <td><textarea id="pr-qual-${row.month_no}" class="form-control form-control-sm" rows="2" placeholder="Qualitative summary: achievements, behavior, and quality of execution">${escapeHTML(row.manager_qualitative_text || '')}</textarea></td>
-            <td><input id="pr-total-${row.month_no}" class="form-control form-control-sm text-end" value="${toFixedScore(row.monthly_total, 2)}" readonly></td>
-        </tr>
+    const field = (row, key, label, value, extra = 'readonly') => `
+        <div class="col-6 col-sm">
+            <label class="form-label small mb-1" for="pr-${key}-${row.month_no}">${label}</label>
+            <input id="pr-${key}-${row.month_no}" class="form-control form-control-sm text-end" value="${value}" ${extra}>
+        </div>`;
+    const rubric = `Responsibility 0-${formatScoreLabel(managingRubric.responsibility_max)}, Innovation 0-${formatScoreLabel(managingRubric.innovation_max)}, Communication 0-${formatScoreLabel(managingRubric.communication_max)}`;
+    const monthBlocks = rows.map(row => `
+        <fieldset class="probation-month">
+            <legend>Month ${row.month_no} <span>${escapeHTML(row.period_start)} to ${escapeHTML(row.period_end)}</span></legend>
+            <div class="row g-2">
+                ${field(row, 'work', `Work (${workWeightLabel})`, toFixedScore(row.work_performance_score, 2))}
+                ${field(row, 'manage', `Managing (${managingWeightLabel})`, toFixedScore(row.managing_task_score, 2), `type="number" min="0" max="${managingWeightLabel}" step="0.1"`)}
+                ${field(row, 'att', `Attitude (${attitudeWeightLabel})`, toFixedScore(row.attitude_score, 2))}
+                ${field(row, 'ded', 'Deduction', toFixedScore(row.attendance_deduction, 2))}
+                ${field(row, 'total', 'Total', toFixedScore(row.monthly_total, 2))}
+            </div>
+            <label class="form-label small mb-1 mt-2" for="pr-qual-${row.month_no}">Notes for the month</label>
+            <textarea id="pr-qual-${row.month_no}" class="form-control form-control-sm" rows="2" placeholder="Achievements, behaviour and quality of work">${escapeHTML(row.manager_qualitative_text || '')}</textarea>
+        </fieldset>
     `).join('');
 
-        const Swal = await getSwal();
-        const modalResult = await Swal.fire({
-        title: 'Probation Review Form',
-        width: 1450,
-        heightAuto: false,
-        showCancelButton: true,
-        confirmButtonText: 'Save Review',
-        cancelButtonText: 'Cancel',
-        focusConfirm: false,
-        html: `
-            <div class="text-start small">
-                <div class="mb-2"><strong>Employee:</strong> ${escapeHTML(state.db[review.employee_id]?.name || review.employee_id)}</div>
-                <div class="mb-2"><strong>Window:</strong> ${escapeHTML(seeded.review_period_start || '-')} to ${escapeHTML(seeded.review_period_end || '-')}</div>
-                <div class="alert alert-light border py-2 px-3 mb-3">
-                    <div class="fw-bold mb-1">Manager Scoring Hints</div>
-                    <div class="small mb-1"><strong>Work (${workWeightLabel}):</strong> auto-generated from KPI records in each probation window (read-only).</div>
-                    <div class="small mb-1"><strong>Managing (${managingWeightLabel}):</strong> manager input. Suggested rubric: Responsibility 0-${formatScoreLabel(managingRubric.responsibility_max)}, Innovation 0-${formatScoreLabel(managingRubric.innovation_max)}, Communication 0-${formatScoreLabel(managingRubric.communication_max)}.</div>
-                    <div class="small mb-1"><strong>Attitude (${attitudeWeightLabel}):</strong> auto-calculated from attendance deductions (read-only).</div>
-                    <div class="small mb-1"><strong>Qualitative Score (summary):</strong> average of monthly (Managing + Attitude).</div>
-                    <div class="small"><strong>Pass Rule:</strong> decision <strong>Pass</strong> requires final score >= ${toFixedScore(passThreshold, 1)} (max ${totalWeightLabel}).</div>
-                </div>
-                <div class="table-responsive border rounded mb-3" style="max-height:380px; overflow:auto;">
-                    <table class="table table-sm align-middle mb-0" style="table-layout:fixed; min-width:1280px;">
-                        <thead class="table-light sticky-top">
-                            <tr>
-                                <th style="width:190px;">Month</th>
-                                <th style="width:115px;">Work<br><span class="text-muted">(${workWeightLabel})</span></th>
-                                <th style="width:115px;">Managing<br><span class="text-muted">(${managingWeightLabel})</span></th>
-                                <th style="width:115px;">Attitude<br><span class="text-muted">(${attitudeWeightLabel})</span></th>
-                                <th style="width:115px;">Deduction</th>
-                                <th style="width:520px;">Qualitative Text</th>
-                                <th style="width:115px;">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>${htmlRows}</tbody>
-                    </table>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label fw-bold mb-1">Decision</label>
-                    <select id="pr-decision" class="form-select form-select-sm">
-                        <option value="pending" ${String(review.decision || 'pending') === 'pending' ? 'selected' : ''}>Pending</option>
-                        <option value="pass" ${String(review.decision || '') === 'pass' ? 'selected' : ''}>Pass</option>
-                        <option value="extend" ${String(review.decision || '') === 'extend' ? 'selected' : ''}>Extend</option>
-                        <option value="fail" ${String(review.decision || '') === 'fail' ? 'selected' : ''}>Fail</option>
-                    </select>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label fw-bold mb-1">Overall Performance Report (Manager)</label>
-                    <textarea id="pr-summary" class="form-control form-control-sm" rows="3" placeholder="Write overall qualitative recap for probation result, strengths, weaknesses, and salary adjustment recommendation">${escapeHTML(review.manager_notes || '')}</textarea>
-                </div>
-                ${canManageAttendance() ? '<div class="text-muted small">Tip: use Attendance Entry button to update attitude score deductions.</div>' : ''}
-            </div>
-        `,
-        preConfirm: () => {
-            const collectedRows = [];
-            for (const row of rows) {
-                const manage = Number(document.getElementById(`pr-manage-${row.month_no}`)?.value);
-                const qual = (document.getElementById(`pr-qual-${row.month_no}`)?.value || '').trim();
-                if (!Number.isFinite(manage) || manage < 0 || manage > managingMax) {
-                    Swal.showValidationMessage(`Managing Task score for Month ${row.month_no} must be between 0 and ${formatScoreLabel(managingMax)}.`);
-                    return false;
-                }
-                collectedRows.push({
+        const selected = value => String(review.decision || 'pending') === value ? 'selected' : '';
+        const html = `
+            <p class="mb-1"><strong>${escapeHTML(state.db[review.employee_id]?.name || review.employee_id)}</strong></p>
+            <p class="text-muted small">${escapeHTML(seeded.review_period_start || '-')} to ${escapeHTML(seeded.review_period_end || '-')}</p>
+            <details class="small mb-3">
+                <summary>How the score works</summary>
+                <ul class="mt-2 mb-0">
+                    <li>Work (${workWeightLabel}) comes from KPI records in each month.</li>
+                    <li>Managing (${managingWeightLabel}) is yours to enter. Suggested split: ${rubric}.</li>
+                    <li>Attitude (${attitudeWeightLabel}) comes from attendance deductions${canManageAttendance() ? '. Add an attendance entry to change it' : ''}.</li>
+                    <li>Pass needs a final score of at least ${toFixedScore(passThreshold, 1)} out of ${totalWeightLabel}.</li>
+                </ul>
+            </details>
+            ${monthBlocks}
+            <label class="form-label fw-bold mb-1" for="pr-decision">Decision</label>
+            <select id="pr-decision" class="form-select mb-3">
+                <option value="pending" ${selected('pending')}>Pending</option>
+                <option value="pass" ${selected('pass')}>Pass</option>
+                <option value="extend" ${selected('extend')}>Extend</option>
+                <option value="fail" ${selected('fail')}>Fail</option>
+            </select>
+            <label class="form-label fw-bold mb-1" for="pr-summary">Overall report</label>
+            <textarea id="pr-summary" class="form-control" rows="4" placeholder="Result, strengths, weaknesses and any salary recommendation">${escapeHTML(review.manager_notes || '')}</textarea>
+        `;
+
+        let refreshed = null;
+        let decision = 'pending';
+        const saved = await openSidePanel({
+            title: 'Probation review',
+            html,
+            saveLabel: 'Save review',
+            onSave: async (body, showError) => {
+                const read = id => body.querySelector(`#${id}`)?.value ?? '';
+                const outOfRange = rows.map(row => {
+                    const value = Number(read(`pr-manage-${row.month_no}`));
+                    return [`#pr-manage-${row.month_no}`, !Number.isFinite(value) || value < 0 || value > managingMax,
+                        `Enter 0 to ${formatScoreLabel(managingMax)}.`];
+                });
+                if (!validateFields(body, outOfRange)) return false;
+
+                const collectedRows = rows.map(row => ({
                     ...row,
                     probation_review_id: review.id,
-                    managing_task_score: Math.max(0, Math.min(managingMax, manage)),
-                    manager_qualitative_text: qual,
-                });
-            }
+                    managing_task_score: Number(read(`pr-manage-${row.month_no}`)),
+                    manager_qualitative_text: read(`pr-qual-${row.month_no}`).trim(),
+                }));
+                decision = read('pr-decision').trim() || 'pending';
 
-            const decision = (document.getElementById('pr-decision')?.value || 'pending').trim();
-            const summary = (document.getElementById('pr-summary')?.value || '').trim();
+                const totals = collectedRows.map(item => Math.max(0, Math.min(totalMax,
+                    Number(item.work_performance_score || 0) + Number(item.managing_task_score || 0) + Number(item.attitude_score || 0))));
+                const projected = totals.length ? totals.reduce((sum, score) => sum + score, 0) / totals.length : 0;
+                if (decision === 'pass' && projected < passThreshold) {
+                    showError(`Pass needs a final score of at least ${toFixedScore(passThreshold, 1)}. This review comes to ${toFixedScore(projected, 2)}.`);
+                    return false;
+                }
 
-            const projectedTotals = collectedRows.map(item => {
-                const work = Number(item.work_performance_score || 0);
-                const manageScore = Number(item.managing_task_score || 0);
-                const attitude = Number(item.attitude_score || 0);
-                return Math.max(0, Math.min(totalMax, work + manageScore + attitude));
-            });
-            const projectedFinal = projectedTotals.length
-                ? projectedTotals.reduce((sum, score) => sum + score, 0) / projectedTotals.length
-                : 0;
-
-            if (decision === 'pass' && projectedFinal < passThreshold) {
-                Swal.showValidationMessage(`Pass requires final score >= ${toFixedScore(passThreshold, 1)}. Current projected final: ${toFixedScore(projectedFinal, 2)}.`);
-                return false;
-            }
-
-            return { collectedRows, decision, summary };
-        },
-    });
-    if (!modalResult.isConfirmed || !modalResult.value) return;
-
-    const updatedRows = modalResult.value.collectedRows;
-    const decision = modalResult.value.decision;
-    const summary = modalResult.value.summary;
-
-    const refreshed = await recomputeProbationReview(review, updatedRows, decision, summary);
+                refreshed = await recomputeProbationReview(review, collectedRows, decision, read('pr-summary').trim());
+                return true;
+            },
+        });
+        if (!saved || !refreshed) return;
 
     await logActivity({
         action: 'probation.review.update',
