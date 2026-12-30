@@ -83,3 +83,12 @@ test('a list that fails to load says so and can be retried', async ({ page }) =>
     await log.getByRole('button', { name: 'Try again' }).click();
     await expect(log).not.toContainText('Could not load');
 });
+
+test('HR is only offered the settings pages it can use', async ({ page }) => {
+    await loginAs(page, 'hr');
+    const sidebar = page.locator('#sidebar-nav, .sidebar').first();
+    await expect(sidebar).toContainText('Audit Log');
+    await expect(sidebar).not.toContainText('Branding & Layout');
+    await expect(sidebar).not.toContainText('Users & Roles');
+    await expect(sidebar).not.toContainText('Organization Map');
+});
