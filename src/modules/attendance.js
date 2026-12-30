@@ -150,7 +150,7 @@ function clockCardHtml() {
     return `
         <div class="card shadow-sm border-0 mb-3">
             <div class="card-header bg-white border-bottom py-2 d-flex justify-content-between align-items-center">
-                <h6 class="m-0 fw-bold"><i class="bi bi-camera me-1"></i>Live Attendance</h6>
+                <h6 class="m-0 fw-bold"><i class="bi bi-camera me-1"></i>Clock in or out</h6>
                 <button type="button" id="att-refresh" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
             </div>
             <div class="card-body">
@@ -237,7 +237,7 @@ function geofenceBadge(within) {
 
 function eventBadge(type) {
     return type === 'clock_out'
-        ? '<span class="badge bg-danger">Clock Out</span>'
+        ? '<span class="badge bg-secondary">Clock Out</span>'
         : '<span class="badge bg-success">Clock In</span>';
 }
 
