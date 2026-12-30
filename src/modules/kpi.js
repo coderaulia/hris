@@ -1098,7 +1098,8 @@ export function copyKpiDef(id) {
 export async function removeKpiDef(id) {
     if (!canEditKpiSettings()) { await notify.error('Access Denied'); return; }
     if (!(await requireRecentAuth('deleting KPI definition'))) return;
-    if (!(await notify.confirm('Delete this KPI definition?', { confirmButtonText: 'Delete' }))) return;
+    const definitionName = state.kpiConfig.find(k => k.id === id)?.name || 'this KPI';
+    if (!(await notify.confirm('Its recorded results and targets are deleted with it. This cannot be undone.', { title: `Delete the KPI "${definitionName}"?`, confirmButtonText: 'Delete KPI' }))) return;
     try {
         const kpi = state.kpiConfig.find(k => k.id === id);
         if (state.currentUser?.role === 'manager') {
@@ -1130,7 +1131,7 @@ export async function removeKpiRecord(id) {
     const record = state.kpiRecords.find(r => r.id === id);
     if (!record) { await notify.error('Record not found.'); return; }
     if (!canManageKpiRecordForEmployee(record.employee_id)) { await notify.error('Access Denied'); return; }
-    if (!(await notify.confirm('Delete this KPI record?', { confirmButtonText: 'Delete' }))) return;
+    if (!(await notify.confirm(`The ${record.period || ''} result for ${state.db[record.employee_id]?.name || record.employee_id} is removed. This cannot be undone.`, { title: 'Delete this KPI result?', confirmButtonText: 'Delete result' }))) return;
     try {
         await notify.withLoading(async () => {
             await deleteKpiRecord(id);
@@ -1355,8 +1356,8 @@ export async function importKpiJSON(input) {
             `).join('');
 
             const proceed = await notify.confirm('', {
-                title: 'Confirm KPI Import',
-                confirmButtonText: 'Import Now',
+                title: `Import ${normalized.length} KPIs?`,
+                confirmButtonText: 'Import',
                 html: `
                     <div class="text-start small">
                         <div class="mb-2"><strong>Total KPI rows:</strong> ${normalized.length}</div>
@@ -1475,8 +1476,8 @@ export async function importKpiCSV(input) {
             `).join('');
 
             const proceed = await notify.confirm('', {
-                title: 'Confirm KPI CSV Import',
-                confirmButtonText: 'Import Now',
+                title: `Import ${normalized.length} KPIs?`,
+                confirmButtonText: 'Import',
                 cancelButtonText: 'Cancel',
                 html: `
                     <div class="text-start small">

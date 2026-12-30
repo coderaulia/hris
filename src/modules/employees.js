@@ -3,6 +3,7 @@
 // (Superadmin only for add/edit/delete)
 // ==================================================
 
+import { validateFields } from '../lib/fieldErrors.js';
 import { CHART } from '../lib/palette.js';
 import { state, isAdmin } from '../lib/store.js';
 import { getManagerAssessment } from '../lib/employee-records.js';
@@ -1377,8 +1378,9 @@ export async function deleteRecruitmentCard(id) {
 
     const card = (state.recruitmentPipeline || []).find(row => row.id === id);
     if (!card) return;
-    const confirmed = await notify.confirm(`Delete recruitment card for ${card.candidate_name || card.request_code || id}?`, {
-        confirmButtonText: 'Delete',
+    const confirmed = await notify.confirm('The card leaves the board. This cannot be undone.', {
+        title: `Delete the card for ${card.candidate_name || card.request_code || 'this candidate'}?`,
+        confirmButtonText: 'Delete card',
     });
     if (!confirmed) return;
 
@@ -1650,14 +1652,13 @@ export async function saveHeadcountRequestData() {
     }
 
     const values = readHeadcountRequestForm();
-    if (!values.department || !values.position || !values.business_reason) {
-        await notify.warn('Department, position, and business reason are required.');
-        return;
-    }
-    if (values.requested_count <= 0) {
-        await notify.warn('Requested count must be greater than zero.');
-        return;
-    }
+    const valid = validateFields(document.getElementById('mp-tab-requests'), [
+        ['#mpr-department', !values.department, 'Choose a department.'],
+        ['#mpr-position', !values.position, 'Choose a position.'],
+        ['#mpr-requested-count', values.requested_count <= 0, 'Enter at least 1.'],
+        ['#mpr-business-reason', !values.business_reason, 'Say why the team needs this hire.'],
+    ]);
+    if (!valid) return;
 
     const existing = values.id
         ? (state.headcountRequests || []).find(row => row.id === values.id)
@@ -1767,8 +1768,9 @@ export async function cancelHeadcountRequest(id) {
         return;
     }
 
-    const confirmed = await notify.confirm(`Cancel request ${request.request_code || id}?`, {
-        confirmButtonText: 'Cancel Request',
+    const confirmed = await notify.confirm('It is closed without a hiring decision.', {
+        title: `Cancel request ${request.request_code || ''}?`,
+        confirmButtonText: 'Cancel request',
     });
     if (!confirmed) return;
 
@@ -1888,8 +1890,8 @@ export async function deleteManpowerPlanData(id) {
     if (!plan) return;
 
     const confirmed = await notify.confirm(
-        `Delete manpower plan for ${plan.department} / ${plan.position} (${plan.period})?`,
-        { confirmButtonText: 'Delete' }
+        `The ${plan.period} hiring target is removed. This cannot be undone.`,
+        { title: `Delete the ${plan.department} / ${plan.position} plan?`, confirmButtonText: 'Delete plan' }
     );
     if (!confirmed) return;
 
@@ -1937,7 +1939,7 @@ export function resetEmployeeForm() {
 export async function deleteEmployeeData(id) {
     if (!isAdmin()) { await notify.error('Access Denied'); return; }
     if (!(await requireRecentAuth('deleting employee data'))) return;
-    if (await notify.confirm(`Delete ${state.db[id]?.name}? This removes all their data.`, { confirmButtonText: 'Delete' })) {
+    if (await notify.confirm('Their profile, KPI, assessment and training data are removed. This cannot be undone.', { title: `Delete ${state.db[id]?.name || id}?`, confirmButtonText: 'Delete employee' })) {
         const deleted = state.db[id];
         await notify.withLoading(async () => {
             await deleteEmpFromDB(id);
@@ -2117,8 +2119,8 @@ export async function importEmployeeCSV(input) {
             `).join('');
 
             const proceed = await notify.confirm('', {
-                title: 'Confirm Employee Import',
-                confirmButtonText: 'Import Now',
+                title: `Import ${ops.length} employee rows?`,
+                confirmButtonText: 'Import',
                 cancelButtonText: 'Cancel',
                 html: `
                     <div class="text-start small">

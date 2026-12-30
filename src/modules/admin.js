@@ -237,7 +237,7 @@ export async function savePositionConfig() {
 export async function deletePositionConfig(posName) {
     if (!canManagePosition(posName)) return;
     if (!(await requireRecentAuth('deleting competency configuration'))) return;
-    if (await notify.confirm(`Delete configuration for "${posName}"?`, { confirmButtonText: 'Delete' })) {
+    if (await notify.confirm('New assessments for this position have no questions until you add them again.', { title: `Delete competencies for ${posName}?`, confirmButtonText: 'Delete' })) {
         await notify.withLoading(async () => {
             await deleteConfig(posName);
         }, 'Deleting Configuration', `Removing competency config for ${posName}...`);
@@ -321,8 +321,8 @@ export async function importConfigJSON(input) {
             `).join('');
 
             const proceed = await notify.confirm('', {
-                title: 'Confirm Competency Import',
-                confirmButtonText: 'Import Now',
+                title: `Import ${normalized.length} positions?`,
+                confirmButtonText: 'Import',
                 html: `
                     <div class="text-start small">
                         <div class="mb-2"><strong>Total positions:</strong> ${normalized.length}</div>

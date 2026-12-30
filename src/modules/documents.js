@@ -1536,12 +1536,10 @@ function renderTemplateEditor() {
 		templateDeleteBtn.addEventListener("click", async () => {
 			if (!template.id || documentsDraft.templateDraftMode) return;
 			const confirmed = await notify.confirm(
-				`Delete template "${template.label}"? This cannot be undone.`,
+				"Documents already generated keep their content. This cannot be undone.",
 				{
-					title: "Delete Template",
-					confirmButtonText: "Delete",
-					cancelButtonText: "Cancel",
-					icon: "warning",
+					title: `Delete the template "${template.label}"?`,
+					confirmButtonText: "Delete template",
 				},
 			);
 			if (!confirmed) return;

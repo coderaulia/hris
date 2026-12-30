@@ -1,3 +1,4 @@
+import { validateFields } from '../../lib/fieldErrors.js';
 import { escapeHTML } from '../../lib/utils.js';
 import * as notify from '../../lib/notify.js';
 import {
@@ -134,7 +135,7 @@ export async function onRequestsClick(button, panel, refresh) {
         if (note === null) return;
         if (await act(() => decideOvertimeRequest(id, 'rejected', note), 'Overtime rejected.')) await refresh();
     } else if (ot === 'cancel') {
-        if (!await notify.confirm('Cancel this overtime request?')) return;
+        if (!await notify.confirm('Your approver will no longer see it.', { title: 'Cancel this overtime request?', confirmButtonText: 'Cancel request' })) return;
         if (await act(() => cancelOvertimeRequest(id), 'Request cancelled.')) await refresh();
     } else if (ot === 'correct') {
         showCorrection(panel, id);
@@ -146,6 +147,13 @@ export async function onRequestsClick(button, panel, refresh) {
 export async function onRequestsSubmit(form, panel, refresh) {
     if (form.id === 'ot-form') {
         const values = { ...formValues(panel), reason: panel.querySelector('#ot-reason').value };
+        const valid = validateFields(form, [
+            ['#ot-date', !values.workDate, 'Choose the date you worked.'],
+            ['#ot-start', !values.startTime, 'Enter the start time.'],
+            ['#ot-end', !values.endTime, 'Enter the end time.'],
+            ['#ot-reason', !values.reason.trim(), 'Say what the overtime was for.'],
+        ]);
+        if (!valid) return;
         const submit = form.querySelector('[type="submit"]');
         submit.disabled = true;
         if (await act(() => submitOvertimeRequest(values), 'Overtime request submitted.')) await refresh();

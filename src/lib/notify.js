@@ -1,8 +1,8 @@
-import { getSwal } from './swal.js';
+import { getSwal, dialogClasses } from './swal.js';
+import { friendlyMessage } from './errors.js';
 
 const defaults = {
     confirmButtonText: 'OK',
-    heightAuto: false,
     allowOutsideClick: true,
     allowEscapeKey: true,
 };
@@ -21,45 +21,78 @@ async function getToast() {
             showConfirmButton: false,
             timer: 2800,
             timerProgressBar: true,
-            heightAuto: false,
+            customClass: { popup: 'app-toast', confirmButton: 'btn btn-sm btn-outline-primary' },
         }));
     }
     return toastPromise;
 }
 
-export async function success(message, title = 'Success') {
+const GENERIC_TITLES = new Set(['Success', 'Information', 'Warning', 'Error']);
+
+async function showToast(icon, message, title, extra = {}) {
     const toast = await getToast();
-    toast.fire({ icon: 'success', title, text: message });
+    // A generic title adds nothing: the icon already says it.
+    const content = GENERIC_TITLES.has(title) ? { title: message } : { title, text: message };
+    return toast.fire({ icon, ...content, ...extra });
+}
+
+export async function success(message, title = 'Success') {
+    showToast('success', message, title);
     return true;
 }
 
 export async function info(message, title = 'Information') {
-    const toast = await getToast();
-    toast.fire({ icon: 'info', title, text: message });
+    showToast('info', message, title);
     return true;
 }
 
 export async function warn(message, title = 'Warning') {
-    const toast = await getToast();
-    toast.fire({ icon: 'warning', title, text: message });
+    showToast('warning', message, title, { timer: 4500 });
     return true;
 }
 
 export async function error(message, title = 'Error') {
-    const toast = await getToast();
-    toast.fire({ icon: 'error', title, text: message, timer: 4500 });
+    const plain = friendlyMessage(message);
+    if (plain !== String(message)) console.warn('[notify] error shown as plain text:', message);
+    showToast('error', plain, title, { timer: 5000 });
     return true;
 }
 
+/** A toast for a change that can be reversed. Only use it when undo really works. */
+export async function undo(message, onUndo) {
+    const toast = await getToast();
+    toast.fire({ icon: 'success', title: message, showConfirmButton: true, confirmButtonText: 'Undo', timer: 6000 })
+        .then(async result => {
+            if (!result.isConfirmed) return;
+            try {
+                await onUndo();
+            } catch (err) {
+                console.error('[notify] undo failed:', err);
+                error('Could not undo. Check the list and change it by hand.');
+            }
+        });
+    return true;
+}
+
+const DESTRUCTIVE = /^(delete|remove|cancel|end|decline|reject)/i;
+
+/**
+ * Ask before acting. `options.title` names the thing ("Delete Raka's training
+ * record?"), `message` says what happens, `confirmButtonText` is the verb.
+ */
 export async function confirm(message, options = {}) {
+    const verb = options.confirmButtonText || 'Continue';
+    const danger = options.danger ?? DESTRUCTIVE.test(verb);
     const result = await fire({
-        icon: options.icon || 'warning',
-        title: options.title || 'Please Confirm',
+        icon: options.icon || (danger ? 'warning' : 'question'),
+        title: options.title || 'Are you sure?',
         text: options.html ? undefined : message,
         html: options.html || undefined,
+        ...(options.width ? { width: options.width } : {}),
         showCancelButton: true,
-        confirmButtonText: options.confirmButtonText || 'Yes',
-        cancelButtonText: options.cancelButtonText || 'Cancel',
+        confirmButtonText: verb,
+        cancelButtonText: options.cancelButtonText || (/^cancel/i.test(verb) ? 'Keep it' : 'Cancel'),
+        customClass: dialogClasses({ danger }),
         reverseButtons: true,
         focusCancel: true,
     });
@@ -76,6 +109,8 @@ export async function input(options = {}) {
         inputPlaceholder: options.inputPlaceholder || '',
         inputLabel: options.inputLabel || '',
         inputAttributes: options.inputAttributes || {},
+        customClass: dialogClasses({ danger: Boolean(options.danger) }),
+        reverseButtons: true,
         showCancelButton: true,
         confirmButtonText: options.confirmButtonText || 'Save',
         cancelButtonText: options.cancelButtonText || 'Cancel',

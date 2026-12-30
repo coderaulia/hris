@@ -1223,3 +1223,64 @@ body,
     gap: 12px;
     font-size: 1rem;
   }}
+/* ---- DIALOGS AND TOASTS ---- */
+.app-dialog.swal2-popup {
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.app-dialog .swal2-title {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.app-dialog .swal2-html-container {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.app-dialog-actions {
+  gap: var(--space-2);
+}
+
+.app-toast.swal2-toast {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  font-family: inherit;
+}
+
+.app-toast.swal2-toast .swal2-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.swal2-icon.swal2-success {
+  border-color: var(--brand-line);
+  color: var(--ok);
+}
+
+.swal2-icon.swal2-warning {
+  border-color: color-mix(in srgb, var(--warn) 45%, #fff);
+  color: var(--warn);
+}
+
+.swal2-icon.swal2-question,
+.swal2-icon.swal2-info {
+  border-color: var(--brand-line);
+  color: var(--brand);
+}
+
+.swal2-timer-progress-bar {
+  background: var(--brand-line);
+}
+
+.swal2-input:focus,
+.swal2-textarea:focus,
+.swal2-select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}

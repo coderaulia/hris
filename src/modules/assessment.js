@@ -234,7 +234,7 @@ export async function startAssessment() {
 
     if (!state.currentSession.isEditing) {
         if (!isEmployee() && getManagerAssessment(rec).percentage > 0) {
-            if (!(await notify.confirm(`Warning: ${rec.name} has already been assessed. Overwrite?`, { confirmButtonText: 'Overwrite' }))) return;
+            if (!(await notify.confirm('They already have manager scores. Saving replaces them.', { title: `Replace ${rec.name}'s assessment?`, confirmButtonText: 'Replace' }))) return;
         }
 
         state.currentSession = {

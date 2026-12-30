@@ -4,10 +4,10 @@
 // Manager/HR: pending approvals + full log + export
 // ==================================================
 
+import { validateFields } from '../lib/fieldErrors.js';
 import { state } from '../lib/store.js';
 import { escapeHTML } from '../lib/utils.js';
 import * as notify from '../lib/notify.js';
-import { getSwal } from '../lib/swal.js';
 import { debugError } from './data/runtime.js';
 import { exportToExcel } from '../lib/exportUtils.js';
 import {
@@ -451,16 +451,14 @@ function updateDaysPreview() {
 async function doDecide(id, status) {
     let decisionNote = '';
     if (status === 'rejected') {
-        const Swal = await getSwal();
-        const { isConfirmed, value } = await Swal.fire({
-            title: 'Reject reason',
+        const value = await notify.input({
+            title: 'Reject this leave request?',
+            inputLabel: 'Reason (the employee sees it)',
             input: 'textarea',
-            inputPlaceholder: 'Reason for rejection…',
-            showCancelButton: true,
             confirmButtonText: 'Reject',
-            confirmButtonColor: '#dc3545',
+            danger: true,
         });
-        if (!isConfirmed) return;
+        if (value === null) return;
         decisionNote = value || '';
     }
 
@@ -533,7 +531,7 @@ function bindHandlers(container) {
         // Cancel own request
         const cancelBtn = event.target.closest('.leave-cancel-btn');
         if (cancelBtn) {
-            const ok = await notify.confirm('Cancel this leave request?');
+            const ok = await notify.confirm('Your approver will no longer see it.', { title: 'Cancel this leave request?', confirmButtonText: 'Cancel request' });
             if (!ok) return;
             try {
                 await cancelLeaveRequest(cancelBtn.dataset.id);
@@ -562,7 +560,7 @@ function bindHandlers(container) {
         const holidayDelete = event.target.closest('.leave-holiday-delete');
         if (holidayDelete) {
             const date = holidayDelete.dataset.date;
-            if (!await notify.confirm(`Delete the holiday on ${date}?`)) return;
+            if (!await notify.confirm('Leave on this date counts as a working day again.', { title: `Delete the holiday on ${date}?`, confirmButtonText: 'Delete holiday' })) return;
             try {
                 await deleteHoliday(date);
                 renderHolidays();
@@ -638,10 +636,15 @@ function bindHandlers(container) {
         const attachInput  = document.getElementById('leave-attachment');
         const attachmentFile = attachInput?.files?.[0] || null;
 
-        if (attachmentFile && attachmentFile.size > 5 * 1024 * 1024) {
-            await notify.error('Attachment must be under 5 MB.');
-            return;
-        }
+        const valid = validateFields(form, [
+            ['#leave-type-select', !leaveTypeId, 'Choose a leave type.'],
+            ['#leave-start-date', !startDate, 'Choose the first day of leave.'],
+            ['#leave-end-date', !endDate, 'Choose the last day of leave.'],
+            ['#leave-end-date', endDate < startDate, 'The end date is before the start date.'],
+            ['#leave-end-date', halfDay && startDate !== endDate, 'A half day starts and ends on the same date.'],
+            ['#leave-attachment', attachmentFile && attachmentFile.size > 5 * 1024 * 1024, 'This file is over 5 MB. Choose a smaller one.'],
+        ]);
+        if (!valid) return;
 
         try {
             await notify.withLoading(

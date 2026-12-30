@@ -1063,8 +1063,8 @@ export async function importOrgConfigJSON(input) {
             `).join('');
 
             const proceed = await notify.confirm('', {
-                title: 'Confirm Organization Import',
-                confirmButtonText: 'Import Now',
+                title: `Import ${deptRows.length} departments?`,
+                confirmButtonText: 'Import',
                 html: `
                     <div class="text-start small">
                         <div class="mb-2"><strong>Seniority levels:</strong> ${escapeHTML(normalized.levels || '(keep current)')}</div>

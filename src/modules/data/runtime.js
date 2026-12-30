@@ -256,13 +256,8 @@ async function execSupabase(label, queryFn, options = {}) {
 
             if (interactiveRetry) {
                 const retry = await notify.confirm(
-                    `${label} failed due to a network issue.\n${getErrMsg(error)}`,
-                    {
-                        title: 'Network Error',
-                        confirmButtonText: 'Retry',
-                        cancelButtonText: 'Cancel',
-                        icon: 'warning',
-                    }
+                    `"${label}" did not finish. Check your connection, then retry.`,
+                    { title: 'Connection problem', confirmButtonText: 'Retry' }
                 );
                 if (!retry) throw error;
             }

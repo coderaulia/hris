@@ -4,6 +4,7 @@
 // HR: all checklists, start wizard, templates, export.
 // ==================================================
 
+import { friendlyMessage } from '../lib/errors.js';
 import { state } from '../lib/store.js';
 import { escapeHTML, debugError } from '../lib/utils.js';
 import * as notify from '../lib/notify.js';
@@ -428,7 +429,7 @@ export async function renderLifecycleView() {
         paint();
     } catch (error) {
         debugError('[lifecycle] render:', error);
-        container.innerHTML = `<div class="alert alert-danger small">${esc(error.message)}</div>`;
+        container.innerHTML = `<div class="alert alert-danger small">${esc(friendlyMessage(error))}</div>`;
     }
 }
 
@@ -523,12 +524,12 @@ const actions = {
         if (person !== null) await run(() => data.reassignTask(id, person), 'Task reassigned.');
     },
     'cancel-process': async id => {
-        if (await notify.confirm('Cancel this checklist? Its tasks can no longer be completed.')) {
+        if (await notify.confirm('Its tasks can no longer be completed.', { title: 'Cancel this checklist?', confirmButtonText: 'Cancel checklist' })) {
             await run(() => data.cancelProcess(id), 'Checklist cancelled.');
         }
     },
     'delete-ttask': async id => {
-        if (await notify.confirm('Delete this template task?')) await run(() => data.deleteTemplateTask(id));
+        if (await notify.confirm('Checklists already started keep it.', { title: 'Delete this template task?', confirmButtonText: 'Delete task' })) await run(() => data.deleteTemplateTask(id));
     },
 };
 

@@ -264,10 +264,11 @@ async function decide(container, index, action) {
         const what = `${item.title} from ${item.requesterName}`;
         let reason = '';
         if (action === 'approve') {
-            if (!await notify.confirm(`Approve ${what}?`, { title: 'Approve request', confirmButtonText: 'Approve', icon: 'question' })) return;
+            if (!await notify.confirm(`Requested by ${item.requesterName}.`, { title: `Approve ${item.title}?`, confirmButtonText: 'Approve' })) return;
         } else {
             const value = await notify.input({
-                title: 'Reject request',
+                title: `Reject ${item.title}?`,
+                    danger: true,
                 text: what,
                 input: 'textarea',
                 inputPlaceholder: 'Reason for rejection',

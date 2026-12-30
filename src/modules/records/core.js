@@ -463,8 +463,9 @@ export function editTrainingItem(index) {
 }
 
 export async function deleteTrainingItem(index) {
-    if (!(await notify.confirm('Remove this item?', { confirmButtonText: 'Remove' }))) return;
     let rec = state.db[currentTrainingId];
+    const course = getTrainingRecords(rec)[index]?.course || 'this training';
+    if (!(await notify.confirm(`"${course}" leaves ${rec?.name || 'their'}'s training history.`, { title: 'Delete this training record?', confirmButtonText: 'Delete' }))) return;
     const trainingHistory = [...getTrainingRecords(rec)];
     trainingHistory.splice(index, 1);
     rec = setTrainingRecords(rec, trainingHistory);
@@ -528,7 +529,7 @@ export async function deleteRecordSafe(id) {
     if (!(await requireRecentAuth('deleting assessment record'))) return;
     const rec = state.db[id];
     if (!rec) return;
-    if (await notify.confirm(`Delete assessment results for ${rec.name}?`, { confirmButtonText: 'Delete' })) {
+    if (await notify.confirm('Manager scores, self scores and history are removed. This cannot be undone.', { title: `Delete ${rec.name}'s assessment?`, confirmButtonText: 'Delete assessment' })) {
         let nextRec = setManagerAssessment(rec, { percentage: 0, scores: [], sourceDate: '-', updatedAt: new Date().toISOString(), updatedBy: state.currentUser?.id || '' });
         nextRec = setAssessmentHistory(nextRec, []);
         nextRec = setSelfAssessment(nextRec, { percentage: 0, scores: [], sourceDate: '', updatedAt: '', updatedBy: '' });
@@ -554,7 +555,7 @@ export async function editRecordSafe(id) {
     if (isEmployee()) { await notify.error('Access Denied'); return; }
     const rec = state.db[id];
     if (!rec) return;
-    if (!(await notify.confirm(`Edit assessment for ${rec.name}?`, { confirmButtonText: 'Edit' }))) return;
+    if (!(await notify.confirm('Saving replaces the current scores.', { title: `Edit ${rec.name}'s assessment?`, confirmButtonText: 'Edit' }))) return;
 
     state.currentSession = JSON.parse(JSON.stringify(rec));
     state.currentSession.isEditing = true;

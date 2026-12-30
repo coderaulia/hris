@@ -150,12 +150,12 @@ async function exportCycle(cycleId) {
 }
 
 const CONFIRMATIONS = {
-    submit: 'Submit this review? You cannot edit it afterwards.',
-    open: 'Open this cycle? Questions and participants can no longer be changed, and reviewers are notified.',
-    close: 'Close this cycle? Reviewers can no longer submit.',
-    release: 'Release results to all participants? Final reviews can no longer be edited.',
-    'delete-cycle': 'Delete this draft cycle?',
-    'remove-participant': 'Remove this participant from the draft?',
+    submit: ['Submit this review?', 'You cannot edit it afterwards.', 'Submit'],
+    open: ['Open this cycle?', 'Questions and participants can no longer change, and reviewers are notified.', 'Open cycle'],
+    close: ['Close this cycle?', 'Reviewers can no longer submit.', 'Close cycle'],
+    release: ['Release results to everyone?', 'Final reviews can no longer be edited.', 'Release'],
+    'delete-cycle': ['Delete this draft cycle?', 'Its questions and participants go with it.', 'Delete cycle'],
+    'remove-participant': ['Remove this participant?', 'They leave this draft cycle.', 'Remove'],
 };
 
 // Returns the success message for actions that change data.
@@ -235,7 +235,10 @@ async function handleClick(event) {
             await exportCycle(id);
             return;
         }
-        if (CONFIRMATIONS[action] && !(await notify.confirm(CONFIRMATIONS[action]))) return;
+        if (CONFIRMATIONS[action]) {
+            const [title, message, confirmButtonText] = CONFIRMATIONS[action];
+            if (!(await notify.confirm(message, { title, confirmButtonText }))) return;
+        }
         target.disabled = true;
         const message = await runAction(action, id, target, container);
         // Saving a draft keeps the form as it is, so nothing typed is lost.
