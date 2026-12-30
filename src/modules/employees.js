@@ -3,11 +3,12 @@
 // (Superadmin only for add/edit/delete)
 // ==================================================
 
+import { formatDate } from '../lib/format.js';
 import { validateFields } from '../lib/fieldErrors.js';
 import { CHART } from '../lib/palette.js';
 import { state, isAdmin } from '../lib/store.js';
 import { getManagerAssessment } from '../lib/employee-records.js';
-import { escapeHTML, escapeInlineArg, getInputValue, getDepartment, safeCSV, debugError } from '../lib/utils.js';
+import { escapeHTML, escapeInlineArg, getInputValue, getDepartment, safeCSV, debugError, formatPeriod } from '../lib/utils.js';
 import {
     saveEmployee,
     deleteEmployee as deleteEmpFromDB,
@@ -405,7 +406,7 @@ export function renderEmployeeManager() {
           <div class="text-muted" style="font-size:10px;">${escapeHTML(rec.seniority)} &middot; ${escapeHTML(rec.department)}</div>
         </td>
         <td class="small">${escapeHTML(managerName)}</td>
-        <td class="small">${escapeHTML(rec.join_date || '-')}</td>
+        <td class="small">${escapeHTML(formatDate(rec.join_date))}</td>
         <td class="text-center">${statusBadge}</td>
         <td class="text-center">${accessBadge}</td>
         <td class="text-end">${actions}</td>
@@ -992,7 +993,7 @@ async function renderManpowerAnalytics() {
                 return `<tr>
                     <td class="ps-3"><span class="small fw-semibold">${escapeHTML(r.request_code||'-')}</span></td>
                     <td class="small">${escapeHTML(r.department||'-')} · ${escapeHTML(r.position||'-')}</td>
-                    <td class="small text-end pe-3 ${urgency}">${daysLeft}d left (${r.target_hire_date})</td>
+                    <td class="small text-end pe-3 ${urgency}">${daysLeft}d left (${formatDate(r.target_hire_date)})</td>
                 </tr>`;
             }).join('')}</tbody></table>`;
         }
@@ -1100,7 +1101,7 @@ export function renderManpowerPlanning() {
 
             tbody.innerHTML += `
                 <tr>
-                    <td class="ps-3 fw-semibold">${escapeHTML(plan.period || '-')}</td>
+                    <td class="ps-3 fw-semibold">${escapeHTML(formatPeriod(plan.period))}</td>
                     <td>${escapeHTML(plan.department || '-')}</td>
                     <td>${escapeHTML(plan.position || '-')}</td>
                     <td>${escapeHTML(plan.seniority || '-')}</td>
@@ -1170,7 +1171,7 @@ function populateHeadcountRequestFormOptions(selected = {}) {
         const plans = [{ id: '', label: 'Optional: link to manpower plan' }]
             .concat((state.manpowerPlans || []).map(plan => ({
                 id: plan.id,
-                label: `${plan.period} · ${plan.department} · ${plan.position}${plan.seniority ? ` · ${plan.seniority}` : ''}`,
+                label: `${formatPeriod(plan.period)} · ${plan.department} · ${plan.position}${plan.seniority ? ` · ${plan.seniority}` : ''}`,
             })));
         planSelect.innerHTML = plans
             .map(plan => `<option value="${escapeHTML(plan.id)}" ${selectedPlanId === plan.id ? 'selected' : ''}>${escapeHTML(plan.label)}</option>`)
@@ -1495,7 +1496,7 @@ export function renderRecruitmentBoard() {
                                 </div>
                                 <div class="small ${urgency.className} fw-semibold mb-2">${escapeHTML(urgency.label)}</div>
                                 <div class="small text-muted mb-1">Owner: ${escapeHTML(card.owner_name || card.owner_id || '-')}</div>
-                                <div class="small text-muted mb-1">Target hire: ${escapeHTML(card.target_hire_date || '-')}</div>
+                                <div class="small text-muted mb-1">Target hire: ${escapeHTML(formatDate(card.target_hire_date))}</div>
                                 <div class="small text-muted mb-2">Remaining openings: ${escapeHTML(String(remainingOpenings))}</div>
                                 ${card.notes ? `<div class="small text-muted mb-3">${escapeHTML(card.notes)}</div>` : ''}
                                 <div class="d-flex justify-content-between align-items-center gap-2">
@@ -1575,7 +1576,7 @@ export function renderHeadcountRequests() {
         const ownerLabel = request.requested_by_name || request.requested_by || '-';
         const targetHire = request.target_hire_date || '-';
         const planLabel = request.plan_period
-            ? `${request.plan_period} · ${request.department} · ${request.position}`
+            ? `${formatPeriod(request.plan_period)} · ${request.department} · ${request.position}`
             : `${request.department} · ${request.position}`;
         const remainingOpenings = getRequestRemainingOpenings(request);
         const progressLabel = request.requested_count
@@ -1596,7 +1597,7 @@ export function renderHeadcountRequests() {
                     <div class="small text-muted">${escapeHTML(request.requested_count)} opening(s)</div>
                 </td>
                 <td>
-                    <div class="small fw-semibold">${escapeHTML(request.plan_period || '-')}</div>
+                    <div class="small fw-semibold">${escapeHTML(formatPeriod(request.plan_period))}</div>
                     <div class="small text-muted">${escapeHTML(request.seniority || '-')}</div>
                 </td>
                 <td>
@@ -1890,7 +1891,7 @@ export async function deleteManpowerPlanData(id) {
     if (!plan) return;
 
     const confirmed = await notify.confirm(
-        `The ${plan.period} hiring target is removed. This cannot be undone.`,
+        `The ${formatPeriod(plan.period)} hiring target is removed. This cannot be undone.`,
         { title: `Delete the ${plan.department} / ${plan.position} plan?`, confirmButtonText: 'Delete plan' }
     );
     if (!confirmed) return;

@@ -4,6 +4,7 @@
 // Manager/Director: read-only team view. Employee: own contracts.
 // ==================================================
 
+import { formatDate } from '../lib/format.js';
 import { state } from '../lib/store.js';
 import { escapeHTML, debugError } from '../lib/utils.js';
 import * as notify from '../lib/notify.js';
@@ -54,11 +55,6 @@ function employee(id) {
 
 function employeeName(id) {
     return employee(id).name || id || '-';
-}
-
-function fmtDate(value) {
-    if (!value) return '-';
-    return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 function contractsOf(employeeId) {
@@ -151,7 +147,7 @@ function expiringHtml() {
         return `<li class="list-group-item d-flex justify-content-between align-items-center gap-2 flex-wrap">
             <div>
                 <div class="fw-semibold">${escapeHTML(i.employee_name)}</div>
-                <div class="small text-muted">${escapeHTML(kind)} · ${escapeHTML(i.department || '-')} · ends ${escapeHTML(fmtDate(i.end_date))}</div>
+                <div class="small text-muted">${escapeHTML(kind)} · ${escapeHTML(i.department || '-')} · ends ${escapeHTML(formatDate(i.end_date))}</div>
             </div>
             <div class="d-flex align-items-center gap-2">${daysBadge(i.days_remaining)}${renew}</div>
         </li>`;
@@ -180,8 +176,8 @@ function registerRowsHtml() {
         <td><div class="fw-semibold">${escapeHTML(employeeName(c.employee_id))}</div><div class="small text-muted">${escapeHTML(employee(c.employee_id).department || '-')}</div></td>
         <td>${escapeHTML(c.contract_type)}${limitBadge(c)}</td>
         <td class="small">${escapeHTML(c.contract_number)}</td>
-        <td class="small text-nowrap">${escapeHTML(fmtDate(c.start_date))}</td>
-        <td class="small text-nowrap">${escapeHTML(fmtDate(c.end_date))}</td>
+        <td class="small text-nowrap">${escapeHTML(formatDate(c.start_date))}</td>
+        <td class="small text-nowrap">${escapeHTML(formatDate(c.end_date))}</td>
         <td>${statusBadge(c.status)}</td>
         <td>${actionButtons(c)}</td>
     </tr>`).join('');
@@ -225,7 +221,7 @@ function historyHtml(employeeId) {
                 <div><strong>${escapeHTML(c.contract_type)}</strong> <span class="small">${escapeHTML(c.contract_number)}</span>${limitBadge(c)}</div>
                 ${statusBadge(c.status)}
             </div>
-            <div class="small text-muted">${escapeHTML(fmtDate(c.start_date))} – ${c.end_date ? escapeHTML(fmtDate(c.end_date)) : 'no end date'}</div>
+            <div class="small text-muted">${escapeHTML(formatDate(c.start_date))} – ${c.end_date ? escapeHTML(formatDate(c.end_date)) : 'no end date'}</div>
             ${c.notes ? `<div class="small">${escapeHTML(c.notes)}</div>` : ''}
         </li>`).join('')}</ul>`
         : '<div class="card-body text-muted small">No contract on record yet. Please contact HR.</div>';

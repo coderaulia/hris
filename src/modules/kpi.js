@@ -316,7 +316,7 @@ function renderKpiPendingApprovals() {
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
                     <div class="fw-semibold small">Definition: ${escapeHTML(row.name || '-')}</div>
-                    <div class="text-muted" style="font-size:11px;">${escapeHTML(row.category || 'General')} | Effective ${escapeHTML(row.effective_period || '-')} | ${escapeHTML(targetText || '-')}</div>
+                    <div class="text-muted" style="font-size:11px;">${escapeHTML(row.category || 'General')} | Effective ${escapeHTML(formatPeriod(row.effective_period))} | ${escapeHTML(targetText || '-')}</div>
                     <div class="text-muted" style="font-size:10px;">Requested by: ${escapeHTML(state.db[row.requested_by]?.name || row.requested_by || '-')}</div>
                 </div>
                 ${actions}
@@ -338,7 +338,7 @@ function renderKpiPendingApprovals() {
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
                     <div class="fw-semibold small">Target: ${escapeHTML(emp?.name || row.employee_id)} - ${escapeHTML(def?.name || row.kpi_id)}</div>
-                    <div class="text-muted" style="font-size:11px;">Effective ${escapeHTML(row.effective_period || '-')} | ${targetText}</div>
+                    <div class="text-muted" style="font-size:11px;">Effective ${escapeHTML(formatPeriod(row.effective_period))} | ${targetText}</div>
                     <div class="text-muted" style="font-size:10px;">Requested by: ${escapeHTML(state.db[row.requested_by]?.name || row.requested_by || '-')}</div>
                 </div>
                 ${actions}
@@ -366,7 +366,7 @@ function renderKpiVersionHistory() {
         return `<tr>
             <td class="small">Definition</td>
             <td class="small">${escapeHTML(row.name || '-')}</td>
-            <td class="small">${escapeHTML(row.effective_period || '-')}</td>
+            <td class="small">${escapeHTML(formatPeriod(row.effective_period))}</td>
             <td class="small text-end">v${escapeHTML(String(row.version_no || 0))}</td>
             <td class="small">${formatKpiStatusBadge(row.status)}</td>
             <td class="small">${escapeHTML(targetText || '-')}</td>
@@ -383,7 +383,7 @@ function renderKpiVersionHistory() {
         return `<tr>
             <td class="small">Target</td>
             <td class="small">${escapeHTML(emp?.name || row.employee_id)} / ${escapeHTML(def?.name || row.kpi_id)}</td>
-            <td class="small">${escapeHTML(row.effective_period || '-')}</td>
+            <td class="small">${escapeHTML(formatPeriod(row.effective_period))}</td>
             <td class="small text-end">v${escapeHTML(String(row.version_no || 0))}</td>
             <td class="small">${formatKpiStatusBadge(row.status)}</td>
             <td class="small">${escapeHTML(targetText)}</td>
@@ -497,7 +497,7 @@ function renderKpiDefinitions() {
             <span class="fw-bold">${escapeHTML(kpi.name)}</span>
             <span class="text-muted small ms-2">${escapeHTML(kpi.description || '')}</span>
             <span class="badge bg-light text-dark border ms-2">Target: ${kpi.target ? formatNumber(kpi.target) : '-'} ${escapeHTML(kpi.unit || '')}</span>
-            <span class="badge bg-info-subtle text-info border ms-2">Effective: ${escapeHTML(kpi.effective_period || '-')}</span>
+            <span class="badge bg-info-subtle text-info border ms-2">Effective: ${escapeHTML(formatPeriod(kpi.effective_period))}</span>
             ${formatKpiStatusBadge(kpi.approval_status)}
           </div>
           ${isEditor ? `<div class="btn-group btn-group-sm">
@@ -1131,7 +1131,7 @@ export async function removeKpiRecord(id) {
     const record = state.kpiRecords.find(r => r.id === id);
     if (!record) { await notify.error('Record not found.'); return; }
     if (!canManageKpiRecordForEmployee(record.employee_id)) { await notify.error('Access Denied'); return; }
-    if (!(await notify.confirm(`The ${record.period || ''} result for ${state.db[record.employee_id]?.name || record.employee_id} is removed. This cannot be undone.`, { title: 'Delete this KPI result?', confirmButtonText: 'Delete result' }))) return;
+    if (!(await notify.confirm(`The ${record.period ? formatPeriod(record.period) : ''} result for ${state.db[record.employee_id]?.name || record.employee_id} is removed. This cannot be undone.`, { title: 'Delete this KPI result?', confirmButtonText: 'Delete result' }))) return;
     try {
         await notify.withLoading(async () => {
             await deleteKpiRecord(id);
@@ -1471,7 +1471,7 @@ export async function importKpiCSV(input) {
                     <td>${escapeHTML(kpi.position || '-')}</td>
                     <td>${formatNumber(kpi.target)}</td>
                     <td>${escapeHTML(kpi.unit || '-')}</td>
-                    <td>${escapeHTML(kpi.effective_period || '-')}</td>
+                    <td>${escapeHTML(formatPeriod(kpi.effective_period))}</td>
                 </tr>
             `).join('');
 

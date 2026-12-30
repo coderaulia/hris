@@ -2,12 +2,13 @@
 // RECORDS PROBATION & PIP MODULE
 // ==================================================
 
+import { formatDate } from '../../lib/format.js';
 import { state, isAdmin, isManager } from '../../lib/store.js';
 import { downloadEdgeExportFile, requestProbationExport } from '../../lib/edge/exports.js';
 import { requestPipNotification, requestProbationNotification } from '../../lib/edge/notifications.js';
 import { openSidePanel } from '../../lib/sidePanel.js';
 import { validateFields } from '../../lib/fieldErrors.js';
-import { debugError, escapeHTML, escapeInlineArg } from '../../lib/utils.js';
+import { debugError, escapeHTML, escapeInlineArg, formatPeriod } from '../../lib/utils.js';
 import {
     buildProbationDraft,
     saveProbationReview,
@@ -219,7 +220,7 @@ export function renderProbationPipView() {
             <tr>
                 <td>
                     <div class="fw-bold">${escapeHTML(emp?.name || row.employee_id)}</div>
-                    <div class="small text-muted">${escapeHTML(row.review_period_start || monthly.review_period_start || '-')} to ${escapeHTML(row.review_period_end || monthly.review_period_end || '-')}</div>
+                    <div class="small text-muted">${escapeHTML(formatDate(row.review_period_start || monthly.review_period_start))} to ${escapeHTML(formatDate(row.review_period_end || monthly.review_period_end))}</div>
                     <div class="small mt-1">${monthlyPills}</div>
                 </td>
                 <td class="text-center">
@@ -270,7 +271,7 @@ export function renderProbationPipView() {
                     <div class="fw-bold">${escapeHTML(emp?.name || plan.employee_id)}</div>
                     <div class="small text-muted">${escapeHTML(plan.trigger_reason || '-')}</div>
                 </td>
-                <td>${escapeHTML(plan.trigger_period || '-')}</td>
+                <td>${escapeHTML(formatPeriod(plan.trigger_period))}</td>
                 <td class="text-center"><span class="badge ${statusClass}">${escapeHTML(status)}</span></td>
                 <td class="text-end">
                     <button class="btn btn-sm btn-outline-primary" onclick="window.__app.updatePipPlanStatus('${escapeInlineArg(plan.id)}')" title="Update Status" aria-label="Update Status">
@@ -405,7 +406,7 @@ export async function reviewProbation(reviewId) {
     const rubric = `Responsibility 0-${formatScoreLabel(managingRubric.responsibility_max)}, Innovation 0-${formatScoreLabel(managingRubric.innovation_max)}, Communication 0-${formatScoreLabel(managingRubric.communication_max)}`;
     const monthBlocks = rows.map(row => `
         <fieldset class="probation-month">
-            <legend>Month ${row.month_no} <span>${escapeHTML(row.period_start)} to ${escapeHTML(row.period_end)}</span></legend>
+            <legend>Month ${row.month_no} <span>${escapeHTML(formatDate(row.period_start))} to ${escapeHTML(formatDate(row.period_end))}</span></legend>
             <div class="row g-2">
                 ${field(row, 'work', `Work (${workWeightLabel})`, toFixedScore(row.work_performance_score, 2))}
                 ${field(row, 'manage', `Managing (${managingWeightLabel})`, toFixedScore(row.managing_task_score, 2), `type="number" min="0" max="${managingWeightLabel}" step="0.1"`)}
@@ -421,7 +422,7 @@ export async function reviewProbation(reviewId) {
         const selected = value => String(review.decision || 'pending') === value ? 'selected' : '';
         const html = `
             <p class="mb-1"><strong>${escapeHTML(state.db[review.employee_id]?.name || review.employee_id)}</strong></p>
-            <p class="text-muted small">${escapeHTML(seeded.review_period_start || '-')} to ${escapeHTML(seeded.review_period_end || '-')}</p>
+            <p class="text-muted small">${escapeHTML(formatDate(seeded.review_period_start))} to ${escapeHTML(formatDate(seeded.review_period_end))}</p>
             <details class="small mb-3">
                 <summary>How the score works</summary>
                 <ul class="mt-2 mb-0">
@@ -523,7 +524,7 @@ export async function addProbationAttendanceEntry(reviewId = '') {
         const options = {};
         reviews.forEach(r => {
             const emp = state.db[r.employee_id];
-            options[r.id] = `${emp?.name || r.employee_id} (${r.review_period_start || '-'})`;
+            options[r.id] = `${emp?.name || r.employee_id} (${formatDate(r.review_period_start)})`;
         });
         selectedReviewId = await notify.input({
             title: 'Select Probation Review',
@@ -548,7 +549,7 @@ export async function addProbationAttendanceEntry(reviewId = '') {
     const defaultEvent = Object.keys(eventOptions)[0] || 'other';
     const monthOptions = {};
     (seeded.monthly_rows || []).forEach(row => {
-        monthOptions[String(row.month_no)] = `Month ${row.month_no} (${row.period_start} to ${row.period_end})`;
+        monthOptions[String(row.month_no)] = `Month ${row.month_no} (${formatDate(row.period_start)} to ${formatDate(row.period_end)})`;
     });
 
     const monthRaw = await notify.input({
@@ -663,7 +664,7 @@ async function selectProbationReviewForExport(confirmButtonText) {
     const options = {};
     reviews.forEach(review => {
         const employee = state.db[review.employee_id];
-        options[review.id] = `${employee?.name || review.employee_id} (${review.review_period_start || '-'})`;
+        options[review.id] = `${employee?.name || review.employee_id} (${formatDate(review.review_period_start)})`;
     });
 
     const selected = await notify.input({

@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/format.js';
 import { state } from './runtime.js';
 import { backend } from '../../lib/backend.js';
 import { isModuleEnabled } from '../../config/app-modules.js';
@@ -13,7 +14,7 @@ import {
 import { fetchHeadcountRequests } from './manpower.js';
 import { fetchOvertime, fetchPendingOvertimeForApproval, decideOvertimeRequest, isHrUser } from './overtime.js';
 import { requestKpiDefinitionNotification, requestKpiTargetNotification } from '../../lib/edge/notifications.js';
-import { debugError } from '../../lib/utils.js';
+import { debugError, formatPeriod } from '../../lib/utils.js';
 
 // --- Notifications ---
 
@@ -158,7 +159,7 @@ const approvalSources = [
             requesterId: r.employee_id,
             requesterName: employeeName(r.employee_id),
             title: r.leave_types?.name_id || 'Leave',
-            detail: `${r.start_date} to ${r.end_date} · ${r.half_day ? 'half day' : `${r.days_count} day(s)`}${r.reason ? ` · ${r.reason}` : ''}`,
+            detail: `${formatDate(r.start_date)} to ${formatDate(r.end_date)} · ${r.half_day ? 'half day' : `${r.days_count} day(s)`}${r.reason ? ` · ${r.reason}` : ''}`,
             requestedAt: r.created_at,
         }),
         approve: (row) => decideLeave(row, 'approved', ''),
@@ -181,7 +182,7 @@ const approvalSources = [
             const definition = state.kpiConfig?.find(d => d.id === r.kpi_id);
             const value = r.target_value === null ? 'clear override' : `${r.target_value} ${r.unit || definition?.unit || ''}`.trim();
             return kpiSummary(r, `${definition?.name || 'KPI'} for ${employeeName(r.employee_id)}`,
-                `${r.effective_period} · target: ${value}${r.request_note ? ` · ${r.request_note}` : ''}`);
+                `${formatPeriod(r.effective_period)} · target: ${value}${r.request_note ? ` · ${r.request_note}` : ''}`);
         },
         approve: (row) => decideKpiTarget(row, 'approved', ''),
         reject: (row, reason) => decideKpiTarget(row, 'rejected', reason),
@@ -197,7 +198,7 @@ const approvalSources = [
         fetchMine: async () => (await fetchKpiDefinitionVersions())
             .filter(r => isPending(r) && r.requested_by === userId()),
         summarise: (r) => kpiSummary(r, r.name,
-            `${r.effective_period} · ${r.category} · target ${r.target} ${r.unit || ''}${r.request_note ? ` · ${r.request_note}` : ''}`),
+            `${formatPeriod(r.effective_period)} · ${r.category} · target ${r.target} ${r.unit || ''}${r.request_note ? ` · ${r.request_note}` : ''}`),
         approve: (row) => decideKpiDefinition(row, 'approved', ''),
         reject: (row, reason) => decideKpiDefinition(row, 'rejected', reason),
     },
@@ -232,7 +233,7 @@ const approvalSources = [
             requesterId: r.employee_id,
             requesterName: employeeName(r.employee_id),
             title: 'Overtime',
-            detail: `${r.work_date}, ${String(r.start_time).slice(0, 5)} to ${String(r.end_time).slice(0, 5)} · ${r.reason}`,
+            detail: `${formatDate(r.work_date)}, ${String(r.start_time).slice(0, 5)} to ${String(r.end_time).slice(0, 5)} · ${r.reason}`,
             requestedAt: r.created_at,
         }),
         approve: (row) => decideOvertimeRequest(row.id, 'approved'),

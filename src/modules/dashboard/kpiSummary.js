@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/format.js';
 import { CHART } from '../../lib/palette.js';
 import { state } from '../../lib/store.js';
 import { getChartCtor } from '../../lib/chartLoader.js';
@@ -851,7 +852,7 @@ function renderProbationExpiryPanel(rows = []) {
                 <div>
                     <div class="fw-bold">${escapeHTML(row?.name || row?.employee_id || 'Unknown Employee')}</div>
                     <div class="small text-muted">${escapeHTML(deptLabel)} · ${escapeHTML(positionLabel)}</div>
-                    <div class="small text-muted">Probation end: ${escapeHTML(probationEnd)}</div>
+                    <div class="small text-muted">Probation end: ${escapeHTML(formatDate(probationEnd))}</div>
                 </div>
                 <span class="badge bg-light border ${urgencyClass}">${escapeHTML(urgencyLabel)}</span>
             </div>

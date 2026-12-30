@@ -1,3 +1,6 @@
+import { formatDate } from './format.js';
+
+export { formatDateTime } from './format.js';
 // ==================================================
 // UTILITY FUNCTIONS
 // ==================================================
@@ -77,14 +80,7 @@ export function getInputValue(val) {
 }
 
 export function getDisplayDate(val) {
-    if (!val || val === '-') return '-';
-    try {
-        const d = new Date(val);
-        if (isNaN(d.getTime())) return String(val).substring(0, 10);
-        return d.toISOString().split('T')[0];
-    } catch (e) {
-        return String(val).substring(0, 10);
-    }
+    return val === '-' ? '-' : formatDate(val);
 }
 
 export function safeCSV(str) {
@@ -117,9 +113,3 @@ export function toPeriodKey(value) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-export function formatDateTime(value) {
-    if (!value) return '-';
-    const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return String(value);
-    return d.toLocaleString();
-}

@@ -1,3 +1,4 @@
+import { formatDateTime } from '../lib/format.js';
 import { state } from "../lib/store.js";
 import { escapeHTML, debugError } from "../lib/utils.js";
 import * as notify from "../lib/notify.js";
@@ -2999,13 +3000,7 @@ function makeArchiveRow(record) {
 	const typeLabel = config?.label || record.document_type || "-";
 	const employeeName = record.metadata?.employee_name || record.employee_id || "-";
 	const date = record.generated_at
-		? new Date(record.generated_at).toLocaleString("id-ID", {
-				year: "numeric",
-				month: "short",
-				day: "numeric",
-				hour: "2-digit",
-				minute: "2-digit",
-		  })
+		? formatDateTime(record.generated_at)
 		: "-";
 
 	const tr = document.createElement("tr");

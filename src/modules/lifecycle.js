@@ -4,6 +4,7 @@
 // HR: all checklists, start wizard, templates, export.
 // ==================================================
 
+import { formatDate } from '../lib/format.js';
 import { friendlyMessage } from '../lib/errors.js';
 import { state } from '../lib/store.js';
 import { escapeHTML, debugError } from '../lib/utils.js';
@@ -123,7 +124,7 @@ function taskRow(task, process, { showAssignee }) {
                 <div class="fw-semibold small ${task.status === 'todo' ? '' : 'text-muted'}">${esc(task.title)} ${statusBadge}</div>
                 ${task.description ? `<div class="small text-muted">${esc(task.description)}</div>` : ''}
                 <div class="small ${overdue ? 'text-danger' : 'text-muted'}">
-                    Due ${esc(task.due_date)}
+                    Due ${esc(formatDate(task.due_date))}
                     ${showAssignee ? ` · ${esc(task.assignee_name || 'Unassigned')} (${esc(data.ASSIGNEE_TYPES[task.assignee_type])})` : ''}
                 </div>
                 ${task.note ? `<div class="small fst-italic text-break"><i class="bi bi-chat-left-text me-1"></i>${esc(task.note)}</div>` : ''}
@@ -154,7 +155,7 @@ function myTasksHtml() {
             const p = findProcess(processId);
             return `<div class="px-3 py-2 bg-light border-top small fw-bold">
                     ${esc(p.employee_id === me ? 'My' : p.employee_name)} ${esc(KIND_LABEL[p.kind].toLowerCase())}
-                    <span class="fw-normal text-muted">· ${esc(anchorLabel(p).toLowerCase())} ${esc(p.anchor_date)}</span>
+                    <span class="fw-normal text-muted">· ${esc(anchorLabel(p).toLowerCase())} ${esc(formatDate(p.anchor_date))}</span>
                 </div>
                 <ul class="list-group list-group-flush">${tasks.map(t => taskRow(t, p, { showAssignee: false })).join('')}</ul>`;
         }).join('');
@@ -197,7 +198,7 @@ function processListHtml() {
                         <span class="badge ${STATUS_BADGE[p.status]}">${esc(p.status)}</span>
                         ${p.status === 'active' && stats.overdue ? `<span class="badge bg-danger">${stats.overdue} overdue</span>` : ''}
                     </div>
-                    <div class="small text-muted">${esc(anchorLabel(p))} ${esc(p.anchor_date)} (${esc(relativeDay(p.anchor_date))})</div>
+                    <div class="small text-muted">${esc(anchorLabel(p))} ${esc(formatDate(p.anchor_date))} (${esc(relativeDay(p.anchor_date))})</div>
                 </div>
                 <div class="d-flex align-items-center gap-2 mt-2">
                     <div class="flex-grow-1">${progressBar(stats)}</div>
@@ -262,7 +263,7 @@ function addTaskHtml(p) {
 function probationHtml(p) {
     if (p.kind !== 'onboarding' || !canSeeProbation(p)) return '';
     const text = probation
-        ? `${PROBATION_LABEL[probation.decision] || probation.decision}${probation.review_period_end ? ` · period ends ${probation.review_period_end}` : ''}`
+        ? `${PROBATION_LABEL[probation.decision] || probation.decision}${probation.review_period_end ? ` · period ends ${formatDate(probation.review_period_end)}` : ''}`
         : 'No probation review yet';
     return `<div class="small text-muted mt-2"><i class="bi bi-shield-check me-1"></i>Probation: ${esc(text)} (see Probation &amp; PIP)</div>`;
 }
@@ -276,7 +277,7 @@ function detailHtml() {
         <h5 class="fw-bold mb-1">${esc(p.employee_name)}</h5>
         <div class="mb-2"><span class="badge bg-light text-dark border">${esc(KIND_LABEL[p.kind])}</span>
             <span class="badge ${STATUS_BADGE[p.status]}">${esc(p.status)}</span></div>
-        <div class="small text-muted mb-2">${esc(anchorLabel(p))} ${esc(p.anchor_date)} (${esc(relativeDay(p.anchor_date))}) · ${stats.closed}/${stats.total} done${stats.overdue && p.status === 'active' ? ` · <span class="text-danger">${stats.overdue} overdue</span>` : ''}</div>
+        <div class="small text-muted mb-2">${esc(anchorLabel(p))} ${esc(formatDate(p.anchor_date))} (${esc(relativeDay(p.anchor_date))}) · ${stats.closed}/${stats.total} done${stats.overdue && p.status === 'active' ? ` · <span class="text-danger">${stats.overdue} overdue</span>` : ''}</div>
         ${progressBar(stats)}
         ${probationHtml(p)}
     </div></div>`;
@@ -300,7 +301,7 @@ function startHtml() {
     const joiners = data.suggestJoiners(state.db, board.processes);
     const suggestions = joiners.length
         ? `<div class="list-group list-group-flush">${joiners.map(e => `<button type="button" class="list-group-item list-group-item-action small" data-action="pick-joiner" data-id="${esc(e.id)}">
-                <span class="fw-semibold">${esc(e.name)}</span> · ${esc(e.department || '-')} · joins/joined ${esc(String(e.join_date).slice(0, 10))}
+                <span class="fw-semibold">${esc(e.name)}</span> · ${esc(e.department || '-')} · joins/joined ${esc(formatDate(String(e.join_date).slice(0, 10)))}
             </button>`).join('')}</div>`
         : empty('Every recent joiner already has an onboarding checklist.');
 

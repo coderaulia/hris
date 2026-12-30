@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/format.js';
 import { validateFields } from '../../lib/fieldErrors.js';
 import { escapeHTML } from '../../lib/utils.js';
 import * as notify from '../../lib/notify.js';
@@ -14,7 +15,7 @@ import {
     decideOvertimeRequest,
     correctOvertimeRequest,
 } from '../data/overtime.js';
-import { act, card, table, employeeName, hhmm, dayLabel } from './common.js';
+import { act, card, table, employeeName, hhmm } from './common.js';
 
 let history = [];
 
@@ -27,7 +28,7 @@ const BADGES = {
 
 const badge = (status) => `<span class="badge ${BADGES[status] || 'bg-light text-dark'}">${escapeHTML(status)}</span>`;
 const hours = (minutes) => `${Math.round((minutes / 60) * 100) / 100} h`;
-const when = (r) => `<td class="text-nowrap">${escapeHTML(dayLabel(r.work_date))}</td>
+const when = (r) => `<td class="text-nowrap">${escapeHTML(formatDate(r.work_date))}</td>
     <td class="text-nowrap">${escapeHTML(hhmm(r.start_time))}–${escapeHTML(hhmm(r.end_time))}${r.end_time <= r.start_time ? ' <span class="text-muted small">+1</span>' : ''}</td>
     <td class="text-nowrap">${hours(r.planned_minutes)}</td>`;
 const reasonCell = (r) => `<td class="small" style="min-width:160px;">${escapeHTML(r.reason)}${r.decision_note ? `<div class="text-muted">Note: ${escapeHTML(r.decision_note)}</div>` : ''}</td>`;
@@ -101,7 +102,7 @@ function showCorrection(panel, id) {
     const slot = panel.querySelector('#ot-correct');
     if (!r || !slot) return;
     const option = (v) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${v}</option>`;
-    slot.innerHTML = card(`Correct: ${employeeName(r.employee_id)}, ${dayLabel(r.work_date)}`, 'pencil', `<div class="card-body">
+    slot.innerHTML = card(`Correct: ${employeeName(r.employee_id)}, ${formatDate(r.work_date)}`, 'pencil', `<div class="card-body">
         <form id="ot-correct-form" data-id="${escapeHTML(r.id)}" data-date="${escapeHTML(r.work_date)}" novalidate>
             <div class="row g-2">
                 <div class="col-12 col-md-3"><label class="form-label small" for="otc-status">Status</label>
