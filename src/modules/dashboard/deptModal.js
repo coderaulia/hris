@@ -368,11 +368,11 @@ export async function renderDeptKpiTable(month, tabBtn) {
 
         let badgeHtml = '';
         if (row.achievement >= 100) {
-            badgeHtml = '<span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2"><span style="font-size: 8px; vertical-align: middle;">🟢</span> On Track</span>';
+            badgeHtml = '<span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2"><i class="bi bi-circle-fill" style="font-size: 8px; vertical-align: middle;" aria-hidden="true"></i> On Track</span>';
         } else if (row.achievement >= 75) {
-            badgeHtml = '<span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-2"><span style="font-size: 8px; vertical-align: middle;">🟡</span> Delayed</span>';
+            badgeHtml = '<span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-2"><i class="bi bi-circle-fill" style="font-size: 8px; vertical-align: middle;" aria-hidden="true"></i> Delayed</span>';
         } else {
-            badgeHtml = '<span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2"><span style="font-size: 8px; vertical-align: middle;">🔴</span> At Risk</span>';
+            badgeHtml = '<span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2"><i class="bi bi-circle-fill" style="font-size: 8px; vertical-align: middle;" aria-hidden="true"></i> At Risk</span>';
         }
 
         tbody.innerHTML += `<tr class="kpi-detail-row" data-emp="${escapeHTML(row.name)}">

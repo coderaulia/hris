@@ -173,8 +173,8 @@ export function renderPendingList() {
         const rec = db[id];
         const managerAssessment = getManagerAssessment(rec);
         const selfAssessment = getSelfAssessment(rec);
-        const hasMgrScore = managerAssessment.percentage > 0 ? '✅ Assessed' : '⏳ Pending';
-        const hasSelfScore = selfAssessment.percentage > 0 ? ' | Self: ✅' : ' | Self: ⏳';
+        const hasMgrScore = managerAssessment.percentage > 0 ? 'Assessed' : 'Pending';
+        const hasSelfScore = selfAssessment.percentage > 0 ? ' | Self: done' : ' | Self: pending';
         sel.innerHTML += `<option value="${escapeHTML(rec.id)}">${escapeHTML(rec.name)} (${escapeHTML(rec.position)}) - ${hasMgrScore}${hasSelfScore}</option>`;
     });
 }
