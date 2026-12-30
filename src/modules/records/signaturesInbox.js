@@ -5,6 +5,7 @@
 import { state } from '../../lib/store.js';
 import { escapeHTML } from '../../lib/utils.js';
 import * as notify from '../../lib/notify.js';
+import { emptyState } from '../../lib/ui.js';
 import {
     fetchMySignatureRequests,
     signSignatureRequest,
@@ -95,7 +96,7 @@ async function loadAndRender(container) {
     if (!body) return;
     const requests = await fetchMySignatureRequests();
     if (!requests || requests.length === 0) {
-        body.innerHTML = '<div class="text-muted small py-2">No signature requests assigned to you.</div>';
+        body.innerHTML = emptyState({ icon: 'bi-pen', text: 'No documents are waiting for your signature.' });
         return;
     }
     body.innerHTML = requests.map(requestRow).join('');
