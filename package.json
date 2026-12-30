@@ -24,12 +24,9 @@
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.58.2",
-		"@tailwindcss/vite": "^4.2.2",
 		"dotenv": "^17.4.1",
 		"pg": "^8.16.3",
-		"tailwindcss": "^4.2.2",
-		"vite": "^7.3.1",
-		"vite-plugin-compression": "^0.5.1"
+		"vite": "^7.3.1"
 	},
 	"dependencies": {
 		"@fontsource/manrope": "^5.2.8",

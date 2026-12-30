@@ -5,7 +5,6 @@
 @import "@fontsource/manrope/800.css";
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
-@import "tailwindcss";
 
 /* ==================================================
    WEI HR Performance Suite — Design System
@@ -35,6 +34,28 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Lists are layout containers here; no bullets unless a rule asks for them. */
+ol,
+ul,
+menu {
+  list-style: none;
+}
+
+/* Media is block-level and never wider than its container. */
+img,
+video,
+canvas,
+iframe {
+  display: block;
+  vertical-align: middle;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
 }
 
 body {
@@ -158,10 +179,6 @@ body {
 }
 
 /* ---- NAVIGATION TABS ---- */
-.nav-card {
-  border-radius: var(--wei-radius) !important;
-  overflow: hidden;
-}
 
 .nav-pills .nav-link {
   color: var(--wei-text-muted);
@@ -229,27 +246,6 @@ body {
 }
 
 /* ---- DASHBOARD PILLS ---- */
-.dashboard-pills .nav-link {
-  border-radius: 50px;
-  padding: 8px 20px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  border: 2px solid var(--wei-border);
-  margin-right: 8px;
-  transition: var(--wei-transition);
-}
-
-.dashboard-pills .nav-link.active {
-  border-color: var(--wei-primary) !important;
-  background: var(--wei-gradient) !important;
-  color: white !important;
-  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.2);
-}
-
-.dashboard-pills .nav-link:not(.active):hover {
-  border-color: var(--wei-primary-light);
-  color: var(--wei-primary);
-}
 
 /* ---- RECORDS PILLS ---- */
 .records-pills .nav-link {
@@ -633,11 +629,6 @@ body {
   background-color: rgba(2, 6, 23, 0.92);
 }
 
-[data-bs-theme="dark"] .dashboard-pills .nav-link {
-  border-color: #334155;
-  color: #94a3b8;
-}
-
 [data-bs-theme="dark"] canvas {
   background-color: rgba(255, 255, 255, 0.92);
   border-radius: var(--wei-radius-sm);
@@ -664,9 +655,6 @@ body,
 
 /* ---- RESPONSIVE ---- */
 @media (max-width: 768px) {
-  .nav-label {
-    display: none;
-  }
 
   .nav-pills .nav-link {
     padding: 10px 12px;
@@ -1392,15 +1380,6 @@ body,
   line-height: 1.5;
 }
 
-.documents-preview-fields {
-  margin: 0;
-  padding-left: 18px;
-}
-
-.documents-preview-fields li {
-  margin-bottom: 6px;
-}
-
 .documents-preview-signature-card {
   margin-top: 22px;
 }
@@ -1566,11 +1545,6 @@ body,
   font-size: 1.35rem;
 }
 
-.documents-preview-watermark {
-  margin-bottom: 10px;
-  letter-spacing: 1px;
-}
-
 .documents-preview-table td {
   border-color: #e2e8f0;
 }
@@ -1605,9 +1579,7 @@ body,
 
 [data-bs-theme="dark"] .documents-preview-empty,
 [data-bs-theme="dark"] .documents-preview-app,
-[data-bs-theme="dark"] .documents-preview-footer,
-[data-bs-theme="dark"] .documents-payslip-meta-grid span,
-[data-bs-theme="dark"] .documents-preview-fields .text-muted {
+[data-bs-theme="dark"] .documents-payslip-meta-grid span {
   color: #94a3b8 !important;
 }
 

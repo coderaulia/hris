@@ -46,7 +46,6 @@ Rebuild after changing one.
 |---|---|
 | `wrangler.jsonc` | Workers static assets and single-page fallback |
 | `public/_headers` | Security headers; allows camera and location for this site only |
-| `public/.assetsignore` | Skips the prebuilt `.gz` files; Cloudflare compresses responses itself |
 | `public/manifest.webmanifest`, `public/sw.js` | Installable app and offline shell. No HR data is cached. |
 
 ## Test locally
