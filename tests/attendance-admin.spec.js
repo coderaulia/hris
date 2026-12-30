@@ -47,3 +47,34 @@ test('HR corrects a punch with a reason; employees and managers cannot', async (
     expect(history.data).toHaveLength(1);
     expect(history.data[0]).toMatchObject({ reason: 'Left at the end of the day', old_event_type: 'clock_in', new_event_type: 'clock_out' });
 });
+
+test.describe('office locations', () => {
+    test.use({ geolocation: { latitude: -6.2, longitude: 106.816666 }, permissions: ['geolocation'] });
+
+    test('HR adds and deactivates a location; employees cannot', async ({ page }) => {
+        const name = `PW Site ${Date.now()}`;
+        const employee = await signInAs('employee');
+        assertDenied(await restRequest(employee, {
+            method: 'POST', path: 'attendance_work_sites', body: { name, latitude: 0, longitude: 0 },
+        }), 'employee adding a site');
+
+        await loginAs(page, 'hr');
+        await openAttendance(page);
+        await page.locator('[data-site="add"]').click();
+        const panel = page.getByRole('dialog', { name: 'Add office location' });
+        await panel.locator('#site-name').fill(name);
+        await panel.getByRole('button', { name: 'Use my current location' }).click();
+        await expect(panel.locator('#site-lat')).toHaveValue('-6.200000');
+        await panel.getByRole('button', { name: 'Save location' }).click();
+        await expectSuccessToast(page, /Location saved/);
+
+        const row = page.locator('#att-sites-body tr').filter({ hasText: name });
+        await row.getByRole('button', { name: 'Deactivate' }).click();
+        await expect(row).toContainText('Off');
+        await page.getByRole('button', { name: 'Undo' }).click();
+        await expect(row).toContainText('Active');
+
+        const hr = await signInAs('hr');
+        await restRequest(hr, { method: 'DELETE', path: `attendance_work_sites?name=eq.${encodeURIComponent(name)}` });
+    });
+});

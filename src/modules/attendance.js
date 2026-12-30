@@ -15,6 +15,7 @@ import {
 } from './data/attendance.js';
 import { formatDateTime } from '../lib/format.js';
 import { openCorrection } from './attendanceCorrection.js';
+import { sitesCardHtml, loadSites, onSiteClick } from './attendanceSites.js';
 
 const CONTAINER_ID = 'records-attendance';
 const MAX_PHOTO_DIM = 1080;
@@ -294,7 +295,7 @@ export async function renderAttendanceView() {
     const container = document.getElementById(CONTAINER_ID);
     if (!container) return;
 
-    container.innerHTML = clockCardHtml() + (isHrView() ? hrLogHtml() : '');
+    container.innerHTML = clockCardHtml() + (isHrView() ? hrLogHtml() + sitesCardHtml() : '');
     bindHandlers(container);
 
     setCapturedBlob(null);
@@ -306,6 +307,7 @@ export async function renderAttendanceView() {
     if (isHrView()) {
         await fetchAttendance();
         renderLogTable();
+        await loadSites();
     }
 }
 
@@ -409,6 +411,7 @@ function bindHandlers(container) {
     });
 
     container.addEventListener('click', async event => {
+        if (await onSiteClick(event.target)) return;
         const fixBtn = event.target.closest('.att-fix-btn');
         if (fixBtn) {
             const record = (state.attendanceRecords || []).find(r => r.id === fixBtn.dataset.id);
