@@ -389,8 +389,8 @@ export function renderEmployeeManager() {
 
         const actions = isAdmin() ? `
       <div class="btn-group btn-group-sm employee-actions" role="group">
-        <button class="btn btn-outline-primary" onclick="window.__app.loadEmployeeForEdit('${escapeInlineArg(rec.id)}')" title="Edit employee"><i class="bi bi-pencil"></i></button>
-        <button class="btn btn-outline-danger" onclick="window.__app.deleteEmployeeData('${escapeInlineArg(rec.id)}')" title="Delete employee"><i class="bi bi-trash"></i></button>
+        <button class="btn btn-outline-primary" onclick="window.__app.loadEmployeeForEdit('${escapeInlineArg(rec.id)}')" title="Edit employee" aria-label="Edit employee"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-outline-danger" onclick="window.__app.deleteEmployeeData('${escapeInlineArg(rec.id)}')" title="Delete employee" aria-label="Delete employee"><i class="bi bi-trash"></i></button>
       </div>
     ` : '';
 
@@ -1111,10 +1111,10 @@ export function renderManpowerPlanning() {
                     <td><span class="badge ${statusClass}">${escapeHTML(status)}</span></td>
                     <td class="text-end pe-3">
                         ${canManagePlans ? `<div class="btn-group btn-group-sm">
-                            <button class="btn btn-outline-primary" onclick="window.__app.loadManpowerPlanForEdit('${escapeInlineArg(plan.id)}')" title="Edit plan">
+                            <button class="btn btn-outline-primary" onclick="window.__app.loadManpowerPlanForEdit('${escapeInlineArg(plan.id)}')" title="Edit plan" aria-label="Edit plan">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <button class="btn btn-outline-danger" onclick="window.__app.deleteManpowerPlanData('${escapeInlineArg(plan.id)}')" title="Delete plan">
+                            <button class="btn btn-outline-danger" onclick="window.__app.deleteManpowerPlanData('${escapeInlineArg(plan.id)}')" title="Delete plan" aria-label="Delete plan">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </div>` : '<span class="text-muted small">Read only</span>'}
@@ -1500,12 +1500,12 @@ export function renderRecruitmentBoard() {
                                 ${card.notes ? `<div class="small text-muted mb-3">${escapeHTML(card.notes)}</div>` : ''}
                                 <div class="d-flex justify-content-between align-items-center gap-2">
                                     <div class="btn-group btn-group-sm">
-                                        ${canMovePrev ? `<button class="btn btn-outline-secondary" onclick="window.__app.moveRecruitmentCard('${escapeInlineArg(card.id)}', 'prev')" title="Move backward"><i class="bi bi-arrow-left"></i></button>` : ''}
-                                        ${canMoveNext ? `<button class="btn btn-outline-secondary" onclick="window.__app.moveRecruitmentCard('${escapeInlineArg(card.id)}', 'next')" title="Move forward"><i class="bi bi-arrow-right"></i></button>` : ''}
+                                        ${canMovePrev ? `<button class="btn btn-outline-secondary" onclick="window.__app.moveRecruitmentCard('${escapeInlineArg(card.id)}', 'prev')" title="Move backward" aria-label="Move backward"><i class="bi bi-arrow-left"></i></button>` : ''}
+                                        ${canMoveNext ? `<button class="btn btn-outline-secondary" onclick="window.__app.moveRecruitmentCard('${escapeInlineArg(card.id)}', 'next')" title="Move forward" aria-label="Move forward"><i class="bi bi-arrow-right"></i></button>` : ''}
                                     </div>
                                     ${canManage ? `<div class="btn-group btn-group-sm">
-                                        <button class="btn btn-outline-primary" onclick="window.__app.loadRecruitmentCardForEdit('${escapeInlineArg(card.id)}')" title="Edit recruitment card"><i class="bi bi-pencil"></i></button>
-                                        <button class="btn btn-outline-danger" onclick="window.__app.deleteRecruitmentCard('${escapeInlineArg(card.id)}')" title="Delete recruitment card"><i class="bi bi-trash"></i></button>
+                                        <button class="btn btn-outline-primary" onclick="window.__app.loadRecruitmentCardForEdit('${escapeInlineArg(card.id)}')" title="Edit recruitment card" aria-label="Edit recruitment card"><i class="bi bi-pencil"></i></button>
+                                        <button class="btn btn-outline-danger" onclick="window.__app.deleteRecruitmentCard('${escapeInlineArg(card.id)}')" title="Delete recruitment card" aria-label="Delete recruitment card"><i class="bi bi-trash"></i></button>
                                     </div>` : ''}
                                 </div>
                             </div>
@@ -1615,10 +1615,10 @@ export function renderHeadcountRequests() {
                 <td class="text-end">${escapeHTML(targetHire)}</td>
                 <td class="text-end pe-3">
                     <div class="btn-group btn-group-sm">
-                        ${canEdit ? `<button class="btn btn-outline-primary" onclick="window.__app.loadHeadcountRequestForEdit('${escapeInlineArg(request.id)}')" title="Edit request"><i class="bi bi-pencil"></i></button>` : ''}
-                        ${canApprove ? `<button class="btn btn-outline-primary" onclick="window.__app.approveHeadcountRequest('${escapeInlineArg(request.id)}')" title="Approve request"><i class="bi bi-check2"></i></button>` : ''}
-                        ${canApprove ? `<button class="btn btn-outline-danger" onclick="window.__app.rejectHeadcountRequest('${escapeInlineArg(request.id)}')" title="Reject request"><i class="bi bi-x-lg"></i></button>` : ''}
-                        ${!canApprove && canEdit && status === 'pending' ? `<button class="btn btn-outline-secondary" onclick="window.__app.cancelHeadcountRequest('${escapeInlineArg(request.id)}')" title="Cancel request"><i class="bi bi-slash-circle"></i></button>` : ''}
+                        ${canEdit ? `<button class="btn btn-outline-primary" onclick="window.__app.loadHeadcountRequestForEdit('${escapeInlineArg(request.id)}')" title="Edit request" aria-label="Edit request"><i class="bi bi-pencil"></i></button>` : ''}
+                        ${canApprove ? `<button class="btn btn-outline-primary" onclick="window.__app.approveHeadcountRequest('${escapeInlineArg(request.id)}')" title="Approve request" aria-label="Approve request"><i class="bi bi-check2"></i></button>` : ''}
+                        ${canApprove ? `<button class="btn btn-outline-danger" onclick="window.__app.rejectHeadcountRequest('${escapeInlineArg(request.id)}')" title="Reject request" aria-label="Reject request"><i class="bi bi-x-lg"></i></button>` : ''}
+                        ${!canApprove && canEdit && status === 'pending' ? `<button class="btn btn-outline-secondary" onclick="window.__app.cancelHeadcountRequest('${escapeInlineArg(request.id)}')" title="Cancel request" aria-label="Cancel request"><i class="bi bi-slash-circle"></i></button>` : ''}
                     </div>
                 </td>
             </tr>

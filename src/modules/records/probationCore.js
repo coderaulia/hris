@@ -228,11 +228,11 @@ export function renderProbationPipView() {
                 <td class="text-center"><span class="badge ${decisionClass}">${escapeHTML(decision)}</span></td>
                 <td class="text-end">
                     <div class="btn-group btn-group-sm">
-                        <button class="btn btn-outline-primary" onclick="window.__app.reviewProbation('${escapeInlineArg(row.id)}')" title="Review Form">
+                        <button class="btn btn-outline-primary" onclick="window.__app.reviewProbation('${escapeInlineArg(row.id)}')" title="Review Form" aria-label="Review Form">
                             <i class="bi bi-pencil"></i>
                         </button>
                         ${canManageAttendance() ? `
-                        <button class="btn btn-outline-secondary" onclick="window.__app.addProbationAttendanceEntry('${escapeInlineArg(row.id)}')" title="Attendance Entry">
+                        <button class="btn btn-outline-secondary" onclick="window.__app.addProbationAttendanceEntry('${escapeInlineArg(row.id)}')" title="Attendance Entry" aria-label="Attendance Entry">
                             <i class="bi bi-calendar-plus"></i>
                         </button>
                         ` : ''}
@@ -273,7 +273,7 @@ export function renderProbationPipView() {
                 <td>${escapeHTML(plan.trigger_period || '-')}</td>
                 <td class="text-center"><span class="badge ${statusClass}">${escapeHTML(status)}</span></td>
                 <td class="text-end">
-                    <button class="btn btn-sm btn-outline-primary" onclick="window.__app.updatePipPlanStatus('${escapeInlineArg(plan.id)}')" title="Update Status">
+                    <button class="btn btn-sm btn-outline-primary" onclick="window.__app.updatePipPlanStatus('${escapeInlineArg(plan.id)}')" title="Update Status" aria-label="Update Status">
                         <i class="bi bi-pencil"></i>
                     </button>
                 </td>

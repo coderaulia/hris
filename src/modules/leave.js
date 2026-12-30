@@ -106,7 +106,7 @@ function requestFormHtml(leaveTypes) {
     <div class="card shadow-sm border-0 mb-3" id="leave-form-card">
         <div class="card-header bg-white border-bottom py-2 d-flex justify-content-between align-items-center">
             <h6 class="m-0 fw-bold"><i class="bi bi-calendar-plus me-1"></i>Submit Leave Request</h6>
-            <button type="button" class="btn btn-sm btn-link p-0" id="leave-form-toggle">
+            <button type="button" class="btn btn-sm btn-link p-0" id="leave-form-toggle" title="Show or hide the request form" aria-label="Show or hide the request form">
                 <i class="bi bi-chevron-down" id="leave-form-icon"></i>
             </button>
         </div>
@@ -350,10 +350,10 @@ function renderPendingTable() {
             <td class="text-center">${escapeHTML(fmtDays(r.days_count))}</td>
             <td class="small text-truncate" style="max-width:140px;" title="${escapeHTML(r.reason || '')}">${escapeHTML(r.reason || '-')}</td>
             <td class="text-end d-flex gap-1 justify-content-end">
-                <button class="btn btn-sm btn-outline-primary leave-approve-btn" data-id="${escapeHTML(r.id)}" title="Approve">
+                <button class="btn btn-sm btn-outline-primary leave-approve-btn" data-id="${escapeHTML(r.id)}" title="Approve" aria-label="Approve">
                     <i class="bi bi-check-lg"></i>
                 </button>
-                <button class="btn btn-sm btn-danger leave-reject-btn" data-id="${escapeHTML(r.id)}" title="Reject">
+                <button class="btn btn-sm btn-danger leave-reject-btn" data-id="${escapeHTML(r.id)}" title="Reject" aria-label="Reject">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </td>

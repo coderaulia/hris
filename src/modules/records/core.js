@@ -117,8 +117,8 @@ export function renderRecordsTable(filterKeys = null) {
         } else {
             // Manager/Admin actions
             actions = `
-        <button class="btn btn-outline-secondary" onclick="window.__app.editRecordSafe('${escapeInlineArg(rec.id)}')" title="Edit"><i class="bi bi-pencil"></i></button>
-        ${isAdmin() ? `<button class="btn btn-outline-danger" onclick="window.__app.deleteRecordSafe('${escapeInlineArg(rec.id)}')" title="Delete"><i class="bi bi-trash"></i></button>` : ''}`;
+        <button class="btn btn-outline-secondary" onclick="window.__app.editRecordSafe('${escapeInlineArg(rec.id)}')" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></button>
+        ${isAdmin() ? `<button class="btn btn-outline-danger" onclick="window.__app.deleteRecordSafe('${escapeInlineArg(rec.id)}')" title="Delete" aria-label="Delete"><i class="bi bi-trash"></i></button>` : ''}`;
         }
 
         tbody.innerHTML += `
@@ -141,8 +141,8 @@ export function renderRecordsTable(filterKeys = null) {
         </td>
         <td class="text-end">
           <div class="btn-group btn-group-sm shadow-sm" role="group">
-            <button class="btn btn-outline-secondary" onclick="window.__app.openTrainingLog('${escapeInlineArg(rec.id)}')" title="Training"><i class="bi bi-mortarboard"></i></button>
-            ${pct > 0 ? `<button class="btn btn-outline-primary" onclick="window.__app.openReportByVal('${escapeInlineArg(rec.id)}')" title="Report"><i class="bi bi-eye"></i></button>` : ''}
+            <button class="btn btn-outline-secondary" onclick="window.__app.openTrainingLog('${escapeInlineArg(rec.id)}')" title="Training" aria-label="Training"><i class="bi bi-mortarboard"></i></button>
+            ${pct > 0 ? `<button class="btn btn-outline-primary" onclick="window.__app.openReportByVal('${escapeInlineArg(rec.id)}')" title="Report" aria-label="Report"><i class="bi bi-eye"></i></button>` : ''}
             ${actions}
           </div>
         </td>
@@ -367,7 +367,7 @@ function renderTrainingHistory() {
         if (item.status === 'pending') {
             statusBadge = '<span class="badge bg-warning text-dark">Pending</span>';
             if (!isEmployee()) {
-                actionBtn = `<button class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="window.__app.approveTraining(${index})" title="Approve"><i class="bi bi-check"></i></button>`;
+                actionBtn = `<button class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="window.__app.approveTraining(${index})" title="Approve" aria-label="Approve"><i class="bi bi-check"></i></button>`;
             }
         } else if (item.status === 'rejected') {
             statusBadge = '<span class="badge bg-danger">Rejected</span>';
@@ -379,10 +379,10 @@ function renderTrainingHistory() {
         if (!isEmployee() && !isOwnTrainingLog()) {
             controls = `
         ${actionBtn}
-        <button class="btn btn-sm btn-link text-primary p-0 me-1" onclick="window.__app.editTrainingItem(${index})"><i class="bi bi-pencil"></i></button>
-        <button class="btn btn-sm btn-link text-danger p-0" onclick="window.__app.deleteTrainingItem(${index})"><i class="bi bi-trash"></i></button>`;
+        <button class="btn btn-sm btn-link text-primary p-0 me-1" onclick="window.__app.editTrainingItem(${index})" title="Edit training record" aria-label="Edit training record"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-sm btn-link text-danger p-0" onclick="window.__app.deleteTrainingItem(${index})" title="Delete training record" aria-label="Delete training record"><i class="bi bi-trash"></i></button>`;
         } else if (item.status === 'pending') {
-            controls = `<button class="btn btn-sm btn-link text-danger p-0" onclick="window.__app.deleteTrainingItem(${index})"><i class="bi bi-trash"></i></button>`;
+            controls = `<button class="btn btn-sm btn-link text-danger p-0" onclick="window.__app.deleteTrainingItem(${index})" title="Delete training record" aria-label="Delete training record"><i class="bi bi-trash"></i></button>`;
         }
 
         tbody.innerHTML += `

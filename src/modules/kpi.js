@@ -309,7 +309,7 @@ function renderKpiPendingApprovals() {
     const definitionHtml = definitionRows.map(row => {
         const targetText = `${formatNumber(row.target || 0)} ${escapeHTML(row.unit || '')}`.trim();
         const actions = canApprove
-            ? `<div class="btn-group btn-group-sm ms-2"><button class="btn btn-outline-primary" onclick="window.__app.approveKpiDefinitionVersion('${escapeInlineArg(row.id)}')"><i class="bi bi-check-lg"></i></button><button class="btn btn-outline-danger" onclick="window.__app.rejectKpiDefinitionVersion('${escapeInlineArg(row.id)}')"><i class="bi bi-x-lg"></i></button></div>`
+            ? `<div class="btn-group btn-group-sm ms-2"><button class="btn btn-outline-primary" onclick="window.__app.approveKpiDefinitionVersion('${escapeInlineArg(row.id)}')" title="Approve change" aria-label="Approve change"><i class="bi bi-check-lg"></i></button><button class="btn btn-outline-danger" onclick="window.__app.rejectKpiDefinitionVersion('${escapeInlineArg(row.id)}')" title="Reject change" aria-label="Reject change"><i class="bi bi-x-lg"></i></button></div>`
             : '<span class="badge bg-light text-muted border ms-2">Awaiting HR</span>';
 
         return `<div class="border rounded p-2 mb-2 bg-white">
@@ -331,7 +331,7 @@ function renderKpiPendingApprovals() {
             ? 'Clear override'
             : `${formatNumber(row.target_value)} ${escapeHTML(row.unit || def?.unit || '')}`.trim();
         const actions = canApprove
-            ? `<div class="btn-group btn-group-sm ms-2"><button class="btn btn-outline-primary" onclick="window.__app.approveKpiTargetVersion('${escapeInlineArg(row.id)}')"><i class="bi bi-check-lg"></i></button><button class="btn btn-outline-danger" onclick="window.__app.rejectKpiTargetVersion('${escapeInlineArg(row.id)}')"><i class="bi bi-x-lg"></i></button></div>`
+            ? `<div class="btn-group btn-group-sm ms-2"><button class="btn btn-outline-primary" onclick="window.__app.approveKpiTargetVersion('${escapeInlineArg(row.id)}')" title="Approve change" aria-label="Approve change"><i class="bi bi-check-lg"></i></button><button class="btn btn-outline-danger" onclick="window.__app.rejectKpiTargetVersion('${escapeInlineArg(row.id)}')" title="Reject change" aria-label="Reject change"><i class="bi bi-x-lg"></i></button></div>`
             : '<span class="badge bg-light text-muted border ms-2">Awaiting HR</span>';
 
         return `<div class="border rounded p-2 mb-2 bg-white">
@@ -501,9 +501,9 @@ function renderKpiDefinitions() {
             ${formatKpiStatusBadge(kpi.approval_status)}
           </div>
           ${isEditor ? `<div class="btn-group btn-group-sm">
-            <button class="btn btn-outline-secondary" onclick="window.__app.copyKpiDef('${escapeInlineArg(kpi.id)}')" title="Copy KPI"><i class="bi bi-files"></i></button>
-            <button class="btn btn-outline-primary" onclick="window.__app.editKpiDef('${escapeInlineArg(kpi.id)}')" title="Edit KPI"><i class="bi bi-pencil"></i></button>
-            <button class="btn btn-outline-danger" onclick="window.__app.removeKpiDef('${escapeInlineArg(kpi.id)}')" title="Delete KPI"><i class="bi bi-trash"></i></button>
+            <button class="btn btn-outline-secondary" onclick="window.__app.copyKpiDef('${escapeInlineArg(kpi.id)}')" title="Copy KPI" aria-label="Copy KPI"><i class="bi bi-files"></i></button>
+            <button class="btn btn-outline-primary" onclick="window.__app.editKpiDef('${escapeInlineArg(kpi.id)}')" title="Edit KPI" aria-label="Edit KPI"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-outline-danger" onclick="window.__app.removeKpiDef('${escapeInlineArg(kpi.id)}')" title="Delete KPI" aria-label="Delete KPI"><i class="bi bi-trash"></i></button>
           </div>` : ''}
         </div>`;
         });
@@ -902,8 +902,8 @@ export async function renderKpiHistory() {
         <td class="text-end">
           ${canEditRecord ? `
             <div class="btn-group btn-group-sm" role="group">
-                <button class="btn btn-outline-primary" onclick="window.__app.editKpiRecord('${escapeInlineArg(record.id)}')" title="Edit KPI Record"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-outline-danger" onclick="window.__app.removeKpiRecord('${escapeInlineArg(record.id)}')" title="Delete KPI Record"><i class="bi bi-trash"></i></button>
+                <button class="btn btn-outline-primary" onclick="window.__app.editKpiRecord('${escapeInlineArg(record.id)}')" title="Edit KPI Record" aria-label="Edit KPI Record"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-outline-danger" onclick="window.__app.removeKpiRecord('${escapeInlineArg(record.id)}')" title="Delete KPI Record" aria-label="Delete KPI Record"><i class="bi bi-trash"></i></button>
             </div>
           ` : ''}
         </td>

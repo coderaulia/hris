@@ -750,7 +750,7 @@ function renderDeptKpiCards(records) {
         <div class="col-md-4 col-lg-3">
             <div class="card border-0 shadow-sm h-100 dept-kpi-card" role="button"
                  onclick="window.__app.openDeptKpiModal('${escapeInlineArg(dept)}')"
-                 style="background: ${c.bg}; border-left: 4px solid ${c.border} !important; transition: transform .15s, box-shadow .15s;">
+                 style="background: ${c.bg}; border-left: 4px solid ${c.border} !important;">
                 <div class="card-body py-3 px-3">
                     <div class="d-flex align-items-center mb-2">
                         <div class="rounded-circle d-flex align-items-center justify-content-center me-2"

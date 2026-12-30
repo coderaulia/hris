@@ -79,7 +79,7 @@ test("manager KPI definition moves from submitted to approved through governance
 		.filter({ hasText: kpiName })
 		.first();
 	await expect(pendingCard).toBeVisible();
-	await pendingCard.locator(".btn-outline-success").click();
+	await pendingCard.getByRole("button", { name: "Approve change" }).click();
 	await expectSuccessToast(superadminPage, /approved/i);
 
 	const superadminToken = await signInAs("superadmin");

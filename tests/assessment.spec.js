@@ -35,7 +35,7 @@ async function acceptOverwriteIfPrompted(page) {
 	await expect(popup.or(page.locator("#step-form")).filter({ visible: true }).first()).toBeVisible();
 	if (await popup.isVisible().catch(() => false)) {
 		const text = await popup.textContent();
-		if (/overwrite/i.test(text || "")) {
+		if (/overwrite|replace/i.test(text || "")) {
 			await page.locator(".swal2-confirm").click();
 		}
 	}

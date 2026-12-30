@@ -56,23 +56,10 @@ body {
 /* ---- TAB LOGIC ---- */
 .content-section {
   display: none !important;
-  animation: fadeSlideIn 0.35s ease-out;
 }
 
 .content-section.active {
   display: block !important;
-}
-
-@keyframes fadeSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* ---- LOGIN SCREEN ---- */
@@ -158,27 +145,6 @@ body {
   position: relative;
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-2);
-}
-
-.stat-card::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--brand);
-  opacity: 0;
-  transition: var(--transition-ui);
-}
-
-.stat-card:hover::after {
-  opacity: 1;
-}
-
 .stat-icon {
   width: 40px;
   height: 40px;
@@ -217,8 +183,7 @@ body {
 
 /* ---- DEPARTMENT KPI CARDS ---- */
 .dept-kpi-card:hover {
-  transform: translateY(-3px) !important;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: var(--shadow-2) !important;
 }
 
 /* ---- CARDS ---- */
@@ -256,10 +221,6 @@ body {
   border-radius: var(--radius-sm);
   font-weight: 500;
   transition: var(--transition-ui);
-}
-
-.btn:hover {
-  transform: translateY(-1px);
 }
 
 .btn-primary {
@@ -467,17 +428,6 @@ body {
     print-color-adjust: exact !important;
   }}
 
-/* Smooth transitions */
-body,
-.card,
-.table,
-.form-control,
-.form-select,
-.bg-light,
-.bg-white,
-.nav-link {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
 
 /* ---- RESPONSIVE ---- */
 @media (max-width: 768px) {
@@ -1421,4 +1371,66 @@ body,
 
 .list-state-error i {
   color: var(--danger);
+}
+
+/* ---- TYPE ---- */
+h1, h2, h3, .topbar-title, .employee-directory-title {
+  letter-spacing: -0.02em;
+}
+
+h4, h5 {
+  letter-spacing: -0.01em;
+}
+
+table, .table, .stat-card, .employee-stat-card, .side-panel input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- ACCESSIBILITY ---- */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.side-panel:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 768px) {
+  .btn,
+  .form-control,
+  .form-select,
+  .nav-link,
+  .sidebar-link,
+  .sidebar-group-toggle,
+  .btn-close {
+    min-height: 44px;
+  }
+
+  .btn,
+  .btn-close {
+    min-width: 44px;
+  }
+
+  .btn:not(.btn-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+  }
+
+  .btn.hidden,
+  .btn.d-none {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

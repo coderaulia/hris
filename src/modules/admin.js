@@ -89,8 +89,8 @@ export function renderAdminList() {
 
         const actions = canManagePosition(pos) ? `
       <div class="d-flex gap-1">
-        <button class="btn btn-sm btn-outline-primary" onclick="window.__app.loadPositionForEdit('${safePosInline}')" title="Edit"><i class="bi bi-pencil"></i></button>
-        <button class="btn btn-sm btn-outline-danger" onclick="window.__app.deletePositionConfig('${safePosInline}')" title="Delete"><i class="bi bi-trash"></i></button>
+        <button class="btn btn-sm btn-outline-primary" onclick="window.__app.loadPositionForEdit('${safePosInline}')" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-sm btn-outline-danger" onclick="window.__app.deletePositionConfig('${safePosInline}')" title="Delete" aria-label="Delete"><i class="bi bi-trash"></i></button>
       </div>` : '';
 
         listEl.innerHTML += `
@@ -124,7 +124,7 @@ function renderCompetencyEditor() {
         <div class="comp-edit-row border rounded p-2 mb-2 bg-white" data-index="${index}">
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="badge bg-secondary small">#${index + 1}</span>
-                <button class="btn btn-sm btn-link text-danger p-0" onclick="window.__app.removeCompetencyRow(${index})" title="Remove"><i class="bi bi-x-circle-fill"></i></button>
+                <button class="btn btn-sm btn-link text-danger p-0" onclick="window.__app.removeCompetencyRow(${index})" title="Remove" aria-label="Remove"><i class="bi bi-x-circle-fill"></i></button>
             </div>
             <input type="text" class="form-control form-control-sm mb-1 comp-name" value="${escapeHTML(c.name)}" placeholder="Skill Name">
             <input type="text" class="form-control form-control-sm mb-1 comp-rec" value="${escapeHTML(c.rec || '')}" placeholder="Recommended Training">
@@ -159,7 +159,7 @@ export function addCompetencyRow() {
     div.innerHTML = `
         <div class="d-flex justify-content-between align-items-center mb-1">
             <span class="badge bg-success small">#${index + 1} (new)</span>
-            <button class="btn btn-sm btn-link text-danger p-0" onclick="this.closest('.comp-edit-row').remove()" title="Remove"><i class="bi bi-x-circle-fill"></i></button>
+            <button class="btn btn-sm btn-link text-danger p-0" onclick="this.closest('.comp-edit-row').remove()" title="Remove" aria-label="Remove"><i class="bi bi-x-circle-fill"></i></button>
         </div>
         <input type="text" class="form-control form-control-sm mb-1 comp-name" value="" placeholder="Skill Name" autofocus>
         <input type="text" class="form-control form-control-sm mb-1 comp-rec" value="" placeholder="Recommended Training">

@@ -203,7 +203,7 @@ function renderProbationAttendanceRulesEditor() {
                     <input type="number" min="0" step="0.1" class="form-control form-control-sm probation-rule-tier-points" value="${escapeHTML(String(tier.points))}">
                 </div>
                 <div class="col-sm-2">
-                    <button type="button" class="btn btn-outline-danger btn-sm w-100" onclick="window.__app.removeProbationAttendanceRuleTier(${index}, ${tierIndex})">
+                    <button type="button" class="btn btn-outline-danger btn-sm w-100" onclick="window.__app.removeProbationAttendanceRuleTier(${index}, ${tierIndex})" title="Remove this rule" aria-label="Remove this rule">
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>
@@ -535,7 +535,7 @@ function renderDeptPositions() {
             positionsHtml += `
             <div class="input-group input-group-sm mb-1">
                 <input type="text" class="form-control dept-pos-input" value="${escapeHTML(pos)}" data-dept="${safeDept}" placeholder="Position name">
-                <button class="btn btn-outline-danger btn-sm" type="button" onclick="this.closest('.input-group').remove()"><i class="bi bi-x"></i></button>
+                <button class="btn btn-outline-danger btn-sm" type="button" onclick="this.closest('.input-group').remove()" title="Remove" aria-label="Remove"><i class="bi bi-x"></i></button>
             </div>`;
         });
 
@@ -546,7 +546,7 @@ function renderDeptPositions() {
                     <i class="bi bi-building text-success"></i>
                     <input type="text" class="form-control form-control-sm fw-bold dept-name-input" value="${safeDept}" placeholder="Department Name" style="max-width: 300px;">
                 </div>
-                <button class="btn btn-sm btn-outline-danger" onclick="this.closest('.org-dept-card').remove()" title="Remove Department"><i class="bi bi-trash"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="this.closest('.org-dept-card').remove()" title="Remove Department" aria-label="Remove Department"><i class="bi bi-trash"></i></button>
             </div>
             <div class="card-body py-2">
                 <div class="dept-positions-list">
@@ -574,7 +574,7 @@ export function addOrgDepartment() {
                 <i class="bi bi-building text-success"></i>
                 <input type="text" class="form-control form-control-sm fw-bold dept-name-input" value="" placeholder="New Department Name" style="max-width: 300px;" autofocus>
             </div>
-            <button class="btn btn-sm btn-outline-danger" onclick="this.closest('.org-dept-card').remove()" title="Remove Department"><i class="bi bi-trash"></i></button>
+            <button class="btn btn-sm btn-outline-danger" onclick="this.closest('.org-dept-card').remove()" title="Remove Department" aria-label="Remove Department"><i class="bi bi-trash"></i></button>
         </div>
         <div class="card-body py-2">
             <div class="dept-positions-list"></div>
@@ -590,7 +590,7 @@ export function addOrgPosition(btn) {
     div.className = 'input-group input-group-sm mb-1';
     div.innerHTML = `
         <input type="text" class="form-control dept-pos-input" value="" placeholder="Position name">
-        <button class="btn btn-outline-danger btn-sm" type="button" onclick="this.closest('.input-group').remove()"><i class="bi bi-x"></i></button>`;
+        <button class="btn btn-outline-danger btn-sm" type="button" onclick="this.closest('.input-group').remove()" title="Remove" aria-label="Remove"><i class="bi bi-x"></i></button>`;
     list.appendChild(div);
     div.querySelector('input').focus();
 }
@@ -680,8 +680,8 @@ function renderUserManagement() {
         <td>${authStatus}${mustChangeBadge}</td>
         <td class="text-end">
           <div class="btn-group btn-group-sm">
-            <button class="btn btn-outline-primary" onclick="window.__app.editUserRole('${escapeInlineArg(rec.id)}')" title="Change Role"><i class="bi bi-shield-lock"></i></button>
-            <button class="btn btn-outline-secondary" onclick="window.__app.setupUserLogin('${escapeInlineArg(rec.id)}')" title="Setup Login"><i class="bi bi-key"></i></button>
+            <button class="btn btn-outline-primary" onclick="window.__app.editUserRole('${escapeInlineArg(rec.id)}')" title="Change Role" aria-label="Change Role"><i class="bi bi-shield-lock"></i></button>
+            <button class="btn btn-outline-secondary" onclick="window.__app.setupUserLogin('${escapeInlineArg(rec.id)}')" title="Setup Login" aria-label="Setup Login"><i class="bi bi-key"></i></button>
           </div>
         </td>
       </tr>`;
