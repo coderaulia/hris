@@ -1484,3 +1484,33 @@ table, .table, .stat-card, .employee-stat-card, .side-panel input[type="number"]
     background: rgb(15 23 42 / 0.35);
   }
 }
+
+/* ---- EMPLOYEE HOME ---- */
+.home-greeting {
+  font-size: var(--text-md);
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-3);
+}
+
+.home-card {
+  margin: 0;
+}
+
+.home-card .list-state {
+  padding: var(--space-2) 0;
+}
+
+.home-card-title {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.home-figure {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}

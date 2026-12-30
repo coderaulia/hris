@@ -87,6 +87,7 @@ const FEATURE_LOADERS = {
 	overtime: () => import("./modules/overtime.js"),
 	reviews: () => import("./modules/reviews.js"),
 	lifecycle: () => import("./modules/lifecycle.js"),
+	home: () => import("./modules/home.js"),
 };
 
 const _featureModuleCache = {};
@@ -438,6 +439,8 @@ const { renderLifecycleView } = createFeatureActions("lifecycle", [
 	"renderLifecycleView",
 ]);
 
+const { renderHomeView } = createFeatureActions("home", ["renderHomeView"]);
+
 // Records sub-views that own their whole container.
 const RECORDS_FEATURE_VIEWS = Object.freeze({
 	"records-approvals": renderApprovalsView,
@@ -445,6 +448,7 @@ const RECORDS_FEATURE_VIEWS = Object.freeze({
 	"records-overtime": renderOvertimeView,
 	"records-reviews": renderReviewsView,
 	"records-lifecycle": renderLifecycleView,
+	"records-home": renderHomeView,
 });
 
 const RECORDS_VIEW_IDS = Object.freeze([
@@ -1301,7 +1305,7 @@ async function showApp() {
 	) {
 		await switchTab("tab-dashboard");
 	} else {
-		await switchTab("tab-records");
+		await switchTab("tab-records", { recordsView: "records-home" });
 	}
 }
 

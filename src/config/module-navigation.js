@@ -2,6 +2,26 @@ import { areAllModulesEnabled, isAnyModuleEnabled } from "./app-modules.js";
 
 const NAVIGATION_GROUPS = Object.freeze([
 	{
+		id: "nav-group-home",
+		label: "Home",
+		icon: "bi-house",
+		roles: ["employee"],
+		endpoints: [],
+		children: [
+			{
+				id: "nav-home",
+				modules: ["core"],
+				label: "Today",
+				description: "Clock, leave and requests",
+				tabId: "tab-records",
+				navId: "nav-records",
+				tabOptions: { recordsView: "records-home" },
+				contentTitle: "Home",
+				contentDescription: "Your day, your leave and anything waiting on you.",
+			},
+		],
+	},
+	{
 		id: "nav-group-dashboard",
 		label: "Dashboard",
 		icon: "bi-speedometer2",

@@ -112,10 +112,12 @@ async function fetchMyAttendance(range = {}) {
     try {
         const { data, error } = await backend.attendance.listMyAttendance(employeeId, range);
         if (error) throw error;
+        state.myAttendanceFailed = false;
         state.myAttendance = asArray(data);
         emit('data:myAttendance', state.myAttendance);
         return state.myAttendance;
     } catch (error) {
+        state.myAttendanceFailed = !isMissingRelationError(error);
         if (!isMissingRelationError(error)) debugError('Fetch my attendance error:', error);
         state.myAttendance = [];
         emit('data:myAttendance', state.myAttendance);

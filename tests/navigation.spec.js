@@ -43,3 +43,15 @@ test.describe('on a phone', () => {
         await expect(sidebar).not.toBeInViewport();
     });
 });
+
+test('an employee starts on Home and can get to leave from it', async ({ page }) => {
+    await loginAs(page, 'employee');
+    await expect(title(page)).toHaveText('Home');
+    const home = page.locator('#records-home');
+    await expect(home.getByRole('heading', { name: 'Leave left' })).toBeVisible();
+    await expect(home.getByRole('heading', { name: 'Documents to sign' })).toBeVisible();
+    await expect(home.locator('#home-clock')).toContainText(/Clocked|Not clocked in/);
+    await expect(home.locator('#home-leave li').first()).toContainText(/\d+(\.\d+)? days?/);
+    await home.getByRole('button', { name: 'Request leave' }).click();
+    await expect(title(page)).toHaveText('Leave Management');
+});

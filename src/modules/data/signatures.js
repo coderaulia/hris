@@ -37,6 +37,7 @@ async function fetchMySignatureRequests() {
     try {
         const { data, error } = await backend.documents.listMySignatureRequests(signerId);
         if (error) throw error;
+        state.mySignatureRequestsFailed = false;
         state.mySignatureRequests = Array.isArray(data) ? data : [];
         emit('data:mySignatureRequests', state.mySignatureRequests);
         return state.mySignatureRequests;
@@ -44,6 +45,7 @@ async function fetchMySignatureRequests() {
         if (!isMissingRelationError(error)) {
             debugError('Fetch my signature requests error:', error);
         }
+        state.mySignatureRequestsFailed = !isMissingRelationError(error);
         state.mySignatureRequests = [];
         emit('data:mySignatureRequests', state.mySignatureRequests);
         return [];
