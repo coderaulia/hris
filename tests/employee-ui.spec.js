@@ -212,10 +212,11 @@ test.describe('Employee UI Workflows', () => {
         await page.locator('#employee-list-body tr').filter({ hasText: 'HR Partner Temp' })
             .getByTitle('Edit employee')
             .click();
-        await expect(page.locator('.swal2-popup')).toBeVisible();
-        await page.locator('#swal-emp-name').fill('HR Partner Updated');
-        await page.locator('#swal-emp-role').selectOption('manager');
-        await page.locator('.swal2-confirm').click();
+        const editor = page.getByRole('dialog', { name: 'Edit HR Partner Temp' });
+        await editor.locator('#emp-edit-name').fill('HR Partner Updated');
+        await editor.locator('#emp-edit-role').selectOption('manager');
+        await editor.getByRole('button', { name: 'Save changes' }).click();
+        await expect(editor).toHaveCount(0);
         await expect(page.locator('#employee-list-body')).toContainText('HR Partner Updated');
         expect(harness.requests.find(item => item.type === 'employee-update')?.payload).toMatchObject({
             name: 'HR Partner Updated',

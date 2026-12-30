@@ -1,3 +1,5 @@
+import { friendlyMessage } from '../lib/errors.js';
+import { openSidePanel } from '../lib/sidePanel.js';
 // ==================================================
 // EMPLOYEES MODULE — Staff Directory Management
 // (Superadmin only for add/edit/delete)
@@ -25,7 +27,6 @@ import {
 import { logActivity } from './data/activity.js';
 import { requireRecentAuth } from './auth.js';
 import * as notify from '../lib/notify.js';
-import { getSwal } from '../lib/swal.js';
 import { getChartCtor } from '../lib/chartLoader.js';
 
 const RECRUITMENT_STAGES = ['requested', 'sourcing', 'screening', 'interview', 'offer', 'hired', 'closed'];
@@ -447,111 +448,93 @@ export function loadEmployeeForEdit(id) {
     if (!rec) return;
     const formOptions = getEmployeeFormOptionData();
 
-    getSwal().then(Swal => Swal.fire({
-        title: `Edit ${escapeHTML(rec.name)}`,
-        width: 760,
-        confirmButtonText: 'Save Changes',
-        cancelButtonText: 'Cancel',
-        showCancelButton: true,
-        focusConfirm: false,
+    const value = name => document.getElementById(`emp-edit-${name}`)?.value?.trim() || '';
+    openSidePanel({
+        title: `Edit ${rec.name}`,
+        saveLabel: 'Save changes',
         html: `
             <div class="text-start">
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-bold text-muted">Employee ID</label>
-                        <input id="swal-emp-id" class="form-control" value="${escapeHTML(rec.id)}" disabled>
+                        <input id="emp-edit-id" class="form-control" value="${escapeHTML(rec.id)}" disabled>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-bold text-muted">Full Name</label>
-                        <input id="swal-emp-name" class="form-control" value="${escapeHTML(rec.name || '')}">
+                        <input id="emp-edit-name" class="form-control" value="${escapeHTML(rec.name || '')}">
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-bold text-muted">Position</label>
-                        <select id="swal-emp-position" class="form-select">${buildOptionsHtml(formOptions.positions, rec.position, '-- Select Position --')}</select>
+                        <select id="emp-edit-position" class="form-select">${buildOptionsHtml(formOptions.positions, rec.position, '-- Select Position --')}</select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-bold text-muted">Seniority</label>
-                        <select id="swal-emp-seniority" class="form-select">${buildOptionsHtml(formOptions.seniorityOptions, rec.seniority, '-- Select --')}</select>
+                        <select id="emp-edit-seniority" class="form-select">${buildOptionsHtml(formOptions.seniorityOptions, rec.seniority, '-- Select --')}</select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-bold text-muted">Department</label>
-                        <select id="swal-emp-department" class="form-select">${buildOptionsHtml(formOptions.departmentOptions, rec.department, '-- Select --')}</select>
+                        <select id="emp-edit-department" class="form-select">${buildOptionsHtml(formOptions.departmentOptions, rec.department, '-- Select --')}</select>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-bold text-muted">Reports To</label>
-                        <select id="swal-emp-manager" class="form-select">${buildOptionsHtml(formOptions.managerOptions, rec.manager_id, '-- Direct to Director --')}</select>
+                        <select id="emp-edit-manager" class="form-select">${buildOptionsHtml(formOptions.managerOptions, rec.manager_id, '-- Direct to Director --')}</select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-bold text-muted">Role</label>
-                        <select id="swal-emp-role" class="form-select">
+                        <select id="emp-edit-role" class="form-select">
                             ${buildOptionsHtml(['employee', 'manager', 'director', 'superadmin', 'hr'], rec.role, '-- Select Role --')}
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-bold text-muted">Date Joined</label>
-                        <input id="swal-emp-join" type="date" class="form-control" value="${escapeHTML(getInputValue(rec.join_date))}">
+                        <input id="emp-edit-join" type="date" class="form-control" value="${escapeHTML(getInputValue(rec.join_date))}">
                     </div>
                     <div class="col-12">
                         <label class="form-label small fw-bold text-muted">Login Email</label>
-                        <input id="swal-emp-email" type="email" class="form-control" value="${escapeHTML(rec.auth_email || '')}" placeholder="user@company.com">
+                        <input id="emp-edit-email" type="email" class="form-control" value="${escapeHTML(rec.auth_email || '')}" placeholder="user@company.com">
                     </div>
                 </div>
             </div>
         `,
-        didOpen: () => {
-            const deptSelect = document.getElementById('swal-emp-department');
-            const posSelect = document.getElementById('swal-emp-position');
-            syncScopedPositionSelect(
-                'swal-emp-position',
-                deptSelect?.value || rec.department || '',
-                rec.position || '',
-                '-- Select Position --'
-            );
-            if (deptSelect && posSelect) {
-                deptSelect.onchange = () => {
-                    syncScopedPositionSelect('swal-emp-position', deptSelect.value, '', '-- Select Position --');
-                };
-            }
-        },
-        preConfirm: async () => {
+        onSave: async (body, showError) => {
             const values = {
                 id: rec.id,
-                name: document.getElementById('swal-emp-name')?.value?.trim() || '',
-                pos: document.getElementById('swal-emp-position')?.value || '',
-                seniority: document.getElementById('swal-emp-seniority')?.value || '',
-                department: document.getElementById('swal-emp-department')?.value || getDepartment(document.getElementById('swal-emp-position')?.value || ''),
-                joinDate: document.getElementById('swal-emp-join')?.value || '',
+                name: value('name'),
+                pos: value('position'),
+                seniority: value('seniority'),
+                department: value('department') || getDepartment(value('position')),
+                joinDate: value('join'),
                 isEdit: true,
-                managerId: document.getElementById('swal-emp-manager')?.value || '',
-                authEmail: document.getElementById('swal-emp-email')?.value?.trim() || '',
-                role: document.getElementById('swal-emp-role')?.value || 'employee',
+                managerId: value('manager'),
+                authEmail: value('email'),
+                role: value('role') || 'employee',
             };
-
             if (!values.name || !values.pos || !values.joinDate) {
-                Swal.showValidationMessage('Name, position, and join date are required.');
+                showError('Name, position, and join date are required.');
                 return false;
             }
-
             if (values.authEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.authEmail)) {
-                Swal.showValidationMessage('Enter a valid login email.');
+                showError('Enter a valid login email.');
                 return false;
             }
-
-            return values;
+            try {
+                await persistEmployeeRecord(buildEmployeeRecordFromValues(values), true, { ...state.db[id] });
+            } catch (error) {
+                debugError('[employees] update failed:', error);
+                showError(friendlyMessage(error));
+                return false;
+            }
+            await notify.success('Employee Updated!');
+            renderEmployeeManager();
+            return true;
         },
-    })).then(async result => {
-        if (!result.isConfirmed || !result.value) return;
-
-        const values = result.value;
-        const oldSnapshot = { ...state.db[id] };
-        const updatedRecord = buildEmployeeRecordFromValues(values);
-
-        await persistEmployeeRecord(updatedRecord, true, oldSnapshot);
-        await notify.success('Employee Updated!');
-        renderEmployeeManager();
-    }).catch(async err => {
-        await notify.error('Failed to update employee: ' + (err.message || err));
     });
+
+    const department = document.getElementById('emp-edit-department');
+    syncScopedPositionSelect('emp-edit-position', department?.value || rec.department || '', rec.position || '', '-- Select Position --');
+    if (department) {
+        department.onchange = () => syncScopedPositionSelect('emp-edit-position', department.value, '', '-- Select Position --');
+    }
 }
 
 function getManpowerOptionData() {
