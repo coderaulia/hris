@@ -817,8 +817,11 @@ export const laravelAdapter = {
         recordEvent: async () => {
             return { data: null, error: new Error('Live Attendance is not available in Laravel mode yet') };
         },
-        updateRecord: async () => {
+        correctRecord: async () => {
             return { data: null, error: new Error('Live Attendance is not available in Laravel mode yet') };
+        },
+        listCorrections: async () => {
+            return { data: [], error: null };
         },
         deleteRecord: async () => {
             return { error: new Error('Live Attendance is not available in Laravel mode yet') };

@@ -441,13 +441,20 @@ export const supabaseAdapter = {
                 .select()
                 .single();
         },
-        updateRecord: async (id, patch) => {
+        correctRecord: async (id, { eventType, eventTime, reason }) => {
+            return await supabase.rpc('correct_attendance', {
+                p_record_id: id,
+                p_event_type: eventType,
+                p_event_time: eventTime,
+                p_reason: reason,
+            });
+        },
+        listCorrections: async (recordId) => {
             return await supabase
-                .from('attendance_records')
-                .update(patch)
-                .eq('id', id)
-                .select()
-                .single();
+                .from('attendance_corrections')
+                .select('*')
+                .eq('record_id', recordId)
+                .order('created_at', { ascending: false });
         },
         deleteRecord: async (id, storagePath) => {
             if (storagePath) {

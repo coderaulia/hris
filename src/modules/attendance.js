@@ -13,6 +13,8 @@ import {
     recordClockEvent,
     getAttendancePhotoUrl,
 } from './data/attendance.js';
+import { formatDateTime } from '../lib/format.js';
+import { openCorrection } from './attendanceCorrection.js';
 
 const CONTAINER_ID = 'records-attendance';
 const MAX_PHOTO_DIM = 1080;
@@ -28,14 +30,14 @@ function isHrView() {
     return role === 'superadmin' || role === 'hr';
 }
 
-function employeeName(employeeId) {
-    return state.db?.[employeeId]?.name || employeeId || '-';
+// HR cannot change their own punches; the database refuses it too.
+function canCorrect(record) {
+    return String(state.currentUser?.role || '').toLowerCase() === 'superadmin'
+        || record.employee_id !== state.currentUser?.id;
 }
 
-function fmtDateTime(value) {
-    if (!value) return '-';
-    const dt = new Date(value);
-    return Number.isNaN(dt.getTime()) ? '-' : dt.toLocaleString();
+function employeeName(employeeId) {
+    return state.db?.[employeeId]?.name || employeeId || '-';
 }
 
 // --- Selfie capture + client-side compression ----------------------------
@@ -214,9 +216,9 @@ function hrLogHtml() {
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light sticky-top"><tr>
                             <th>Employee</th><th>When</th><th>Type</th><th class="text-center">Geofence</th>
-                            <th>Coordinates</th><th class="text-end">Selfie</th>
+                            <th>Coordinates</th><th class="text-end">Selfie</th><th class="text-end">Actions</th>
                         </tr></thead>
-                        <tbody id="att-log-body"><tr><td colspan="6" class="text-muted small">Loading…</td></tr></tbody>
+                        <tbody id="att-log-body"><tr><td colspan="7" class="text-muted small">Loading…</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -252,7 +254,7 @@ function renderMyTable() {
     body.innerHTML = rows
         .map(
             r => `<tr>
-                <td>${escapeHTML(fmtDateTime(r.event_time))}</td>
+                <td>${escapeHTML(formatDateTime(r.event_time))}</td>
                 <td>${eventBadge(r.event_type)}</td>
                 <td class="text-center">${geofenceBadge(r.within_geofence)}</td>
                 <td class="text-end">${selfieCell(r)}</td>
@@ -266,7 +268,7 @@ function renderLogTable() {
     if (!body) return;
     const rows = Array.isArray(state.attendanceRecords) ? state.attendanceRecords : [];
     if (rows.length === 0) {
-        body.innerHTML = '<tr><td colspan="6" class="text-muted small">No attendance records.</td></tr>';
+        body.innerHTML = '<tr><td colspan="7" class="text-muted small">No attendance records.</td></tr>';
         return;
     }
     body.innerHTML = rows
@@ -277,11 +279,12 @@ function renderLogTable() {
                     : '—';
             return `<tr>
                 <td>${escapeHTML(employeeName(r.employee_id))}</td>
-                <td>${escapeHTML(fmtDateTime(r.event_time))}</td>
+                <td>${escapeHTML(formatDateTime(r.event_time))}${r.corrected_at ? ` <span class="badge bg-warning text-dark" title="${escapeHTML(r.correction_reason || '')}">Corrected</span>` : ''}</td>
                 <td>${eventBadge(r.event_type)}</td>
                 <td class="text-center">${geofenceBadge(r.within_geofence)}</td>
                 <td class="small">${escapeHTML(coords)}</td>
                 <td class="text-end">${selfieCell(r)}</td>
+                <td class="text-end">${canCorrect(r) ? `<button type="button" class="btn btn-sm btn-outline-secondary att-fix-btn" data-id="${escapeHTML(r.id)}">Correct</button>` : ''}</td>
             </tr>`;
         })
         .join('');
@@ -361,7 +364,7 @@ async function exportLog() {
         employee_id: r.employee_id,
         employee_name: employeeName(r.employee_id),
         event_type: r.event_type,
-        event_time: fmtDateTime(r.event_time),
+        event_time: formatDateTime(r.event_time),
         within_geofence: r.within_geofence === true ? 'Inside' : r.within_geofence === false ? 'Outside' : 'N/A',
         latitude: r.latitude ?? '',
         longitude: r.longitude ?? '',
@@ -375,6 +378,15 @@ async function exportLog() {
     } catch (err) {
         await notify.error(`Export failed: ${err?.message || String(err)}`);
     }
+}
+
+function logFilters() {
+    const from = document.getElementById('att-filter-from')?.value || '';
+    const to = document.getElementById('att-filter-to')?.value || '';
+    const filters = {};
+    if (from) filters.from = new Date(`${from}T00:00:00`).toISOString();
+    if (to) filters.to = new Date(`${to}T23:59:59`).toISOString();
+    return filters;
 }
 
 function bindHandlers(container) {
@@ -397,6 +409,17 @@ function bindHandlers(container) {
     });
 
     container.addEventListener('click', async event => {
+        const fixBtn = event.target.closest('.att-fix-btn');
+        if (fixBtn) {
+            const record = (state.attendanceRecords || []).find(r => r.id === fixBtn.dataset.id);
+            if (record && await openCorrection(record)) {
+                await fetchAttendance(logFilters());
+                renderLogTable();
+                await fetchMyAttendance();
+                renderMyTable();
+            }
+            return;
+        }
         if (event.target.closest('#att-take-selfie')) {
             document.getElementById('att-selfie-input')?.click();
             return;
@@ -425,12 +448,7 @@ function bindHandlers(container) {
             return;
         }
         if (event.target.closest('#att-apply-filter')) {
-            const from = document.getElementById('att-filter-from')?.value || '';
-            const to = document.getElementById('att-filter-to')?.value || '';
-            const filters = {};
-            if (from) filters.from = new Date(`${from}T00:00:00`).toISOString();
-            if (to) filters.to = new Date(`${to}T23:59:59`).toISOString();
-            await fetchAttendance(filters);
+            await fetchAttendance(logFilters());
             renderLogTable();
             return;
         }

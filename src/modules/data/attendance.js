@@ -69,10 +69,10 @@ async function saveWorkSite(site) {
         longitude: toNumber(site?.longitude, NaN),
         radius_m: Math.max(1, Math.round(toNumber(site?.radius_m, 150))),
         active: site?.active !== false,
-        created_by: currentEmployeeId() || null,
         updated_at: new Date().toISOString(),
     };
     if (site?.id) payload.id = site.id;
+    else payload.created_by = currentEmployeeId() || null;
     if (!payload.name || !Number.isFinite(payload.latitude) || !Number.isFinite(payload.longitude)) {
         throw new Error('Work site needs a name and valid coordinates');
     }
@@ -193,19 +193,33 @@ async function recordClockEvent({ eventType, geo = {}, photoBlob = null, note = 
     return saved;
 }
 
-async function correctAttendance(id, patch = {}) {
+async function correctAttendance(id, { eventType, eventTime, reason } = {}) {
     const recordId = String(id || '').trim();
-    if (!recordId) throw new Error('Attendance record id is required');
-    const nextPatch = { ...patch, corrected_by: currentEmployeeId() || null };
-    const { data, error } = await backend.attendance.updateRecord(recordId, nextPatch);
+    const text = String(reason || '').trim();
+    if (!recordId) throw new Error('Choose a punch to correct');
+    if (!VALID_EVENT_TYPES.has(eventType)) throw new Error('Choose clock in or clock out');
+    if (!eventTime || Number.isNaN(new Date(eventTime).getTime())) throw new Error('Enter the date and time');
+    if (text.length < 3) throw new Error('Say why the punch is being changed');
+
+    const { data, error } = await backend.attendance.correctRecord(recordId, {
+        eventType,
+        eventTime: new Date(eventTime).toISOString(),
+        reason: text,
+    });
     if (error) throw error;
     await logActivity({
         action: 'correct_attendance',
         entityType: 'attendance_record',
         entityId: recordId,
-        details: patch,
+        details: { event_type: eventType, reason: text },
     });
     return data;
+}
+
+async function fetchCorrections(recordId) {
+    const { data, error } = await backend.attendance.listCorrections(recordId);
+    if (error) throw error;
+    return asArray(data);
 }
 
 async function deleteAttendanceRecord(record) {
@@ -237,6 +251,7 @@ export {
     fetchAttendance,
     recordClockEvent,
     correctAttendance,
+    fetchCorrections,
     deleteAttendanceRecord,
     getAttendancePhotoUrl,
 };
