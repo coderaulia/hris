@@ -17,6 +17,11 @@ import * as notify from '../lib/notify.js';
 let probationAttendanceRulesDraft = null;
 
 // ---- RENDER SETTINGS PAGE ----
+// "document_template.restore" reads as "document template restore".
+const readable = value => String(value || '-').replace(/[._]+/g, ' ');
+// Long database ids are cut; the full value stays on hover and in the export.
+const shortId = value => (String(value).length > 16 ? `${String(value).slice(0, 8)}…` : String(value));
+
 function canAccessSettings() {
     return isAdmin() || state.currentUser?.role === 'manager' || state.currentUser?.role === 'hr';
 }
@@ -810,7 +815,7 @@ async function renderActivityLog() {
       <tr>
         <td class="small">${escapeHTML(formatDateTime(log.created_at))}</td>
         <td class="small fw-bold">${escapeHTML(actor)}</td>
-        <td class="small"><span class="badge bg-light text-dark border">${escapeHTML(log.action || '-')}</span></td>
+        <td class="small"><span class="badge bg-light text-dark border">${escapeHTML(readable(log.action))}</span></td>
         <td class="small text-muted">${escapeHTML(details || '-')}</td>
       </tr>`;
     });
@@ -899,9 +904,9 @@ function renderAuditLogTable(logs) {
       <tr>
         <td class="small">${escapeHTML(formatDateTime(log.created_at))}</td>
         <td class="small fw-bold">${escapeHTML(actor)}</td>
-        <td class="small"><span class="badge bg-light text-dark border">${escapeHTML(log.action || '-')}</span></td>
-        <td class="small text-capitalize">${escapeHTML(module)}</td>
-        <td class="small font-monospace">${escapeHTML(recordId)}</td>
+        <td class="small"><span class="badge bg-light text-dark border">${escapeHTML(readable(log.action))}</span></td>
+        <td class="small text-capitalize">${escapeHTML(readable(module))}</td>
+        <td class="small text-muted" title="${escapeHTML(recordId)}">${escapeHTML(shortId(recordId))}</td>
         <td class="small text-muted text-truncate" style="max-width: 300px;" title="${escapeHTML(details)}">${escapeHTML(details)}</td>
       </tr>`;
     });
