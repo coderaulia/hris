@@ -1463,3 +1463,13 @@ table, .table, .stat-card, .employee-stat-card, .side-panel input[type="number"]
   font-size: var(--text-xs);
   text-align: center;
 }
+
+.signature-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px dashed var(--ink-3);
+  border-radius: var(--radius);
+  background: #fff;
+  touch-action: none;
+}

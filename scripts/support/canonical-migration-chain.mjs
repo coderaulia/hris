@@ -35,6 +35,7 @@ export const CANONICAL_MIGRATION_CHAIN = Object.freeze([
     'migrations/20270101_attendance_corrections.sql',
     'migrations/20270102_leave_attachment_required.sql',
     'migrations/20270103_document_template_history.sql',
+    'migrations/20270104_signature_methods.sql',
 ]);
 
 function assertFilesExist(repoRoot, relativePaths) {

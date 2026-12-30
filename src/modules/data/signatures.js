@@ -84,7 +84,7 @@ async function createSignatureRequests(archive, signers = []) {
     return Array.isArray(data) ? data : rows;
 }
 
-async function signSignatureRequest(request, imageBlob) {
+async function signSignatureRequest(request, imageBlob, type = 'uploaded') {
     const id = String(request?.id || '').trim();
     const signerId = String(request?.signer_employee_id || '').trim();
     if (!id || !signerId) throw new Error('Signature request is invalid');
@@ -93,7 +93,7 @@ async function signSignatureRequest(request, imageBlob) {
     const storagePath = `${signerId}/${id}.png`;
     const patch = {
         status: 'signed',
-        signature_type: 'uploaded',
+        signature_type: ['uploaded', 'drawn', 'typed'].includes(type) ? type : 'uploaded',
         signed_at: new Date().toISOString(),
         decline_reason: null,
     };

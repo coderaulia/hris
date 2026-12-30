@@ -12,9 +12,9 @@ import {
     getDocumentPreviewUrl,
     getSignatureImageUrl,
 } from '../data/signatures.js';
+import { openSignaturePad } from './signaturePad.js';
 
 const CONTAINER_ID = 'records-signatures';
-const selectedFiles = new Map();
 let handlersBound = false;
 
 function statusBadge(status) {
@@ -36,8 +36,7 @@ function requestRow(req) {
     if (String(req.status).toLowerCase() === 'pending') {
         actions = `
             <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
-                <input type="file" class="form-control form-control-sm sig-file-input" data-id="${id}" accept="image/png,image/jpeg" style="max-width:240px;">
-                <button type="button" class="btn btn-sm btn-primary sig-sign-btn" data-id="${id}"><i class="bi bi-pen me-1"></i>Upload &amp; Sign</button>
+                <button type="button" class="btn btn-sm btn-primary sig-sign-btn" data-id="${id}"><i class="bi bi-pen me-1"></i>Sign</button>
                 <button type="button" class="btn btn-sm btn-outline-danger sig-decline-btn" data-id="${id}">Decline</button>
             </div>`;
     } else if (req.signature_storage_path) {
@@ -76,7 +75,6 @@ export async function renderSignatureInbox() {
     if (!container) return;
 
     bindInboxHandlers(container);
-    selectedFiles.clear();
 
     container.innerHTML = `
         <div class="card shadow-sm border-0">
@@ -113,16 +111,6 @@ function bindInboxHandlers(container) {
     if (handlersBound) return;
     handlersBound = true;
 
-    container.addEventListener('change', event => {
-        const fileInput = event.target.closest('.sig-file-input');
-        if (fileInput) {
-            const id = fileInput.dataset.id;
-            const file = fileInput.files && fileInput.files[0];
-            if (file) selectedFiles.set(id, file);
-            else selectedFiles.delete(id);
-        }
-    });
-
     container.addEventListener('click', async event => {
         const refreshBtn = event.target.closest('#sig-inbox-refresh');
         if (refreshBtn) {
@@ -154,25 +142,14 @@ function bindInboxHandlers(container) {
             const id = signBtn.dataset.id;
             const req = findRequest(id);
             if (!req) return;
-            const file = selectedFiles.get(id);
-            if (!file) {
-                await notify.warn('Please choose a signature image first.');
-                return;
-            }
-            try {
-                signBtn.disabled = true;
-                await notify.withLoading(
-                    () => signSignatureRequest(req, file),
-                    'Submitting Signature',
-                    'Uploading your signature…'
-                );
-                selectedFiles.delete(id);
-                await loadAndRender(container);
-                await notify.success('Signature submitted.');
-            } catch (err) {
-                await notify.error(`Could not submit signature: ${err?.message || String(err)}`);
-                signBtn.disabled = false;
-            }
+            const signed = await openSignaturePad({
+                documentName: String(req.document_filename || req.document_type || 'HR document'),
+                signerName: String(state.currentUser?.name || ''),
+                sign: (image, type) => signSignatureRequest(req, image, type),
+            });
+            if (!signed) return;
+            await loadAndRender(container);
+            await notify.success('Signature submitted.');
             return;
         }
 
