@@ -8,6 +8,7 @@ import {
     createScheduleResolver,
     jakartaDate,
     jakartaInstant,
+    lateArrivals,
     overtimeLimitWarnings,
     spanMinutes,
     weekStart,
@@ -236,6 +237,7 @@ async function saveShift(input) {
         break_minutes: breakMinutes,
         grace_minutes: graceMinutes,
         active: input.active !== false,
+        is_default: input.isDefault === true && input.active !== false,
     };
     if (input.id) row.id = input.id;
     const { data, error } = await backend.overtime.saveShift(row);
@@ -287,6 +289,27 @@ async function bulkAssign({ employeeIds, shiftId, from, to, includeWeekends = fa
     return rows.length;
 }
 
+/** Map of punch id -> minutes late, using the same rule as the payroll export. */
+async function fetchLateArrivals(punches) {
+    if (!punches?.length) return new Map();
+    const dates = punches.map((p) => jakartaDate(p.event_time)).sort();
+    const [from, to] = [dates[0], dates[dates.length - 1]];
+    const people = new Set(punches.map((p) => p.employee_id));
+    try {
+        const [shifts, assignments, holidays, leaves] = await Promise.all([
+            fetchShifts(),
+            fetchAssignments({ from, to, employeeId: people.size === 1 ? [...people][0] : undefined }),
+            fetchHolidays(from, to),
+            readList('fetchLateArrivals leave', backend.overtime.listPayrollLeave(from, to)),
+        ]);
+        return lateArrivals({ punches, leaves, shifts, assignments, holidays });
+    } catch (error) {
+        // The punches are still worth showing without the flag.
+        debugError('[overtime] late flags:', error);
+        return new Map();
+    }
+}
+
 // --- Payroll export ---
 
 async function buildPayrollReport({ from, to }) {
@@ -326,6 +349,7 @@ export {
     isHrUser,
     assignableEmployees,
     fetchShifts,
+    fetchLateArrivals,
     fetchAssignments,
     fetchOvertime,
     fetchHolidays,

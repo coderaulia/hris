@@ -54,18 +54,43 @@ export function spanMinutes(start, end) {
 /**
  * Returns (employeeId, date) => shift, or null when the day is a rest day.
  * Holidays are always rest days; otherwise an assignment wins, and without one
- * Monday to Friday follow DEFAULT_SHIFT.
+ * Monday to Friday follow the shift marked as default, else DEFAULT_SHIFT.
  */
 export function createScheduleResolver({ shifts = [], assignments = [], holidays = [] } = {}) {
     const shiftById = new Map(shifts.map((s) => [s.id, s]));
     const assigned = new Map(assignments.map((a) => [`${a.employee_id}|${a.work_date}`, a.shift_id]));
     const holidaySet = new Set(holidays.map((h) => h.holiday_date));
+    const fallback = shifts.find((s) => s.is_default && s.active !== false) || DEFAULT_SHIFT;
     return (employeeId, date) => {
         if (holidaySet.has(date)) return null;
         const shiftId = assigned.get(`${employeeId}|${date}`);
-        if (shiftId) return shiftById.get(shiftId) || DEFAULT_SHIFT;
-        return isWeekend(date) ? null : DEFAULT_SHIFT;
+        if (shiftId) return shiftById.get(shiftId) || fallback;
+        return isWeekend(date) ? null : fallback;
     };
+}
+
+/**
+ * Map of punch id -> minutes late, for the first clock-in of each scheduled day
+ * past the grace period. Days with approved leave are not flagged.
+ */
+export function lateArrivals({ punches = [], leaves = [], ...schedule }) {
+    const scheduleFor = createScheduleResolver(schedule);
+    const first = new Map();
+    for (const punch of punches) {
+        if (punch.event_type !== 'clock_in') continue;
+        const key = `${punch.employee_id}|${jakartaDate(punch.event_time)}`;
+        const seen = first.get(key);
+        if (!seen || Date.parse(punch.event_time) < Date.parse(seen.event_time)) first.set(key, punch);
+    }
+    const late = new Map();
+    for (const [key, punch] of first) {
+        const [id, date] = key.split('|');
+        const shift = scheduleFor(id, date);
+        if (!shift || leaves.some((l) => l.employee_id === id && date >= l.start_date && date <= l.end_date)) continue;
+        const minutes = Math.floor((Date.parse(punch.event_time) - jakartaInstant(date, shift.start_time)) / 60000);
+        if (minutes > shift.grace_minutes) late.set(punch.id, minutes);
+    }
+    return late;
 }
 
 // Pair punches into sessions, grouped by the Jakarta date of the clock-in.

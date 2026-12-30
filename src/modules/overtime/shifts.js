@@ -107,6 +107,8 @@ function shiftFormHtml(shift = {}) {
             ${field('shift-grace', 'Grace (min)', 'number', shift.grace_minutes ?? DEFAULT_SHIFT.grace_minutes)}
             <div class="col-12"><div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="shift-active" ${shift.active === false ? '' : 'checked'}>
                 <label class="form-check-label small" for="shift-active">Active</label></div>
+                <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="shift-default" ${shift.is_default ? 'checked' : ''}>
+                <label class="form-check-label small" for="shift-default">Default for weekdays with no assigned shift (used for late flags)</label></div>
                 <button type="submit" class="btn btn-sm btn-primary">${shift.id ? 'Save shift' : 'Add shift'}</button>
                 ${shift.id ? '<button type="button" class="btn btn-sm btn-link" data-shift="new">Cancel</button>' : ''}</div>
         </div>
@@ -116,7 +118,7 @@ function shiftFormHtml(shift = {}) {
 function definitionsHtml() {
     return card('Shifts', 'clock', table(
         ['Name', 'Hours', 'Break', 'Grace', 'Status', ''],
-        shifts.map((s) => `<tr><td>${escapeHTML(s.name)}</td><td class="text-nowrap">${escapeHTML(hhmm(s.start_time))}–${escapeHTML(hhmm(s.end_time))}</td>
+        shifts.map((s) => `<tr><td>${escapeHTML(s.name)}${s.is_default ? ' <span class="badge bg-info text-dark">Default</span>' : ''}</td><td class="text-nowrap">${escapeHTML(hhmm(s.start_time))}–${escapeHTML(hhmm(s.end_time))}</td>
             <td>${s.break_minutes} min</td><td>${s.grace_minutes} min</td>
             <td><span class="badge ${s.active ? 'bg-success' : 'bg-secondary'}">${s.active ? 'Active' : 'Inactive'}</span></td>
             <td class="text-end"><button type="button" class="btn btn-sm btn-outline-secondary" data-shift="edit" data-id="${escapeHTML(s.id)}">Edit</button></td></tr>`),
@@ -186,6 +188,7 @@ export async function onShiftsSubmit(form, panel, refresh) {
             breakMinutes: Number(value('#shift-break')),
             graceMinutes: Number(value('#shift-grace')),
             active: form.querySelector('#shift-active').checked,
+            isDefault: form.querySelector('#shift-default').checked,
         };
         if (await act(() => saveShift(input), 'Shift saved.')) await refresh();
     }

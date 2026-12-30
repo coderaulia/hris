@@ -13,6 +13,7 @@ import {
     recordClockEvent,
     getAttendancePhotoUrl,
 } from './data/attendance.js';
+import { fetchLateArrivals } from './data/overtime.js';
 import { formatDateTime } from '../lib/format.js';
 import { openCorrection } from './attendanceCorrection.js';
 import { sitesCardHtml, loadSites, onSiteClick } from './attendanceSites.js';
@@ -25,6 +26,8 @@ let handlersBound = false;
 let capturedBlob = null;
 let capturedUrl = null;
 let lastGeo = null;
+let myLate = new Map();
+let logLate = new Map();
 
 function isHrView() {
     const role = String(state.currentUser?.role || '').toLowerCase();
@@ -189,9 +192,9 @@ function clockCardHtml() {
                 <div class="table-responsive">
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light"><tr>
-                            <th>When</th><th>Type</th><th class="text-center">Geofence</th><th class="text-end">Selfie</th>
+                            <th>When</th><th>Type</th><th class="text-center">Geofence</th><th>Location</th><th class="text-end">Selfie</th>
                         </tr></thead>
-                        <tbody id="att-my-body"><tr><td colspan="4" class="text-muted small">Loading…</td></tr></tbody>
+                        <tbody id="att-my-body"><tr><td colspan="5" class="text-muted small">Loading…</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -217,7 +220,7 @@ function hrLogHtml() {
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light sticky-top"><tr>
                             <th>Employee</th><th>When</th><th>Type</th><th class="text-center">Geofence</th>
-                            <th>Coordinates</th><th class="text-end">Selfie</th><th class="text-end">Actions</th>
+                            <th>Location</th><th class="text-end">Selfie</th><th class="text-end">Actions</th>
                         </tr></thead>
                         <tbody id="att-log-body"><tr><td colspan="7" class="text-muted small">Loading…</td></tr></tbody>
                     </table>
@@ -238,6 +241,28 @@ function eventBadge(type) {
         : '<span class="badge bg-success">Clock In</span>';
 }
 
+function lateBadge(minutes) {
+    return minutes ? ` <span class="badge bg-warning text-dark">Late ${minutes} min</span>` : '';
+}
+
+function mapLink(record, label) {
+    if (record.latitude == null || record.longitude == null) return '<span class="text-muted small">—</span>';
+    const query = `${Number(record.latitude)},${Number(record.longitude)}`;
+    return `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
+}
+
+async function loadMyPunches() {
+    await fetchMyAttendance();
+    myLate = await fetchLateArrivals(state.myAttendance);
+    renderMyTable();
+}
+
+async function loadLog(filters = logFilters()) {
+    await fetchAttendance(filters);
+    logLate = await fetchLateArrivals(state.attendanceRecords);
+    renderLogTable();
+}
+
 function selfieCell(record) {
     return record?.photo_storage_path
         ? `<button type="button" class="btn btn-sm btn-link p-0 att-photo-btn" data-path="${escapeHTML(record.photo_storage_path)}">View</button>`
@@ -249,15 +274,16 @@ function renderMyTable() {
     if (!body) return;
     const rows = Array.isArray(state.myAttendance) ? state.myAttendance : [];
     if (rows.length === 0) {
-        body.innerHTML = '<tr><td colspan="4" class="text-muted small">No punches yet.</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" class="text-muted small">No punches yet.</td></tr>';
         return;
     }
     body.innerHTML = rows
         .map(
             r => `<tr>
-                <td>${escapeHTML(formatDateTime(r.event_time))}</td>
+                <td>${escapeHTML(formatDateTime(r.event_time))}${lateBadge(myLate.get(r.id))}</td>
                 <td>${eventBadge(r.event_type)}</td>
                 <td class="text-center">${geofenceBadge(r.within_geofence)}</td>
+                <td>${mapLink(r, 'Map')}</td>
                 <td class="text-end">${selfieCell(r)}</td>
             </tr>`
         )
@@ -274,16 +300,13 @@ function renderLogTable() {
     }
     body.innerHTML = rows
         .map(r => {
-            const coords =
-                r.latitude != null && r.longitude != null
-                    ? `${Number(r.latitude).toFixed(5)}, ${Number(r.longitude).toFixed(5)}`
-                    : '—';
+            const coords = `${Number(r.latitude).toFixed(5)}, ${Number(r.longitude).toFixed(5)}`;
             return `<tr>
                 <td>${escapeHTML(employeeName(r.employee_id))}</td>
-                <td>${escapeHTML(formatDateTime(r.event_time))}${r.corrected_at ? ` <span class="badge bg-warning text-dark" title="${escapeHTML(r.correction_reason || '')}">Corrected</span>` : ''}</td>
+                <td>${escapeHTML(formatDateTime(r.event_time))}${r.corrected_at ? ` <span class="badge bg-warning text-dark" title="${escapeHTML(r.correction_reason || '')}">Corrected</span>` : ''}${lateBadge(logLate.get(r.id))}</td>
                 <td>${eventBadge(r.event_type)}</td>
                 <td class="text-center">${geofenceBadge(r.within_geofence)}</td>
-                <td class="small">${escapeHTML(coords)}</td>
+                <td class="small">${mapLink(r, coords)}</td>
                 <td class="text-end">${selfieCell(r)}</td>
                 <td class="text-end">${canCorrect(r) ? `<button type="button" class="btn btn-sm btn-outline-secondary att-fix-btn" data-id="${escapeHTML(r.id)}">Correct</button>` : ''}</td>
             </tr>`;
@@ -301,12 +324,10 @@ export async function renderAttendanceView() {
     setCapturedBlob(null);
     requestLocation();
 
-    await fetchMyAttendance();
-    renderMyTable();
+    await loadMyPunches();
 
     if (isHrView()) {
-        await fetchAttendance();
-        renderLogTable();
+        await loadLog({});
         await loadSites();
     }
 }
@@ -335,11 +356,8 @@ async function doClock(eventType) {
             'Uploading selfie and location…'
         );
         setCapturedBlob(null);
-        renderMyTable();
-        if (isHrView()) {
-            await fetchAttendance();
-            renderLogTable();
-        }
+        await loadMyPunches();
+        if (isHrView()) await loadLog();
         await notify.success(eventType === 'clock_in' ? 'Clocked in.' : 'Clocked out.');
     } catch (err) {
         await notify.error(`Could not record attendance: ${err?.message || String(err)}`);
@@ -367,6 +385,7 @@ async function exportLog() {
         employee_name: employeeName(r.employee_id),
         event_type: r.event_type,
         event_time: formatDateTime(r.event_time),
+        late_minutes: logLate.get(r.id) || '',
         within_geofence: r.within_geofence === true ? 'Inside' : r.within_geofence === false ? 'Outside' : 'N/A',
         latitude: r.latitude ?? '',
         longitude: r.longitude ?? '',
@@ -416,10 +435,8 @@ function bindHandlers(container) {
         if (fixBtn) {
             const record = (state.attendanceRecords || []).find(r => r.id === fixBtn.dataset.id);
             if (record && await openCorrection(record)) {
-                await fetchAttendance(logFilters());
-                renderLogTable();
-                await fetchMyAttendance();
-                renderMyTable();
+                await loadLog();
+                await loadMyPunches();
             }
             return;
         }
@@ -442,17 +459,12 @@ function bindHandlers(container) {
             return;
         }
         if (event.target.closest('#att-refresh')) {
-            await fetchMyAttendance();
-            renderMyTable();
-            if (isHrView()) {
-                await fetchAttendance();
-                renderLogTable();
-            }
+            await loadMyPunches();
+            if (isHrView()) await loadLog();
             return;
         }
         if (event.target.closest('#att-apply-filter')) {
-            await fetchAttendance(logFilters());
-            renderLogTable();
+            await loadLog();
             return;
         }
         if (event.target.closest('#att-export')) {
