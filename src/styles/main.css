@@ -668,6 +668,10 @@ body {
   background: var(--surface);
 }
 
+.employee-directory-actions:only-child {
+  margin-left: auto;
+}
+
 .employee-directory-toolbar {
   display: flex;
   justify-content: space-between;

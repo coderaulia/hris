@@ -2,10 +2,6 @@
         <div id="tab-employees" class="content-section">
             <div id="employees-planning" class="employee-subview" data-module-all="manpower">
                 <div class="employee-directory-toolbar mb-3">
-                    <div class="employee-directory-intro">
-                        <h3 class="employee-directory-title">Manpower Planning Workspace</h3>
-                        <p class="employee-directory-copy mb-0">Plan approved headcount by period, compare it against the current roster, and hand approved demand into the recruitment workflow.</p>
-                    </div>
                     <div class="employee-directory-actions">
                         <button id="mp-add-plan-btn" class="btn btn-primary" type="button" onclick="document.getElementById('mp-period')?.focus()">
                             <i class="bi bi-plus-circle me-1"></i>Add Plan
@@ -17,8 +13,8 @@
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-xl-8">
-                                <div class="small text-uppercase fw-bold text-muted mb-2">How To Fill Phase 1</div>
-                                <div class="small text-muted">Use one row for one staffing target combination: `period + department + position + seniority`. Start with the headcount you want to budget, then only increase approved headcount after leadership confirms the need.</div>
+                                <div class="small text-uppercase fw-bold text-muted mb-2">How to fill this in</div>
+                                <div class="small text-muted">Use one row for each combination of period, department, position and seniority. Start with the headcount you want to budget, then only increase approved headcount after leadership confirms the need.</div>
                             </div>
                             <div class="col-xl-4">
                                 <div class="small text-uppercase fw-bold text-muted mb-2">Status Guide</div>
@@ -220,7 +216,7 @@
                             <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
                                 <div>
                                     <h6 class="fw-bold m-0">Plan Setup</h6>
-                                    <div class="small text-muted">Phase 1 foundation for headcount planning.</div>
+                                    <div class="small text-muted">Set the target headcount for a period.</div>
                                 </div>
                             </div>
                             <div class="card-body">
@@ -297,7 +293,7 @@
                                     <div class="border rounded-4 p-4 text-center" style="background: var(--canvas);">
                                         <div class="fs-2 mb-2"><i class="bi bi-diagram-3"></i></div>
                                         <h5 class="fw-bold mb-2">Start your first manpower plan</h5>
-                                        <p class="text-muted mb-3">Phase 1 is ready for baseline headcount planning. Add a period, department, role, and target headcount to begin tracking workforce gaps.</p>
+                                        <p class="text-muted mb-3">Add a period, department, role, and target headcount to begin tracking workforce gaps.</p>
                                         <button class="btn btn-primary" type="button" onclick="document.getElementById('mp-period')?.focus()">
                                             <i class="bi bi-plus-circle me-1"></i>Create First Plan
                                         </button>
@@ -486,10 +482,6 @@
 
             <div id="employees-recruitment" class="employee-subview hidden" data-module-all="recruitment">
                 <div class="employee-directory-toolbar mb-3">
-                    <div class="employee-directory-intro">
-                        <h3 class="employee-directory-title">Recruitment Board</h3>
-                        <p class="employee-directory-copy mb-0">Manage candidate progress separately from manpower planning so sourcing and hiring execution stay focused and easier to operate.</p>
-                    </div>
                     <div class="employee-directory-actions">
                         <button class="btn btn-outline-secondary" type="button" onclick="window.__app.toggleEmployeesView('employees-planning')">
                             <i class="bi bi-arrow-left me-1"></i>Back To Planning
@@ -501,8 +493,8 @@
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-xl-8">
-                                <div class="small text-uppercase fw-bold text-muted mb-2">How To Use Phase 3</div>
-                                <div class="small text-muted">Start from an approved request, create one card per candidate or active hiring path, then move it across the board as the candidate progresses. Keep cards in `requested` only for just-approved demand, then move to `sourcing` once search begins.</div>
+                                <div class="small text-uppercase fw-bold text-muted mb-2">How to use the board</div>
+                                <div class="small text-muted">Start from an approved request, create one card per candidate or active hiring path, then move it across the board as the candidate progresses. Keep cards in requested only for just-approved demand, then move to sourcing once search begins.</div>
                             </div>
                             <div class="col-xl-4">
                                 <div class="small text-uppercase fw-bold text-muted mb-2">Stage Guide</div>
@@ -607,10 +599,6 @@
 
             <div id="employees-directory" class="employee-subview hidden">
                 <div class="employee-directory-toolbar mb-3">
-                    <div class="employee-directory-intro">
-                        <h3 class="employee-directory-title">Staff Directory</h3>
-                        <p class="employee-directory-copy mb-0">Search, filter, and review employee ownership, reporting lines, and access roles from one table.</p>
-                    </div>
                     <div class="employee-directory-actions">
                         <div class="employee-directory-stats">
                             <div class="employee-stat-card">
@@ -659,7 +647,7 @@
                                     <button class="btn btn-outline-secondary w-100" onclick="window.__app.clearEmployeeDirectoryFilters()">
                                         <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
                                     </button>
-                                    <button class="btn btn-primary w-100" onclick="window.__app.exportEmployeeCSV()"><i
+                                    <button class="btn btn-outline-secondary w-100" onclick="window.__app.exportEmployeeCSV()"><i
                                             class="bi bi-download me-1"></i>CSV</button>
                                     <button class="btn btn-outline-secondary w-100" onclick="window.__app.exportEmployeeExcel()"><i
                                             class="bi bi-file-earmark-excel me-1"></i>Excel</button>
