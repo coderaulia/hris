@@ -15,6 +15,7 @@ import {
 } from './data/attendance.js';
 import { fetchLateArrivals } from './data/overtime.js';
 import { formatDateTime } from '../lib/format.js';
+import { errorRow } from '../lib/ui.js';
 import { openCorrection } from './attendanceCorrection.js';
 import { sitesCardHtml, loadSites, onSiteClick } from './attendanceSites.js';
 
@@ -273,6 +274,10 @@ function renderMyTable() {
     const body = document.getElementById('att-my-body');
     if (!body) return;
     const rows = Array.isArray(state.myAttendance) ? state.myAttendance : [];
+    if (state.myAttendanceFailed) {
+        body.innerHTML = errorRow(5, { text: 'Could not load your punches.', attr: 'att-retry' });
+        return;
+    }
     if (rows.length === 0) {
         body.innerHTML = '<tr><td colspan="5" class="text-muted small">No punches yet.</td></tr>';
         return;
@@ -294,6 +299,10 @@ function renderLogTable() {
     const body = document.getElementById('att-log-body');
     if (!body) return;
     const rows = Array.isArray(state.attendanceRecords) ? state.attendanceRecords : [];
+    if (state.attendanceFailed) {
+        body.innerHTML = errorRow(7, { text: 'Could not load the attendance log.', attr: 'att-retry' });
+        return;
+    }
     if (rows.length === 0) {
         body.innerHTML = '<tr><td colspan="7" class="text-muted small">No attendance records.</td></tr>';
         return;
@@ -458,7 +467,7 @@ function bindHandlers(container) {
             await openPhoto(photoBtn.dataset.path);
             return;
         }
-        if (event.target.closest('#att-refresh')) {
+        if (event.target.closest('#att-refresh, [data-att-retry]')) {
             await loadMyPunches();
             if (isHrView()) await loadLog();
             return;

@@ -5,7 +5,7 @@
 import { state } from '../../lib/store.js';
 import { escapeHTML } from '../../lib/utils.js';
 import * as notify from '../../lib/notify.js';
-import { emptyState } from '../../lib/ui.js';
+import { emptyState, errorState } from '../../lib/ui.js';
 import {
     fetchMySignatureRequests,
     signSignatureRequest,
@@ -95,6 +95,10 @@ async function loadAndRender(container) {
     const body = container.querySelector('#sig-inbox-body');
     if (!body) return;
     const requests = await fetchMySignatureRequests();
+    if (state.mySignatureRequestsFailed) {
+        body.innerHTML = errorState({ text: 'Could not load your signature requests.', attr: 'sig-retry' });
+        return;
+    }
     if (!requests || requests.length === 0) {
         body.innerHTML = emptyState({ icon: 'bi-pen', text: 'No documents are waiting for your signature.' });
         return;
@@ -113,7 +117,7 @@ function bindInboxHandlers(container) {
     handlersBound = true;
 
     container.addEventListener('click', async event => {
-        const refreshBtn = event.target.closest('#sig-inbox-refresh');
+        const refreshBtn = event.target.closest('#sig-inbox-refresh, [data-sig-retry]');
         if (refreshBtn) {
             refreshBtn.disabled = true;
             await loadAndRender(container);

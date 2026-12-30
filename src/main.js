@@ -59,6 +59,7 @@ import {
 	getNavigationItem,
 } from "./config/module-navigation.js";
 import * as notify from "./lib/notify.js";
+import { skeletonBlock, errorState } from "./lib/ui.js";
 import { watchResponsive } from "./lib/responsive.js";
 import { initNavigation, renderBottomNav, syncView } from "./modules/appNav.js";
 import { initMonitoring } from "./lib/monitoring.js";
@@ -1140,6 +1141,34 @@ function toggleEmployeesView(viewId) {
 	syncView();
 }
 
+// Every records view gets a loading placeholder and, if it fails, a way to retry.
+async function renderRecordsView(viewId, target) {
+	const render = {
+		"records-assessment": renderRecordsTable,
+		"records-kpi": renderKpiHistory,
+		"records-probation": renderProbationPipView,
+		"records-signatures": renderSignatureInbox,
+		"records-attendance": renderAttendanceView,
+		"records-leave": renderLeaveView,
+		...RECORDS_FEATURE_VIEWS,
+	}[viewId];
+	if (!render || !target) return;
+	target.querySelector(":scope > .view-failed")?.remove();
+	if (!target.children.length) target.innerHTML = `<div class="view-loading">${skeletonBlock()}</div>`;
+	try {
+		await render();
+	} catch (error) {
+		debugError(`[records] ${viewId}:`, error);
+		const box = document.createElement("div");
+		box.className = "view-failed";
+		box.innerHTML = errorState({ text: "Could not load this page." });
+		box.querySelector("button").addEventListener("click", () => renderRecordsView(viewId, target));
+		target.prepend(box);
+	} finally {
+		target.querySelector(":scope > .view-loading")?.remove();
+	}
+}
+
 // ---- Sub-View Toggle (Records) ----
 async function toggleRecordsView(viewId) {
 	const viewIds = RECORDS_VIEW_IDS;
@@ -1155,13 +1184,7 @@ async function toggleRecordsView(viewId) {
 	const target = document.getElementById(nextViewId);
 	if (target) target.classList.remove("hidden");
 	syncView();
-	if (nextViewId === "records-assessment") await renderRecordsTable();
-	if (nextViewId === "records-kpi") await renderKpiHistory();
-	if (nextViewId === "records-probation") await renderProbationPipView();
-	if (nextViewId === "records-signatures") await renderSignatureInbox();
-	if (nextViewId === "records-attendance") await renderAttendanceView();
-	if (nextViewId === "records-leave") await renderLeaveView();
-	await RECORDS_FEATURE_VIEWS[nextViewId]?.();
+	await renderRecordsView(nextViewId, target);
 }
 
 // ---- Login ----

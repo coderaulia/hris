@@ -68,3 +68,18 @@ test('an employee starts on Home and can get to leave from it', async ({ page })
     await home.getByRole('button', { name: 'Request leave' }).click();
     await expect(title(page)).toHaveText('Leave Management');
 });
+
+test('a list that fails to load says so and can be retried', async ({ page }) => {
+    await loginAs(page, 'hr');
+    let fail = true;
+    await page.route('**/rest/v1/attendance_records*', route => (fail
+        ? route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' })
+        : route.continue()));
+    await page.evaluate(() => window.__app.switchTab('tab-records', { recordsView: 'records-attendance' }));
+    const log = page.locator('#att-log-body');
+    await expect(log).toContainText('Could not load the attendance log.');
+    await expect(log).not.toContainText('boom');
+    fail = false;
+    await log.getByRole('button', { name: 'Try again' }).click();
+    await expect(log).not.toContainText('Could not load');
+});
