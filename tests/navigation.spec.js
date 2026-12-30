@@ -86,7 +86,7 @@ test('a list that fails to load says so and can be retried', async ({ page }) =>
 
 test('HR is only offered the settings pages it can use', async ({ page }) => {
     await loginAs(page, 'hr');
-    const sidebar = page.locator('#sidebar-nav, .sidebar').first();
+    const sidebar = page.locator('#sidebar-nav-groups');
     await expect(sidebar).toContainText('Audit Log');
     await expect(sidebar).not.toContainText('Branding & Layout');
     await expect(sidebar).not.toContainText('Users & Roles');
