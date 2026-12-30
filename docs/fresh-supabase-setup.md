@@ -10,8 +10,6 @@ For a brand-new project:
 2. then run only the active migrations below
 3. finish with [01_dummy_seed.sql](../supabase/01_dummy_seed.sql)
 
-Do not use files inside [migrations/archive](../migrations/archive) for a normal fresh install.
-
 ## Run Order
 
 Run these SQL files in Supabase SQL Editor in this exact order:
@@ -51,7 +49,7 @@ Run these SQL files in Supabase SQL Editor in this exact order:
 ## Migration Notes
 
 - The main [migrations](../migrations) folder contains the active upgrade chain and rollback companions.
-- Older split migrations and one-off repair/bootstrap helpers were moved to [migrations/archive](../migrations/archive).
+- Older split migrations and one-off repair scripts were removed; they are in the git history.
 - `20260409_drop_legacy_employee_assessment_columns.sql` stays in the fresh path because the frontend now expects assessment and training data from normalized tables, not the old mirror columns on `employees`.
 - `20260429_hr_payroll_records.sql` adds reusable employee/month payroll rows for HR Documents payslip CSV import.
 - `20260507_hr_document_archive.sql` adds generated-document archive metadata plus the private Supabase Storage bucket and policies.

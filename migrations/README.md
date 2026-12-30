@@ -37,19 +37,6 @@ Current rollback companions:
 - `20260429_hr_payroll_records.rollback.sql`
 - `20260507_hr_document_archive.rollback.sql`
 
-## Archived Helpers
-One-off helper scripts and superseded split migrations were moved to [archive](archive):
-
-- `20260307_optional_backfill_legacy.sql`
-- `20260307_safe_next_steps.sql`
-- `20260308_probation_monthly_attendance.sql`
-- `20260308_probation_hr_access_policy.sql`
-- `20260308_manager_kpi_competency_policy.sql`
-- `20260308_director_role_scope.sql`
-- `20260308_probation_monthly_attendance_patch_existing.sql`
-- `20260409_employees_bootstrap_base.sql`
-- `20260409_manpower_planning_phase1.sql`
-- `20260409_manpower_planning_phase2.sql`
-- `20260409_manpower_planning_phase3.sql`
-
-These files are kept for reference or edge-case recovery, but they should not be used as part of the standard fresh-project or production-upgrade flow.
+## Removed Helpers
+One-off helper scripts and superseded split migrations are no longer kept here. Find them in the
+git history under `migrations/archive/` if an old environment ever needs one.
